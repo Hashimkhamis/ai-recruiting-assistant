@@ -17,10 +17,15 @@ Wir nutzen dieses Projekt zur gemeinsamen Zusammenarbeit, Planung und Aufgabenve
 - Labels = Die Spalten im Kanban-Board
 - Issue Templates = Beispiel-Tickets (derzeit Bug, Task und Feature)
 
+### 🗣️ Erwähnungen
+- In GitLab werden @Erwähnungen so gemacht: @[Deine Inf-Kennung] wie z.B. @infwtn165
+- Es werden bereits auch die drei Teams integriert damit z.B. auch @Backend, @Frontend oder @Design funktioniert und alle Mitglieder der Teams markiert.
+
 ### ✅ Erste Schritte
 1. [ ] Findet euch in GitLab ein und macht euch mit den Tools vertraut (vorallem editieren von files)
 2. [ ] Bei Bedarf: weiter unten findet ihr ein "**Getting started**", welches ein kurzes Tutorial zu GitLab darstellt (Wurde von @infwtn165 autogeneriert)
 3. [ ] Ansonsten gibt es auch tolle und etwas längere YT-Videos zur Einführung in GitLab (Einfach mal Youtube durchsuchen)
+
 
 Lasst uns gemeinsam unser Projekt bauen 🚀
 
