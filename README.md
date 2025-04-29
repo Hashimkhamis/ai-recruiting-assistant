@@ -18,14 +18,14 @@ Wir nutzen dieses Projekt zur gemeinsamen Zusammenarbeit, Planung und Aufgabenve
 - Issue Templates = Beispiel-Tickets (derzeit Bug, Task und Feature)
 
 ### 🗣️ Erwähnungen
-- In GitLab werden @Erwähnungen so gemacht: @[Deine Inf-Kennung] wie z.B. @infwtn165
+- In GitLab werden @Erwähnungen so gemacht: @[Inf-Kennung] wie z.B. @infwtn165
 - Die drei Erwähnungen der Teams mit z.B. @Backend, @Frontend oder @Design funktioniert leider doch **nicht**
-- Unter Menu(links) -> Groups -> create Group können Teams erstellt werden, allerdings können diese nur private sein
+- Unter *Menu(links) -> Groups -> create Group* können Teams erstellt werden, allerdings können diese nur private sein, somit ist das nutzlos!
 
 ### ✅ Erste Schritte
-1. [ ] Findet euch in GitLab ein und macht euch mit den Tools vertraut (vorallem editieren von files)
-2. [ ] Bei Bedarf: weiter unten findet ihr ein "**Getting started**", welches ein kurzes Tutorial zu GitLab darstellt (Wurde von @infwtn165 autogeneriert)
-3. [ ] Ansonsten gibt es auch tolle und etwas längere YT-Videos zur Einführung in GitLab (Einfach mal Youtube durchsuchen)
+1. Findet euch in GitLab ein und macht euch mit den Tools vertraut (vorallem editieren von files)
+2. Bei Bedarf: weiter unten findet ihr ein "**Getting started**", welches ein kurzes Tutorial zu GitLab darstellt (Wurde von @infwtn165 autogeneriert)
+3. Ansonsten gibt es auch tolle und etwas längere YT-Videos zur Einführung in GitLab (Einfach mal Youtube durchsuchen)
 
 Lasst uns gemeinsam unser Projekt bauen 🚀
 
