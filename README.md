@@ -9,7 +9,9 @@ Wir nutzen dieses Projekt zur gemeinsamen Zusammenarbeit, Planung und Aufgabenve
 - **Neue Aufgaben** → Als *Issue* mit einer Vorlage(Template) anlegen 
 - **Board** → Übersicht über Aufgaben unter *Plan -> Issue Boards*
 - **Issues** → Issues bzw. Tickets, welche entweder im Kanban-Board direkt erstellt werden können oder unter *Plan -> Issues*
-- **Labels** → Status der Tickets angeben (To Do, In Progress, Review, Done)
+- **Labels** → Status der Tickets angeben (To Do, In Progress, Review, Done). Labels können über *Manage -> Labels* erstellt und bearbeitet werden
+- **Milestones** → Über *Plan -> Milestones* lassen sich Meilensteine erstellen
+- **Wiki** → Über *Plan -> Wiki* gelangt man zu einer eigenen Dokumentationsübersicht. Auch hier gibts ein paar Templates wie z.B. sprint etc.
 - **Kommentare** → Für Fragen oder Updates bitte @Erwähnungen nutzen, damit die jeweilige Person markiert wird
 
 ### 🧰 Unsere Werkzeuge
@@ -29,8 +31,12 @@ Wir nutzen dieses Projekt zur gemeinsamen Zusammenarbeit, Planung und Aufgabenve
 
 Lasst uns gemeinsam unser Projekt bauen 🚀
 
-Anmerkung: Sollte generell etwas Fehlen, wie z.B. ein weiteres Template für Issues/Tickets, dann erstellt diese eigenständig und aktuallisiert die readme bitte!
-Bonus: Wir alle haben die selben Rechte und können auf alles zugreifen! 
+Anmerkung: Sollte generell etwas Fehlen, wie z.B. ein weiteres Template, dann erstellt diese eigenständig und aktuallisiert die README.md bitte!
+
+
+
+
+
 
 
 
