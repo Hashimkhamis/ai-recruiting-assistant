@@ -20,6 +20,7 @@ Wir nutzen dieses Projekt zur gemeinsamen Zusammenarbeit, Planung und Aufgabenve
 ### 🗣️ Erwähnungen
 - In GitLab werden @Erwähnungen so gemacht: @[Deine Inf-Kennung] wie z.B. @infwtn165
 - Es werden bereits auch die drei Teams integriert damit z.B. auch @Backend, @Frontend oder @Design funktioniert und alle Mitglieder der Teams markiert.
+- Damit die @Erwähnungen der Teams funktiniert muss vorab eine Gruppe unter Menu(links) -> Groups -> Your Groups erstellt werden
 
 ### ✅ Erste Schritte
 1. [ ] Findet euch in GitLab ein und macht euch mit den Tools vertraut (vorallem editieren von files)
