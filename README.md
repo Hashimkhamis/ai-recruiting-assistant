@@ -26,7 +26,7 @@ Wir nutzen dieses Projekt zur gemeinsamen Zusammenarbeit, Planung und Aufgabenve
 1. [ ] Findet euch in GitLab ein und macht euch mit den Tools vertraut (vorallem editieren von files)
 2. [ ] Bei Bedarf: weiter unten findet ihr ein "**Getting started**", welches ein kurzes Tutorial zu GitLab darstellt (Wurde von @infwtn165 autogeneriert)
 3. [ ] Ansonsten gibt es auch tolle und etwas längere YT-Videos zur Einführung in GitLab (Einfach mal Youtube durchsuchen)
-
+@Backend
 
 Lasst uns gemeinsam unser Projekt bauen 🚀
 
