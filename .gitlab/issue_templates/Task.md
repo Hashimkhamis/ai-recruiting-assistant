@@ -1,7 +1,7 @@
 ## 📝 Task
 
 **Title:**  
-<!-- Short summary -->
+<!-- Kurze, prägnante Beschreibung -->
 
 **Beschreibung:**  
 <!-- Was muss getan werden? -->
