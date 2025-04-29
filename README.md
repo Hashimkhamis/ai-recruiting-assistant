@@ -4,6 +4,8 @@ Hallo zusammen! 👨‍💻
 
 Willkommen im Projektplaner_SEA2 auf GitLab!  
 Wir nutzen dieses Projekt zur gemeinsamen Zusammenarbeit, Planung und Aufgabenverwaltung über sogenannte **Issues** und unser **Kanban-Board**.
+In GitLab werden die Tickets "Issues" genannt, es ist aber dasselbe, wie auch Kanban-Board -> Issue Board.
+Am Anfang kann das verwirrend sein, aber macht euch keine Gedanken dazu.
 
 ### 📌 So arbeiten wir
 - **Neue Aufgaben** → Als *Issue* mit einer Vorlage(Template) anlegen 
@@ -17,7 +19,7 @@ Wir nutzen dieses Projekt zur gemeinsamen Zusammenarbeit, Planung und Aufgabenve
 ### 🧰 Unsere Werkzeuge
 - GitLab Issue Board = Kanban-Board
 - Labels = Die Spalten im Kanban-Board
-- Issue Templates = Beispiel-Tickets (derzeit Bug, Task und Feature)
+- Issue Templates = Vorlagen für Tickets, Doku usw.
 
 ### 🗣️ Erwähnungen
 - In GitLab werden @Erwähnungen so gemacht: @[Inf-Kennung] wie z.B. @infwtn165
