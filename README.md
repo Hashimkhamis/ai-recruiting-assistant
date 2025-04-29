@@ -1,7 +1,34 @@
-# Projektplaner_SEA2
+# 👋 Willkommen!
+
+Hallo zusammen! 👨‍💻
+
+Willkommen im Projektplaner_SEA2 auf GitLab!  
+Wir nutzen dieses Projekt zur gemeinsamen Zusammenarbeit, Planung und Aufgabenverwaltung über sogenannte **Issues** und unser **Kanban-Board**.
+
+### 📌 So arbeiten wir
+- **Neue Aufgaben** → Als *Issue* mit einer Vorlage(Template) anlegen 
+- **Board** → Übersicht über Aufgaben unter *Plan -> Issue Boards*
+- **Issues** → Issues bzw. Tickets, welche entweder im Kanban-Board direkt erstellt werden können oder unter *Plan -> Issues*
+- **Labels** → Status der Tickets angeben (To Do, In Progress, Review, Done)
+- **Kommentare** → Für Fragen oder Updates bitte @Erwähnungen nutzen, damit die jeweilige Person markiert wird
+
+### 🧰 Unsere Werkzeuge
+- GitLab Issue Board = Kanban-Board
+- Labels = Die Spalten im Kanban-Board
+- Issue Templates = Beispiel-Tickets (derzeit Bug, Task und Feature)
+
+### ✅ Erste Schritte
+1. [ ] Findet euch in GitLab ein und macht euch mit den Tools vertraut (vorallem editieren von files)
+2. [ ] Bei Bedarf: weiter unten findet ihr ein "**Getting started**", welches ein kurzes Tutorial zu GitLab darstellt (Wurde von @Justin autogeneriert)
+3. [ ] Ansonsten gibt es auch tolle und etwas längere YT-Videos zur Einführung in GitLab (Einfach mal Youtube durchsuchen)
+
+Lasst uns gemeinsam unser Projekt bauen 🚀
+
+Anmerkung: Sollte generell twas Fehlen, wie z.B. ein weiteres Template für Issues/Tickets, dann erstellt diese eigenständig und aktuallisiert die readme!
+Bonus: Wir alle haben die selben Rechte und können auf alles zugreifen! 
 
 
-## Das generierte getting started bitte hier stehen lassen!
+
 ## Getting started
 
 To make it easy for you to get started with GitLab, here's a list of recommended next steps.
