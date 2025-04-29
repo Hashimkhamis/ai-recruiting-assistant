@@ -29,7 +29,7 @@ Wir nutzen dieses Projekt zur gemeinsamen Zusammenarbeit, Planung und Aufgabenve
 
 Lasst uns gemeinsam unser Projekt bauen 🚀
 
-Anmerkung: Sollte generell twas Fehlen, wie z.B. ein weiteres Template für Issues/Tickets, dann erstellt diese eigenständig und aktuallisiert die readme!
+Anmerkung: Sollte generell etwas Fehlen, wie z.B. ein weiteres Template für Issues/Tickets, dann erstellt diese eigenständig und aktuallisiert die readme bitte!
 Bonus: Wir alle haben die selben Rechte und können auf alles zugreifen! 
 
 
