@@ -1,16 +1,25 @@
+package Entities;
+
 import java.util.Date;
 import java.util.List;
+
+import jakarta.persistence.*;
 import lombok.Data;
 
 /**
- * Die Klasse {@code Report} repräsentiert einen Bericht innerhalb eines Projekts.
+ * Die Klasse {@code Entities.Report} repräsentiert einen Bericht innerhalb eines Projekts.
  * Ein Bericht enthält Informationen wie Titel, Inhalt, Erstellungsdatum und verwendete Zeitpunkte.
  *
  * @author Justin, Komeil, Hashim
  * @version Mai 2025
  */
 @Data
+@Table
+@Entity
 public class Report {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private final int id;
     private String title;
     private String reportString;
@@ -35,9 +44,22 @@ public class Report {
     }
 
     /**
+     * Konstruktor zum Erstellen eines neuen Reports.
+     * Bisher nur für den Compiler nötig.
+     *
+     */
+    public Report() {
+        this.id = 0;
+        this.title = null;
+        this.reportString = null;
+        this.createdAtDate = null;
+        this.usedPoints = null;
+    }
+
+    /**
      * Generiert den Berichtstext basierend auf dem Erstellungsdatum.
      */
     public void generate() {
-        this.reportString = "Report generated on " + createdAtDate;
+        this.reportString = "Entities.Report generated on " + createdAtDate;
     }
 }

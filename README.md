@@ -11,7 +11,7 @@ Am Anfang kann das verwirrend sein, aber macht euch keine Gedanken dazu.
 - **Neue Aufgaben** → Als *Issue* mit einer Vorlage(Template) anlegen 
 - **Board** → Übersicht über Aufgaben unter *Plan -> Issue Boards*
 - **Issues** → Issues bzw. Tickets, welche entweder im Kanban-Board direkt erstellt werden können oder unter *Plan -> Issues*
-- **Labels** → Status der Tickets angeben (To Do, In Progress, Review, Done). Labels können über *Manage -> Labels* erstellt und bearbeitet werden
+- **Labels** → Entities.Status der Tickets angeben (To Do, In Progress, Review, Done). Labels können über *Manage -> Labels* erstellt und bearbeitet werden
 - **Milestones** → Über *Plan -> Milestones* lassen sich Meilensteine erstellen
 - **Wiki** → Über *Plan -> Wiki* gelangt man zu einer eigenen Dokumentationsübersicht. Auch hier gibts ein paar Templates wie z.B. sprint etc.
 - **Kommentare** → Für Fragen oder Updates bitte @Erwähnungen nutzen, damit die jeweilige Person markiert wird
@@ -129,5 +129,5 @@ Show your appreciation to those who have contributed to the project.
 ## License
 For open source projects, say how it is licensed.
 
-## Project status
+## Entities.Project status
 If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.

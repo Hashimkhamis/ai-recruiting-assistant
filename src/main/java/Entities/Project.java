@@ -1,5 +1,9 @@
+package Entities;
+
 import java.util.List;
 import java.util.ArrayList;
+
+import jakarta.persistence.*;
 import lombok.Data;
 
 /**
@@ -10,13 +14,20 @@ import lombok.Data;
  * @version Mai 2025
  */
 @Data
+@Table
+@Entity
 public class Project {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private final int id;
     private String title;
     private String description;
+
+    @ManyToOne
     private Report report;
     private List<Task> tasks;
-    private List<User> users;
+    private List<Member> users;
 
     /**
      * Konstruktor zum Erstellen eines neuen Projekts.
@@ -30,7 +41,20 @@ public class Project {
         this.title = title;
         this.description = description;
         this.tasks = new ArrayList<>();
-        this.users = new ArrayList<>();
+        this.users = new ArrayList<Member>();
+    }
+
+    /**
+     * Konstruktor zum Erstellen eines neuen Projekts.
+     * Bisher nur für den Compiler nötig.
+     *
+     */
+    public Project() {
+        this.id = 1;
+        this.title = null;
+        this.description = null;
+        this.tasks = null;
+        this.users = null;
     }
 
     /**
@@ -38,7 +62,7 @@ public class Project {
      *
      * @param user Der hinzuzufügende Benutzer.
      */
-    public void addUser(User user) {
+    public void addUser(Member user) {
         if (!users.contains(user)) {
             users.add(user);
         }
@@ -49,7 +73,7 @@ public class Project {
      *
      * @param user Der zu entfernende Benutzer.
      */
-    public void removeUser(User user) {
+    public void removeUser(Member user) {
         users.remove(user);
     }
 }

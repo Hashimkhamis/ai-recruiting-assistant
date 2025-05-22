@@ -1,15 +1,23 @@
+package Entities;
 
+import jakarta.persistence.*;
 import lombok.Data;
 
 /**
- * Die Klasse Member repräsentiert ein Projektmitglied, das Aufgaben verwalten und sich im System ein- oder ausloggen kann.
- * Ein Member implementiert die {User-Schnittstelle.
+ * Die Klasse Entities.Member repräsentiert ein Projektmitglied, das Aufgaben verwalten und sich im System ein- oder ausloggen kann.
+ * Ein Entities.Member implementiert die {User-Schnittstelle.
  *
  * @author Justin, Komeil, Hashim
  * @version Mai 2025
  */
 @Data
-public class Member implements User {
+@Table
+@Inheritance(strategy = InheritanceType.TABLE_PER_CLASS)
+@Entity
+public class Member {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private final int id;
     private String vorname;
     private String nachname;
@@ -31,12 +39,23 @@ public class Member implements User {
     }
 
     /**
+     * Konstruktor zum Erstellen eines neuen Members.
+     * Bisher nur für den Compiler nötig.
+     *
+     */
+    public Member() {
+        this.id = 0;
+        this.vorname = null;
+        this.nachname = null;
+        this.email = null;
+    }
+
+    /**
      * Erstellt eine neue Aufgabe.
      * (Die konkrete Implementierung erfolgt projektabhängig.)
      */
-    @Override
     public void createTask() {
-        // Logik für das Erstellen einer Task durch ein Mitglied
+        // Logik für das Erstellen einer Entities.Task durch ein Mitglied
     }
 
     /**
@@ -45,15 +64,13 @@ public class Member implements User {
      *
      * @param task Die zu löschende Aufgabe.
      */
-    @Override
     public void deleteTask(Task task) {
-        // Logik für das Löschen einer Task durch ein Mitglied (optional)
+        // Logik für das Löschen einer Entities.Task durch ein Mitglied (optional)
     }
 
     /**
      * Meldet den Benutzer am System an.
      */
-    @Override
     public void login() {
         // Login-Logik
     }
@@ -61,7 +78,6 @@ public class Member implements User {
     /**
      * Meldet den Benutzer vom System ab.
      */
-    @Override
     public void logout() {
         // Logout-Logik
     }

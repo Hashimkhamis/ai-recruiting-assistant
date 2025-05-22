@@ -1,4 +1,4 @@
-## 🐛 Bug Report
+## 🐛 Bug Entities.Report
 
 **Problem:**  
 <!-- Was funktioniert nicht? Was sollte stattdessen passieren? -->
