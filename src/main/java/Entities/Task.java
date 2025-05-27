@@ -24,7 +24,7 @@ public class Task {
     private String description;
 
     // Ticket #14 Projekt-, Task- und Subtask-Logik (CRUD):
-    // Nutzung eines Enums als Status ermöglicht die klare Definition und Validierung des Aufgabenstatus (z.B. TODO, IN_PROGRESS, DONE).
+    // Nutzung eines Enums als Status ermöglicht die klare Definition und Validierung des Aufgabenstatus (z.B. TODOs IN_PROGRESS, DONE).
     @Enumerated(EnumType.STRING)
     private Status status;
 
