@@ -1,83 +1,59 @@
 package Entities;
 
+import jakarta.persistence.*;
+import lombok.Data;
 import java.util.ArrayList;
 import java.util.List;
 
-import jakarta.persistence.*;
-import lombok.Data;
-
 /**
- * Die Klasse Entities.Task repräsentiert eine Aufgabe mit einem Titel, einer Beschreibung,
- * einem Entities.Status, einer Priorität, einer Liste von Unteraufgaben sowie einer Liste von zugewiesenen Benutzern.
- *
- * @author Justin, Komeil, Hashim
- * @version Mai 2025
+ * Ticket #14 Projekt-, Task- und Subtask-Logik (CRUD):
+ * Diese Klasse repräsentiert eine Aufgabe (Task) innerhalb eines Projekts.
+ * Jede Task besitzt einen Titel, eine Beschreibung, einen Status und ist eindeutig einem Projekt zugeordnet.
+ * Zusätzlich können einer Task mehrere Subtasks zugeordnet werden, um komplexe Aufgaben zu unterteilen und feiner zu verwalten.
  */
 @Data
-@Table
-@Inheritance(strategy = InheritanceType.TABLE_PER_CLASS)
 @Entity
+@Table(name = "task")
 public class Task {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private final int id;
+    private Long id;
+
     private String title;
     private String description;
-    private Status status;
-    private Priority priority;
-    private List<Subtask> subtasks;
-    private List<Member> assignees;
 
-    /**
-     * Konstruktor zur Erstellung einer neuen Aufgabe.
-     *
-     * @param id          Die eindeutige ID der Aufgabe.
-     * @param title       Der Titel der Aufgabe.
-     * @param description Die Beschreibung der Aufgabe.
-     * @param status      Der Entities. Status der Aufgabe.
-     * @param priority    Die Priorität der Aufgabe.
-     */
-    public Task(int id, String title, String description, Status status, Priority priority) {
+    // Ticket #14 Projekt-, Task- und Subtask-Logik (CRUD):
+    // Nutzung eines Enums als Status ermöglicht die klare Definition und Validierung des Aufgabenstatus (z.B. TODO, IN_PROGRESS, DONE).
+    @Enumerated(EnumType.STRING)
+    private Status status;
+
+    // Ticket #14 Projekt-, Task- und Subtask-Logik (CRUD):
+    // Beziehung zum Projekt. Jede Task ist eindeutig einem Projekt zugeordnet (ManyToOne).
+    // Dies ist notwendig, um Aufgaben projektbezogen zu verwalten und die Zugehörigkeit in der Datenbank abzubilden.
+    @ManyToOne
+    @JoinColumn(name = "project_id", nullable = false)
+    private Project project;
+
+    // Ticket #14 Projekt-, Task- und Subtask-Logik (CRUD):
+    // OneToMany-Bindung zu Subtasks. Die Initialisierung der Liste verhindert NullPointerExceptions beim Zugriff auf Unteraufgaben.
+    // Dadurch können einer Task beliebig viele Subtasks zugeordnet werden, was die Strukturierung und Bearbeitung komplexer Aufgaben erleichtert.
+    @OneToMany(mappedBy = "task", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Subtask> subtasks = new ArrayList<>();
+
+    // Ticket #14 Projekt-, Task- und Subtask-Logik (CRUD):
+    // Standard-Konstruktor für JPA und Framework-Kompatibilität.
+    public Task() {}
+
+    // Ticket #14 Projekt-, Task- und Subtask-Logik (CRUD):
+    // Konstruktor mit Parametern, um eine Task mit allen relevanten Attributen zu initialisieren.
+    // Die Subtask-Liste wird ebenfalls initialisiert, um spätere NullPointerExceptions zu vermeiden.
+    public Task(Long id, String title, String description, Status status, Project project) {
         this.id = id;
         this.title = title;
         this.description = description;
         this.status = status;
-        this.priority = priority;
+        this.project = project;
         this.subtasks = new ArrayList<>();
-        this.assignees = new ArrayList<>();
-    }
-
-    /**
-     * Konstruktor zum Erstellen eines neuen Tasks.
-     * Bisher nur für den Compiler nötig.
-     *
-     */
-    public Task() {
-        this.id = 1;
-        this.title = null;
-        this.description = null;
-        this.status = null;
-        this.priority = null;
-        this.subtasks = null;
-        this.assignees = null;
-    }
-
-    /**
-     * Fügt eine Unteraufgabe zur Aufgabe hinzu.
-     *
-     * @param subtask Die hinzuzufügende Unteraufgabe.
-     */
-    public void createSubtask(Subtask subtask) {
-        subtasks.add(subtask);
-    }
-
-    /**
-     * Entfernt eine Unteraufgabe aus der Aufgabe.
-     *
-     * @param subtask Die zu entfernende Unteraufgabe.
-     */
-    public void deleteSubtask(Subtask subtask) {
-        subtasks.remove(subtask);
     }
 }

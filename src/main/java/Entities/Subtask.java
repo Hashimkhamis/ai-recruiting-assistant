@@ -1,31 +1,54 @@
 package Entities;
 
-import java.util.List;
-
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.Data;
 
 /**
- * Die Klasse repräsentiert eine Unteraufgabe, die zu einer übergeordneten Aufgabe gehört.
- * Eine Unteraufgabe hat einen Titel, eine Beschreibung, einen Entities.Status und kann mehreren
- * Benutzern zugewiesen werden.
+ * Ticket #14 Projekt-, Task- und Subtask-Logik (CRUD):
+ * Diese Klasse repräsentiert eine Unteraufgabe (Subtask), die zu einer übergeordneten Aufgabe (Task) gehört.
+ * Jede Subtask besitzt einen Titel, eine Beschreibung, einen Status und ist eindeutig einer Task zugeordnet.
+ * Die Einführung der Subtask-Logik ermöglicht die feingranulare Aufteilung und Bearbeitung komplexer Aufgaben.
  *
- * @author Justin, Komeil, Hashim
- * @version Mai 2025
+ * Ticket #14 Projekt-, Task- und Subtask-Logik (CRUD):
+ * Die Klasse erbt NICHT mehr von Task, sondern ist über eine ManyToOne-Beziehung mit Task verbunden.
+ * Dadurch wird die Datenbankstruktur vereinfacht und die Zuordnung von mehreren Subtasks zu einer Task ermöglicht.
+ * Dies ist notwendig, um die One-To-Many-Beziehung zwischen Task und Subtask korrekt abzubilden und die Verwaltung von Unteraufgaben zu erleichtern.
  */
-public class Subtask extends Task {
+@Data
+@Entity
+@Table(name = "subtask")
+public class Subtask {
 
-    /**
-     * Konstruktor zum Erstellen einer neuen Unteraufgabe.
-     *
-     * @param id          Die eindeutige ID der Unteraufgabe.
-     * @param title       Der Titel der Unteraufgabe.
-     * @param description Die Beschreibung der Unteraufgabe.
-     * @param status      Der aktuelle Entities.Status der Unteraufgabe.
-     * @param assignees   Die Liste der Benutzer, die der Unteraufgabe zugewiesen sind.
-     */
-    public Subtask(int id, String title, String description, Status status, List<Member> assignees) {
-        super(id, title, description, status, null);
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String title;
+    private String description;
+
+    @Enumerated(EnumType.STRING)
+    private Status status;
+
+    // Ticket #14 Projekt-, Task- und Subtask-Logik (CRUD):
+    // Statt Vererbung erfolgt nun eine ManyToOne-Beziehung zur Task.
+    // Dies ermöglicht, dass mehrere Subtasks eindeutig einer Task zugeordnet werden können.
+    // Die Datenbankstruktur wird dadurch klarer und die Verwaltung von Unteraufgaben vereinfacht.
+    @ManyToOne
+    @JoinColumn(name = "task_id", nullable = false)
+    private Task task;
+
+    // Ticket #14 Projekt-, Task- und Subtask-Logik (CRUD):
+    // Standard-Konstruktor für JPA und Framework-Kompatibilität.
+    public Subtask() {}
+
+    // Ticket #14 Projekt-, Task- und Subtask-Logik (CRUD):
+    // Konstruktor mit Parametern, um eine Subtask mit allen relevanten Attributen zu initialisieren.
+    // Die Übergabe der zugehörigen Task stellt sicher, dass die Subtask korrekt zugeordnet wird.
+    public Subtask(Long id, String title, String description, Status status, Task task) {
+        this.id = id;
+        this.title = title;
+        this.description = description;
+        this.status = status;
+        this.task = task;
     }
 }

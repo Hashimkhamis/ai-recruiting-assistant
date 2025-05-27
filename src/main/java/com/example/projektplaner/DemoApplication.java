@@ -14,7 +14,7 @@ public class DemoApplication {
 
     /**
      * Der Einstiegspunkt für die Spring Boot-Anwendung.
-     * Startet den eingebetteten Webserver und lädt den Anwendungskontext.
+     * Startet den eingebetteten Webserver und lädt den Anwendungskontext
      *
      * @param args Die Befehlszeilenargumente, die beim Start übergeben werden.
      */
