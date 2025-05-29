@@ -23,7 +23,7 @@ public class Subtask {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private int id;
 
     private String title;
     private String description;
@@ -46,8 +46,7 @@ public class Subtask {
     // Ticket #14 Projekt-, Task- und Subtask-Logik (CRUD):
     // Konstruktor mit Parametern, um eine Subtask mit allen relevanten Attributen zu initialisieren.
     // Die Übergabe der zugehörigen Task stellt sicher, dass die Subtask korrekt zugeordnet wird.
-    public Subtask(Long id, String title, String description, Status status, Task task) {
-        this.id = id;
+    public Subtask(String title, String description, Status status, Task task) {
         this.title = title;
         this.description = description;
         this.status = status;

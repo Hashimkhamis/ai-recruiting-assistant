@@ -1,4 +1,4 @@
-package EntitiesTest;
+package com.example.projektplaner;
 
 import com.example.projektplaner.entities.*;
 import org.junit.jupiter.api.Test;
@@ -11,9 +11,10 @@ public class TaskTest {
     // Ticket #28 Tests schreiben für alle Entities
     @Test
     void testKonstruktorUndGetter() {
-        Project project = new Project(1, "Testprojekt", "Beschreibung");
-        Task task = new Task(1L, "Titel", "Beschreibung", Status.TODO, project);
-        assertEquals(1L, task.getId());
+        Project project = new Project("Testprojekt", "Beschreibung");
+        Task task = new Task("Titel", "Beschreibung", Status.TODO, project);
+        // 0, weil ID automatisch generiert wird, wenn die Task in DB gespeichert wird.
+        assertEquals(0, task.getId());
         assertEquals("Titel", task.getTitle());
         assertEquals("Beschreibung", task.getDescription());
         assertEquals(Status.TODO, task.getStatus());
@@ -25,13 +26,13 @@ public class TaskTest {
     @Test
     void testSetter() {
         Task task = new Task();
-        task.setId(2L);
+        task.setId(2);
         task.setTitle("Neuer Titel");
         task.setDescription("Neue Beschreibung");
         task.setStatus(Status.IN_PROGRESS);
-        Project project = new Project(2, "Projekt2", "Desc");
+        Project project = new Project("Projekt2", "Desc");
         task.setProject(project);
-        assertEquals(2L, task.getId());
+        assertEquals(2, task.getId());
         assertEquals("Neuer Titel", task.getTitle());
         assertEquals("Neue Beschreibung", task.getDescription());
         assertEquals(Status.IN_PROGRESS, task.getStatus());
@@ -42,8 +43,8 @@ public class TaskTest {
     @Test
     void testSubtaskAssoziation() {
         Task task = new Task();
-        Subtask sub1 = new Subtask(1L, "Sub1", "Desc1", Status.TODO, task);
-        Subtask sub2 = new Subtask(2L, "Sub2", "Desc2", Status.TODO, task);
+        Subtask sub1 = new Subtask("Sub1", "Desc1", Status.TODO, task);
+        Subtask sub2 = new Subtask("Sub2", "Desc2", Status.TODO, task);
         task.getSubtasks().add(sub1);
         task.getSubtasks().add(sub2);
         assertEquals(2, task.getSubtasks().size());

@@ -8,14 +8,14 @@ import jakarta.persistence.*;
 import lombok.Data;
 
 /**
- * Die Klasse {@code Entities.Report} repräsentiert einen Bericht innerhalb eines Projekts.
+ * Die Klasse Report repräsentiert einen Bericht innerhalb eines Projekts.
  * Ein Bericht enthält Informationen wie Titel, Inhalt, Erstellungsdatum und verwendete Zeitpunkte.
  *
  * @author Justin, Komeil, Hashim
  * @version Mai 2025
  */
 @Data
-@Table(name = "report")
+@Table
 @Entity
 public class Report {
 
@@ -26,7 +26,17 @@ public class Report {
     private String title;
     private String reportString;
     private Date createdAtDate;
-    private List<Date> usedPoints;
+
+    @OneToOne
+    @JoinColumn(name = "report_id")
+    private Project project;
+
+//    @OneToMany(mappedBy = "report")
+//    private List<UsedPoint> usedPoints;
+
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date usedPoint;
+
     private LocalDateTime createdAt;
 
     /**
@@ -36,14 +46,12 @@ public class Report {
      * @param title         Der Titel des Berichts.
      * @param reportString  Der Inhalt des Berichts.
      * @param createdAtDate Das Erstellungsdatum des Berichts.
-     * @param usedPoints    Eine Liste von verwendeten Zeitpunkten.
      */
-    public Report(int id, String title, String reportString, Date createdAtDate, List<Date> usedPoints) {
+    public Report(int id, String title, String reportString, Date createdAtDate) {
         this.id = id;
         this.title = title;
         this.reportString = reportString;
         this.createdAtDate = createdAtDate;
-        this.usedPoints = usedPoints;
         this.createdAt = LocalDateTime.now();
     }
 
@@ -57,7 +65,7 @@ public class Report {
         this.title = null;
         this.reportString = null;
         this.createdAtDate = null;
-        this.usedPoints = null;
+        this.usedPoint = null;
         this.createdAt = LocalDateTime.now();
     }
 
@@ -66,45 +74,5 @@ public class Report {
      */
     public void generate() {
         this.reportString = "Entities.Report generated on " + createdAtDate;
-    }
-
-    public int getId() {
-        return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
-    public String getContent() {
-        return content;
-    }
-
-    public void setContent(String content) {
-        this.content = content;
-    }
-
-    public Date getCreatedAtDate() {
-        return createdAtDate;
-    }
-
-    public void setCreatedAtDate(Date createdAtDate) {
-        this.createdAtDate = createdAtDate;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
     }
 }

@@ -29,9 +29,6 @@ public class Project {
     private String title;
     private String description;
 
-    @ManyToOne
-    private Report report;
-
     // Ticket #14 Projekt-, Task- und Subtask-Logik (CRUD):
     // Einführung einer OneToMany-Beziehung für Tasks. Die Initialisierung der Liste verhindert NullPointerExceptions beim Zugriff auf Aufgaben eines Projekts.
     // Dadurch können einem Projekt mehrere Aufgaben zugeordnet und diese direkt über das Projekt verwaltet werden.
@@ -47,20 +44,17 @@ public class Project {
             joinColumns = @JoinColumn(name = "project_id"),
             inverseJoinColumns = @JoinColumn(name = "member_id")
     )
-    private List<Member> users = new ArrayList<>();
+    private List<Member> users;
 
     /**
      * Konstruktor zum Erstellen eines neuen Projekts.
      *
-     * @param id          Die eindeutige ID des Projekts.
      * @param title       Der Titel des Projekts.
      * @param description Die Beschreibung des Projekts.
      */
-    public Project(int id, String title, String description) {
-        this.id = id;
+    public Project(String title, String description) {
         this.title = title;
         this.description = description;
-        // Initialisierung der Listen
         this.tasks = new ArrayList<>();
         this.users = new ArrayList<>();
     }
@@ -96,7 +90,4 @@ public class Project {
         users.remove(user);
     }
 
-    public List<Task> getTasks() {
-        return tasks;
-    }
 }

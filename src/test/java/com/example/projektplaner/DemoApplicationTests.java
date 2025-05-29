@@ -3,11 +3,13 @@ package com.example.projektplaner;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+
 @SpringBootTest
 class DemoApplicationTests {
 
     @Test
-    void contextLoads() {
+    void testMainMethodRunsWithoutExceptions() {
+        assertDoesNotThrow(() -> DemoApplication.main(new String[]{}));
     }
-
 }

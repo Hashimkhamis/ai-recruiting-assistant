@@ -14,7 +14,6 @@ import java.util.List;
  */
 @Repository
 public interface ProjectRepository extends JpaRepository<Project, Integer> {
-    List<Project> findById(int id);
-    List<Project> findByOwnerId(int id);
+//    Project findById(int id);
     // TODO: Es wurden nicht alle Operationen von mir bedacht, daher bei Bedarf einfach einfügen
 }

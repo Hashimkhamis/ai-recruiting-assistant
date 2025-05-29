@@ -14,6 +14,6 @@ import java.util.List;
  */
 @Repository
 public interface HabitRepository extends JpaRepository<Habit, Integer> {
-    List<Habit> findByHabitId(int id);
+//    List<Habit> findByHabitId(int id);
     // TODO: Es wurden nicht alle Operationen von mir bedacht, daher bei Bedarf einfach einfügen
 }

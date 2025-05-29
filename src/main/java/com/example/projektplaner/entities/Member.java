@@ -2,6 +2,12 @@ package com.example.projektplaner.entities;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.AllArgsConstructor;
+
+import java.util.ArrayList;
+import java.util.List;
+
 
 /**
  * Die Klasse Entities.Member repräsentiert ein Projektmitglied, das Aufgaben verwalten und sich im System ein- oder ausloggen kann.
@@ -11,43 +17,38 @@ import lombok.Data;
  * @version Mai 2025
  */
 @Data
-@Table
-@Inheritance(strategy = InheritanceType.TABLE_PER_CLASS)
+@NoArgsConstructor
+@AllArgsConstructor
 @Entity
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "member_type", discriminatorType = DiscriminatorType.STRING)
 public class Member {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private final int id;
+    private int id;
+
     private String vorname;
+
     private String nachname;
+
     private String email;
+
+    @ManyToMany(mappedBy = "users")
+    private List<Project> projects = new ArrayList<>();
 
     /**
      * Konstruktor zum Erstellen eines neuen Members.
      *
-     * @param id       Die eindeutige ID des Members.
      * @param vorname  Der Vorname des Members.
      * @param nachname Der Nachname des Members.
      * @param email    Die E-Mail-Adresse des Members.
      */
-    public Member(int id, String vorname, String nachname, String email) {
-        this.id = id;
+    public Member(String vorname, String nachname, String email) {
+
         this.vorname = vorname;
         this.nachname = nachname;
         this.email = email;
-    }
-
-    /**
-     * Konstruktor zum Erstellen eines neuen Members.
-     * Bisher nur für den Compiler nötig.
-     *
-     */
-    public Member() {
-        this.id = 0;
-        this.vorname = null;
-        this.nachname = null;
-        this.email = null;
     }
 
     /**

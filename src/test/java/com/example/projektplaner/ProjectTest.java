@@ -1,4 +1,4 @@
-package EntitiesTest;
+package com.example.projektplaner;
 
 import com.example.projektplaner.entities.*;
 import org.junit.jupiter.api.Test;
@@ -10,8 +10,9 @@ public class ProjectTest {
     // Ticket #28 Tests schreiben für alle Entities
     @Test
     void testKonstruktorUndGetter() {
-        Project project = new Project(1, "Projekt1", "Beschreibung1");
-        assertEquals(1, project.getId());
+        Project project = new Project("Projekt1", "Beschreibung1");
+        // 0, weil ID automatisch generiert wird, wenn das Project in DB gespeichert wird.
+        assertEquals(0, project.getId());
         assertEquals("Projekt1", project.getTitle());
         assertEquals("Beschreibung1", project.getDescription());
         assertNotNull(project.getTasks());
@@ -34,8 +35,8 @@ public class ProjectTest {
     @Test
     void testTaskAssoziation() {
         Project project = new Project();
-        Task task1 = new Task(1L, "Task1", "Desc1", Status.TODO, project);
-        Task task2 = new Task(2L, "Task2", "Desc2", Status.TODO, project);
+        Task task1 = new Task("Task1", "Desc1", Status.TODO, project);
+        Task task2 = new Task("Task2", "Desc2", Status.TODO, project);
         project.getTasks().add(task1);
         project.getTasks().add(task2);
         assertEquals(2, project.getTasks().size());
@@ -48,8 +49,9 @@ public class ProjectTest {
     void testUserAssoziation() {
         Project project = new Project();
         // Ticket #28 Tests schreiben für alle Entities: Member mit unterschiedlichen IDs erzeugen, damit equals/hashCode korrekt funktionieren
-        Member m1 = new Member(1, "A", "B", "a@b.de");
-        Member m2 = new Member(2, "C", "D", "c@d.de");
+        Member m1 = new Member("A", "B", "a@b.de");
+        m1.setId(1);
+        Member m2 = new Member("C", "D", "c@d.de");
         project.addUser(m1);
         project.addUser(m2);
         assertEquals(2, project.getUsers().size());

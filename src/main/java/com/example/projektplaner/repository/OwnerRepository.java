@@ -16,6 +16,6 @@ import java.util.List;
  */
 @Repository
 public interface OwnerRepository extends JpaRepository<Owner, Integer> {
-    List<Owner> findByProject(Project project);
+//    List<Owner> findByProject(Project project);
     // TODO: Es wurden nicht alle Operationen von mir bedacht, daher bei Bedarf einfach einfügen
 }

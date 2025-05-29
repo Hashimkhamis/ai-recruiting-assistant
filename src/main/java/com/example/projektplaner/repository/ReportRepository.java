@@ -14,6 +14,6 @@ import java.util.List;
  */
 @Repository
 public interface ReportRepository extends JpaRepository<Report, Integer> {
-    List<Report> findAll();
+//    List<Report> findAll();
     // TODO: Es wurden nicht alle Operationen von mir bedacht, daher bei Bedarf einfach einfügen
 }

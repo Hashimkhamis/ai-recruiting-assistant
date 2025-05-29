@@ -1,4 +1,3 @@
-package EntitiesTest;
 
 import com.example.projektplaner.entities.*;
 import org.junit.jupiter.api.Test;
@@ -11,8 +10,8 @@ public class SubtaskTest {
     @Test
     void testKonstruktorUndGetter() {
         Task task = new Task();
-        Subtask subtask = new Subtask(1L, "Sub1", "Beschreibung", Status.TODO, task);
-        assertEquals(1L, subtask.getId());
+        Subtask subtask = new Subtask("Sub1", "Beschreibung", Status.TODO, task);
+        assertEquals(0, subtask.getId());
         assertEquals("Sub1", subtask.getTitle());
         assertEquals("Beschreibung", subtask.getDescription());
         assertEquals(Status.TODO, subtask.getStatus());
@@ -23,7 +22,7 @@ public class SubtaskTest {
     @Test
     void testSetter() {
         Subtask subtask = new Subtask();
-        subtask.setId(2L);
+        subtask.setId(2);
         subtask.setTitle("Sub2");
         subtask.setDescription("Desc2");
         subtask.setStatus(Status.IN_PROGRESS);

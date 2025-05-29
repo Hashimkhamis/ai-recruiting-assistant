@@ -15,12 +15,12 @@ import com.example.projektplaner.entities.Project;
  */
 @Data
 @Entity
-@Table(name = "task")
+@Table
 public class Task {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private int id;
 
     private String title;
     private String description;
@@ -50,8 +50,7 @@ public class Task {
     // Ticket #14 Projekt-, Task- und Subtask-Logik (CRUD):
     // Konstruktor mit Parametern, um eine Task mit allen relevanten Attributen zu initialisieren.
     // Die Subtask-Liste wird ebenfalls initialisiert, um spätere NullPointerExceptions zu vermeiden.
-    public Task(Long id, String title, String description, Status status, Project project) {
-        this.id = id;
+    public Task(String title, String description, Status status, Project project) {
         this.title = title;
         this.description = description;
         this.status = status;

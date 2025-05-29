@@ -1,49 +1,51 @@
 package com.example.projektplaner.entities;
 
-import com.example.projektplaner.entities.Status;
-import com.example.projektplaner.entities.Project;
-import com.example.projektplaner.entities.Task;
+import jakarta.persistence.*;
+import lombok.*;
 
 /**
+ * Ein Owner ist ein spezieller Member, der zusätzlich Projekt-Administration durchführen kann.
  * Die Klasse implementiert einen Benutzer, der mindestens ein Projekt erstellt hat
  * oder als Co-Entities.Owner einem Projekt angehört.
- * Ein Entities.Owner kann Aufgaben erstellen und löschen sowie andere Benutzer zu Projekten hinzufügen oder entfernen.
+ * Ein Entities. Owner kann Aufgaben erstellen und löschen sowie andere Benutzer zu Projekten hinzufügen oder entfernen.
  *
  * @author Justin, Komeil, Hashim
  * @version Mai 2025
  */
+@Setter
+@Getter
+@NoArgsConstructor
+@Entity
+@DiscriminatorValue("OWNER")
 public class Owner extends Member {
 
     /**
      * Konstruktor zum Erstellen eines neuen Owners.
      *
-     * @param id       Die eindeutige ID des Members.
      * @param vorname  Der Vorname des Members.
      * @param nachname Der Nachname des Members.
      * @param email    Die E-Mail-Adresse des Members.
      */
-    public Owner(int id, String vorname, String nachname, String email) {
-        super(id, vorname, nachname, email);
+    public Owner(String vorname, String nachname, String email) {
+        super(vorname, nachname, email);
     }
 
     /**
-     * Ticket #31 Restliche Methodenrümpfe füllen
-     * Erstellt eine Aufgabe und fügt sie dem Projekt hinzu.
-     * Die Methode ist jetzt mit sinnvoller Logik gefüllt und kann direkt verwendet werden.
+     * Erstellt eine Aufgabe.
+     * (Noch nicht implementiert)
      */
-    public Task createTask(Project project, String title, String description, Status status) {
-        Task task = new Task(null, title, description, status, project);
-        project.getTasks().add(task);
-        return task;
+    public void createTask() {
+        // TODO: Implementieren
     }
 
     /**
-     * Ticket #31 Restliche Methodenrümpfe füllen
-     * Löscht die angegebene Aufgabe aus dem Projekt.
-     * Die Methode ist jetzt mit sinnvoller Logik gefüllt und kann direkt verwendet werden.
+     * Löscht die angegebene Aufgabe.
+     * (Noch nicht implementiert)
+     *
+     * @param task Die zu löschende Aufgabe.
      */
-    public void deleteTask(Project project, Task task) {
-        project.getTasks().remove(task);
+    public void deleteTask(Task task) {
+        // TODO: Implementieren
     }
 
     /**

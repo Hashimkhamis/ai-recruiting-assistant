@@ -15,7 +15,7 @@ import java.util.List;
  */
 @Repository
 public interface MemberRepository extends JpaRepository<Member, Integer> {
-    Member findByEmail(String email);
-    List<Member> findByRole(Role role);
+//    Member findByEmail(String email);
+//    List<Member> findByRole(Role role);
     // TODO: Es wurden nicht alle Operationen von mir bedacht, daher bei Bedarf einfach einfügen
 }
