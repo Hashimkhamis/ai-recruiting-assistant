@@ -10,12 +10,11 @@ import java.util.List;
  * Dieses Interface der Member-Klasse ist für die JPA wichtig
  * und bietet CRUD-Operationen und Query-Methoden für speicherungen in der DB an.
  *
- * @author Justin Hübner
+ * @author Justin Hübner, Komeil Azizyar
  * @Version Mai 2025
  */
 @Repository
 public interface MemberRepository extends JpaRepository<Member, Integer> {
-//    Member findByEmail(String email);
-//    List<Member> findByRole(Role role);
-    // TODO: Es wurden nicht alle Operationen von mir bedacht, daher bei Bedarf einfach einfügen
+    Member findByEmail(String email);
+    List<Member> findByRole(Role role);
 }

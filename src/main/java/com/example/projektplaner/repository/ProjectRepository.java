@@ -9,11 +9,10 @@ import java.util.List;
  * Dieses Interface der Project-Klasse ist für die JPA wichtig
  * und bietet CRUD-Operationen und Query-Methoden speicherungen in der DB an.
  *
- * @author Justin Hübner
+ * @author Justin Hübner, Komeil Azizyar
  * @Version Mai 2025
  */
 @Repository
 public interface ProjectRepository extends JpaRepository<Project, Integer> {
-//    Project findById(int id);
-    // TODO: Es wurden nicht alle Operationen von mir bedacht, daher bei Bedarf einfach einfügen
+    Project findById(int id);
 }
