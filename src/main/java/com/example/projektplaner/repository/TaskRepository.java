@@ -14,8 +14,8 @@ import java.util.List;
  */
 @Repository
 public interface TaskRepository extends JpaRepository<Task, Integer> {
-    List<Task> findAllByOrderByIdDesc();
-    List<Task> findAllByOrderByIdAsc();
-    List<Task> findByStatus(String status);
-    List<Task> findByAssignee(String assignee);
+//    List<Task> findAllByOrderByIdDesc();
+//    List<Task> findAllByOrderByIdAsc();
+//    List<Task> findByStatus(String status);
+//    List<Task> findByAssignee(String assignee);
 }

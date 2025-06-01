@@ -16,5 +16,5 @@ import java.util.List;
  */
 @Repository
 public interface SubtaskRepository extends JpaRepository<Subtask, Integer> {
-    List<Subtask> findAllByTask(Task task);
+//    List<Subtask> findAllByTask(Task task);
 }
