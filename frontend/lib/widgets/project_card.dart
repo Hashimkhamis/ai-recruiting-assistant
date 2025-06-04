@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/project.dart';
 import 'package:intl/intl.dart';
+import '../core/components/ui_constants.dart';
 
 class ProjectCard extends StatelessWidget {
   final Project project;
@@ -15,10 +16,14 @@ class ProjectCard extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Card(
-        elevation: 2,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(UIConstants.borderRadius),
+          side: const BorderSide(color: Colors.grey, width: 0.5),
+        ),
+        color: UIConstants.backgroundCard,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(UIConstants.padding),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

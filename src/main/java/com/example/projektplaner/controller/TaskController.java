@@ -35,4 +35,10 @@ public class TaskController {
     public void deleteTask(@PathVariable Long id) {
         taskService.deleteTask(id);
     }
+
+    @PutMapping("/{id}")
+    public TaskDto updateTask(@PathVariable Long id, @RequestBody TaskDto taskDto) {
+        taskDto.setId(id);
+        return taskService.updateTask(id,taskDto);
+    }
 } 

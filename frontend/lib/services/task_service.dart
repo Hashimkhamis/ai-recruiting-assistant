@@ -35,7 +35,7 @@ class TaskService {
       body: jsonEncode(task.toJson()),
     );
 
-    if (response.statusCode != 201) {
+    if (response.statusCode != 201 && response.statusCode != 200) {
       throw Exception('Failed to create task');
     }
   }

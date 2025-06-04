@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:frontend/core/components/ui_constants.dart';
 import 'package:intl/intl.dart';
 import '../models/project.dart';
 import '../services/project_service.dart';
@@ -57,6 +58,7 @@ class _AddProjectDialogState extends State<AddProjectDialog> {
   Widget build(BuildContext context) {
     final dateFormat = DateFormat('yyyy-MM-dd');
     return AlertDialog(
+      backgroundColor: UIConstants.backgroundDefault,
       title: const Text('Neues Projekt'),
       content: SingleChildScrollView(
         child: Form(

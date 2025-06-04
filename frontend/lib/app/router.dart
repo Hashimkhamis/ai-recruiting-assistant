@@ -8,6 +8,7 @@ import '../../views/task_view.dart';
 import '../../views/project_view.dart';
 import '../../views/project_detail_view.dart';
 import '../../views/report_view.dart';
+import '../../views/settings_view.dart';
 
 import '../../services/project_service.dart';
 import '../../models/project.dart';
@@ -20,7 +21,7 @@ class AppRouter {
         builder: (context, state) => MainLayout(
           selectedIndex: 0,
           onItemTapped: (i) {
-            final routes = ['/dashboard', '/habits', '/tasks', '/projects', '/reports'];
+            final routes = ['/dashboard', '/habits', '/tasks', '/projects', '/reports', '/settings'];
             context.go(routes[i]);
           },
           child: DashboardView(),
@@ -31,7 +32,7 @@ class AppRouter {
         builder: (context, state) => MainLayout(
           selectedIndex: 0,
           onItemTapped: (i) {
-            final routes = ['/dashboard', '/habits', '/tasks', '/projects', '/reports'];
+            final routes = ['/dashboard', '/habits', '/tasks', '/projects', '/reports', '/settings'];
             context.go(routes[i]);
           },
           child: DashboardView(),
@@ -42,7 +43,7 @@ class AppRouter {
         builder: (context, state) => MainLayout(
           selectedIndex: 1,
           onItemTapped: (i) {
-            final routes = ['/dashboard', '/habits', '/tasks', '/projects', '/reports'];
+            final routes = ['/dashboard', '/habits', '/tasks', '/projects', '/reports', '/settings'];
             context.go(routes[i]);
           },
           child: HabitView(),
@@ -53,7 +54,7 @@ class AppRouter {
         builder: (context, state) => MainLayout(
           selectedIndex: 2,
           onItemTapped: (i) {
-            final routes = ['/dashboard', '/habits', '/tasks', '/projects', '/reports'];
+            final routes = ['/dashboard', '/habits', '/tasks', '/projects', '/reports', '/settings'];
             context.go(routes[i]);
           },
           child: TaskView(),
@@ -64,7 +65,7 @@ class AppRouter {
         builder: (context, state) => MainLayout(
           selectedIndex: 3,
           onItemTapped: (i) {
-            final routes = ['/dashboard', '/habits', '/tasks', '/projects', '/reports'];
+            final routes = ['/dashboard', '/habits', '/tasks', '/projects', '/reports', '/settings'];
             context.go(routes[i]);
           },
           child: ProjectView(),
@@ -73,7 +74,14 @@ class AppRouter {
       GoRoute(
         path: '/projects/:id',
         builder: (context, state) {
-          final id = int.tryParse(state.pathParameters['id'] ?? '');
+          final idParam = state.pathParameters['id'];
+          if (idParam == null || idParam.isEmpty) {
+            return const Scaffold(
+              body: Center(child: Text('Ungültige Projekt-ID')),
+            );
+          }
+
+          final id = int.tryParse(idParam);
           if (id == null) {
             return const Scaffold(
               body: Center(child: Text('Ungültige Projekt-ID')),
@@ -89,7 +97,7 @@ class AppRouter {
                 );
               } else if (snapshot.hasError) {
                 return Scaffold(
-                  body: Center(child: Text('Fehler: ${snapshot.error}')),
+                  body: Center(child: Text('Fehler: \${snapshot.error}')),
                 );
               } else if (!snapshot.hasData) {
                 return const Scaffold(
@@ -100,7 +108,7 @@ class AppRouter {
               return MainLayout(
                 selectedIndex: 3,
                 onItemTapped: (i) {
-                  final routes = ['/dashboard', '/habits', '/tasks', '/projects', '/reports'];
+                  final routes = ['/dashboard', '/habits', '/tasks', '/projects', '/reports', '/settings'];
                   context.go(routes[i]);
                 },
                 child: ProjectDetailView(project: snapshot.data!),
@@ -114,10 +122,21 @@ class AppRouter {
         builder: (context, state) => MainLayout(
           selectedIndex: 4,
           onItemTapped: (i) {
-            final routes = ['/dashboard', '/habits', '/tasks', '/projects', '/reports'];
+            final routes = ['/dashboard', '/habits', '/tasks', '/projects', '/reports', '/settings'];
             context.go(routes[i]);
           },
           child: ReportView(),
+        ),
+      ),
+      GoRoute(
+        path: '/settings',
+        builder: (context, state) => MainLayout(
+          selectedIndex: 5,
+          onItemTapped: (i) {
+            final routes = ['/dashboard', '/habits', '/tasks', '/projects', '/reports', '/settings'];
+            context.go(routes[i]);
+          },
+          child: SettingsView(),
         ),
       ),
     ],

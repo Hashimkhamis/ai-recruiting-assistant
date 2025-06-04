@@ -1,7 +1,9 @@
 package com.example.projektplaner.service;
 
 import com.example.projektplaner.dto.ProjectDto;
+import com.example.projektplaner.dto.TaskDto;
 import com.example.projektplaner.entities.Project;
+import com.example.projektplaner.entities.Task;
 import com.example.projektplaner.repository.ProjectRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -57,7 +59,11 @@ public class ProjectService {
         dto.setDescription(project.getDescription());
         dto.setStartDate(project.getStartDate());
         dto.setEndDate(project.getEndDate());
-        return dto;
+        if (project.getTasks() != null) {
+            dto.setTasks(project.getTasks().stream()
+                    .map(this::mapToTaskDto)
+                    .collect(Collectors.toList()));
+        }        return dto;
     }
 
     private Project convertToEntity(ProjectDto dto) {
@@ -70,5 +76,16 @@ public class ProjectService {
         project.setStartDate(dto.getStartDate());
         project.setEndDate(dto.getEndDate());
         return project;
+    }
+
+    private TaskDto mapToTaskDto(Task task) {
+        TaskDto dto = new TaskDto();
+        dto.setId(task.getId());
+        dto.setTitle(task.getTitle());
+        dto.setDescription(task.getDescription());
+        dto.setDueDate(task.getDueDate());
+        dto.setPriority(task.getPriority());
+        dto.setStatus(task.getStatus().name());
+        return dto;
     }
 }

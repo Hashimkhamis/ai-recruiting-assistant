@@ -87,4 +87,14 @@ public class Task {
             subtask.setTask(null);
         }
     }
+    
+    public void setSubtasks(List<Subtask> subtasks) {
+        this.subtasks.clear();
+        if (subtasks != null) {
+            for (Subtask subtask : subtasks) {
+                subtask.setTask(this);
+            }
+            this.subtasks.addAll(subtasks);
+        }
+    }
 }

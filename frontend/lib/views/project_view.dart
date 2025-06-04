@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import '../../models/project.dart';
 import '../../services/project_service.dart';
 import '../../widgets/add_project_dialog.dart';
-import '../../widgets/project_card.dart'; // statt project_tile.dart
+import '../../widgets/project_card.dart';
 import 'package:go_router/go_router.dart';
+import '../core/components/ui_constants.dart';
 
 class ProjectView extends StatefulWidget {
   const ProjectView({super.key});
@@ -42,14 +43,26 @@ class _ProjectViewState extends State<ProjectView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Projekte')),
+      backgroundColor: UIConstants.backgroundDefault,
+      appBar: AppBar(
+        title: const Text('Projekte'),
+        backgroundColor: Colors.white,
+        elevation: 0.5,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.add),
+            tooltip: 'Neues Projekt hinzufügen',
+            onPressed: _openAddDialog,
+          ),
+        ],
+      ),
       body: FutureBuilder<List<Project>>(
         future: _projects,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           } else if (snapshot.hasError) {
-            return Center(child: Text("Fehler: ${snapshot.error}"));
+            return Center(child: Text("Fehler: \${snapshot.error}"));
           } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
             return const Center(child: Text("Keine Projekte vorhanden"));
           } else {
@@ -73,11 +86,6 @@ class _ProjectViewState extends State<ProjectView> {
             );
           }
         },
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _openAddDialog,
-        tooltip: 'Neues Projekt hinzufügen',
-        child: const Icon(Icons.add),
       ),
     );
   }

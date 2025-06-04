@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../models/task.dart';
+import '../core/components/ui_constants.dart';
 
 class PriorityTaskCard extends StatelessWidget {
   final Task task;
@@ -26,11 +27,15 @@ class PriorityTaskCard extends StatelessWidget {
     final formattedDate = DateFormat.yMMMMd('de_DE').format(task.dueDate);
 
     return Card(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      elevation: 2,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(UIConstants.borderRadius),
+        side: const BorderSide(color: Colors.grey, width: 0.5),
+      ),
+      elevation: 0,
+      color: UIConstants.backgroundCard,
       margin: const EdgeInsets.symmetric(vertical: 8),
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(UIConstants.padding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

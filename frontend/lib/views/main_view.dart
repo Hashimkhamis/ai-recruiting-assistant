@@ -1,7 +1,7 @@
 
 
 import 'package:flutter/material.dart';
-import '../../core/components/sidebar.dart';
+import '../../core/components/left_sidebar.dart';
 
 class MainView extends StatefulWidget {
   final Widget child;

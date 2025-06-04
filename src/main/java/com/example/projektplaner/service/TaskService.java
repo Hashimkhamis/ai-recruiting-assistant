@@ -1,9 +1,13 @@
 package com.example.projektplaner.service;
 
 import com.example.projektplaner.dto.ProjectDto;
+import com.example.projektplaner.dto.SubtaskDto;
 import com.example.projektplaner.dto.TaskDto;
 import com.example.projektplaner.entities.Status;
+import com.example.projektplaner.entities.Subtask;
 import com.example.projektplaner.entities.Task;
+import com.example.projektplaner.repository.ProjectRepository;
+import com.example.projektplaner.repository.SubtaskRepository;
 import com.example.projektplaner.repository.TaskRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -16,10 +20,15 @@ import java.util.stream.Collectors;
 public class TaskService {
 
     private final TaskRepository taskRepository;
+    private final ProjectRepository projectRepository;
 
     @Autowired
-    public TaskService(TaskRepository taskRepository) {
+    private SubtaskRepository subtaskRepository;
+
+    @Autowired
+    public TaskService(TaskRepository taskRepository, ProjectRepository projectRepository) {
         this.taskRepository = taskRepository;
+        this.projectRepository = projectRepository;
     }
 
     public List<TaskDto> getAllTasks() {
@@ -40,7 +49,44 @@ public class TaskService {
     }
 
     public void deleteTask(Long id) {
-        taskRepository.deleteById(id);
+        Task task = taskRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Task not found"));
+
+        task.getSubtasks().forEach(subtask -> subtask.setTask(null));
+        task.getSubtasks().clear();
+        taskRepository.delete(task);
+    }
+
+    public TaskDto updateTask(Long id, TaskDto dto) {
+        Task existing = taskRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Task not found"));
+
+        existing.setTitle(dto.getTitle());
+        existing.setDescription(dto.getDescription());
+        existing.setPriority(dto.getPriority());
+        existing.setStatus(Status.valueOf(dto.getStatus()));
+        existing.setDueDate(dto.getDueDate());
+        existing.setProject(projectRepository.findById(dto.getProject().getId()).orElseThrow());
+
+        if (dto.getSubtasks() != null) {
+            List<Subtask> updatedSubtasks = dto.getSubtasks().stream()
+                    .map(subtaskDto -> {
+                        Subtask subtask = new Subtask();
+                        if (subtaskDto.getId() != null) {
+                            subtask.setId(subtaskDto.getId());
+                        }
+                        subtask.setTitle(subtaskDto.getTitle());
+                        subtask.setDescription(subtaskDto.getDescription());
+                        subtask.setStatus(Status.valueOf(subtaskDto.getStatus()));
+                        subtask.setTask(existing);
+                        return subtask;
+                    }).toList();
+
+            existing.setSubtasks(updatedSubtasks);
+        }
+
+        Task saved = taskRepository.save(existing);
+        return convertToDto(saved);
     }
 
     private TaskDto convertToDto(Task task) {
@@ -48,31 +94,65 @@ public class TaskService {
         dto.setId(task.getId());
         dto.setTitle(task.getTitle());
         dto.setDescription(task.getDescription());
-        dto.setPriority(task.getPriority());                 // ✅ wichtig
-        dto.setStatus(task.getStatus().name());              // ✅ wichtig
-        dto.setDueDate(task.getDueDate());                   // ✅ wichtig
+        dto.setPriority(task.getPriority());
+        dto.setStatus(task.getStatus().name());
+        dto.setDueDate(task.getDueDate());
 
-        // falls du schon ProjectDto-Mapping hast:
         ProjectDto projectDto = new ProjectDto();
         projectDto.setId(task.getProject().getId());
         projectDto.setTitle(task.getProject().getTitle());
         projectDto.setDescription(task.getProject().getDescription());
         projectDto.setStartDate(task.getProject().getStartDate());
         projectDto.setEndDate(task.getProject().getEndDate());
-        dto.setProject(projectDto);                          // ✅ wichtig
+        dto.setProject(projectDto);
+
+        dto.setSubtasks(task.getSubtasks().stream().map(this::convertSubtaskToDto).toList());
 
         return dto;
     }
 
+
     private Task convertToEntity(TaskDto dto) {
         Task task = new Task();
-        task.setId(dto.getId());
+        if (dto.getId() != null && dto.getId() != 0) {
+            task.setId(dto.getId());
+        }
+
         task.setTitle(dto.getTitle());
         task.setDescription(dto.getDescription());
         task.setPriority(dto.getPriority());
         task.setStatus(Status.valueOf(dto.getStatus()));
         task.setDueDate(dto.getDueDate());
-        // add other field mappings as needed
+        task.setProject(projectRepository.findById(dto.getProject().getId()).orElseThrow());
+
+        if (dto.getSubtasks() != null) {
+            List<Subtask> subtasks = dto.getSubtasks().stream()
+                    .map(stDto -> convertDtoToSubtask(stDto, task))
+                    .collect(Collectors.toList());
+            task.setSubtasks(subtasks);
+        }
+
         return task;
+    }
+
+    private SubtaskDto convertSubtaskToDto(Subtask subtask) {
+        SubtaskDto dto = new SubtaskDto();
+        dto.setId(subtask.getId());
+        dto.setTitle(subtask.getTitle());
+        dto.setDescription(subtask.getDescription());
+        dto.setStatus(subtask.getStatus().toString());
+        return dto;
+    }
+
+    private Subtask convertDtoToSubtask(SubtaskDto dto, Task task) {
+        Subtask subtask = new Subtask();
+        if (dto.getId() != null && dto.getId() != 0) {
+            subtask.setId(dto.getId());
+        }
+        subtask.setTitle(dto.getTitle());
+        subtask.setDescription(dto.getDescription());
+        subtask.setStatus(Status.valueOf(dto.getStatus()));
+        subtask.setTask(task);
+        return subtask;
     }
 }

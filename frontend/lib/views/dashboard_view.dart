@@ -3,7 +3,10 @@ import '../../models/project.dart';
 import '../../models/task.dart';
 import '../../services/project_service.dart';
 import '../../services/task_service.dart';
-import '../core/components/kpi_card.dart';
+import '../widgets/kpi_card.dart';
+import '../core/components/app_text.dart';
+import '../core/components/app_card.dart';
+import '../core/components/ui_constants.dart';
 import '../../widgets/priority_task_list.dart';
 import '../../widgets/upcoming_task_list.dart';
 
@@ -28,11 +31,14 @@ class _DashboardViewState extends State<DashboardView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: UIConstants.backgroundDefault,
       appBar: AppBar(
-        title: const Text('Dashboard'),
+        title: const Text('Dashboard', style: AppText.heading),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(UIConstants.defaultPadding),
         child: FutureBuilder<List<Project>>(
           future: _projects,
           builder: (context, projectSnapshot) {
@@ -90,19 +96,19 @@ class _DashboardViewState extends State<DashboardView> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 30),
+                      const SizedBox(height: UIConstants.spacing * 2),
                       const Text(
                         'Wichtige Aufgaben',
-                        style: TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.bold),
+                        style: AppText.title,
                       ),
+                      const SizedBox(height: UIConstants.spacing),
                       PriorityTaskList(tasks: highPriorityTasks),
-                      const SizedBox(height: 30),
+                      const SizedBox(height: UIConstants.spacing * 2),
                       const Text(
                         'Bevorstehende Deadlines',
-                        style: TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.bold),
+                        style: AppText.title,
                       ),
+                      const SizedBox(height: UIConstants.spacing),
                       UpcomingTaskList(tasks: upcomingTasks),
                     ],
                   );

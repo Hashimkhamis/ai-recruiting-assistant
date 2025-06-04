@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'ui_constants.dart';
 
 class Sidebar extends StatefulWidget {
   final int selectedIndex;
@@ -31,7 +32,7 @@ class _SidebarState extends State<Sidebar> {
   Widget build(BuildContext context) {
     return Container(
       width: 220,
-      color: const Color(0xFFE9EDF5),
+      color: UIConstants.backgroundSidebar,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -42,7 +43,7 @@ class _SidebarState extends State<Sidebar> {
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                color: Colors.black54,
+                color: UIConstants.textSecondary,
               ),
             ),
           ),
@@ -54,9 +55,9 @@ class _SidebarState extends State<Sidebar> {
 
             Color backgroundColor = Colors.transparent;
             if (isSelected) {
-              backgroundColor = Colors.indigo.shade100;
+              backgroundColor = UIConstants.primaryColor.withOpacity(0.1);
             } else if (isHovered) {
-              backgroundColor = Colors.indigo.shade50;
+              backgroundColor = UIConstants.primaryColor.withOpacity(0.05);
             }
 
             return MouseRegion(
@@ -74,7 +75,7 @@ class _SidebarState extends State<Sidebar> {
                     children: [
                       Icon(
                         item.icon,
-                        color: isSelected ? Colors.indigo : Colors.black54,
+                        color: isSelected ? UIConstants.primaryColor : UIConstants.textSecondary,
                         size: 20,
                       ),
                       const SizedBox(width: 12),
@@ -83,7 +84,7 @@ class _SidebarState extends State<Sidebar> {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                          color: isSelected ? Colors.indigo : Colors.black87,
+                          color: isSelected ? UIConstants.primaryColor : UIConstants.textPrimary,
                         ),
                       ),
                     ],
