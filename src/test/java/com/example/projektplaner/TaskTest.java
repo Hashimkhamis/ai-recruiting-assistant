@@ -2,7 +2,11 @@ package com.example.projektplaner;
 
 import com.example.projektplaner.entities.*;
 import org.junit.jupiter.api.Test;
+import org.springframework.cglib.core.Local;
+
 import static org.junit.jupiter.api.Assertions.*;
+
+import java.time.LocalDate;
 import java.util.List;
 
 // Ticket #28 Tests schreiben für alle Entities
@@ -11,10 +15,10 @@ public class TaskTest {
     // Ticket #28 Tests schreiben für alle Entities
     @Test
     void testKonstruktorUndGetter() {
-        Project project = new Project("Testprojekt", "Beschreibung");
-        Task task = new Task("Titel", "Beschreibung", Status.TODO, project);
-        // 0, weil ID automatisch generiert wird, wenn die Task in DB gespeichert wird.
-        assertEquals(0, task.getId());
+        Project project = new Project("Testprojekt", "Beschreibung", LocalDate.now(), LocalDate.now());
+        Task task = new Task("Titel", "Beschreibung", LocalDate.of(2025,6,1),"HIGH",Status.TODO, project);
+        // null, weil ID automatisch generiert wird, wenn die Task in DB gespeichert wird.
+        assertNull(task.getId());
         assertEquals("Titel", task.getTitle());
         assertEquals("Beschreibung", task.getDescription());
         assertEquals(Status.TODO, task.getStatus());
@@ -26,13 +30,13 @@ public class TaskTest {
     @Test
     void testSetter() {
         Task task = new Task();
-        task.setId(2);
+        task.setId(2L);
         task.setTitle("Neuer Titel");
         task.setDescription("Neue Beschreibung");
         task.setStatus(Status.IN_PROGRESS);
-        Project project = new Project("Projekt2", "Desc");
+        Project project = new Project("Projekt2", "Desc", LocalDate.now(), LocalDate.now());
         task.setProject(project);
-        assertEquals(2, task.getId());
+        assertEquals(2L, task.getId());
         assertEquals("Neuer Titel", task.getTitle());
         assertEquals("Neue Beschreibung", task.getDescription());
         assertEquals(Status.IN_PROGRESS, task.getStatus());

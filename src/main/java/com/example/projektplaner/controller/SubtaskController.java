@@ -22,7 +22,7 @@ public class SubtaskController {
     }
 
     @GetMapping("/{id}")
-    public SubtaskDto getSubtaskById(@PathVariable int id) {
+    public SubtaskDto getSubtaskById(@PathVariable Long id) {
         return subtaskService.getSubtaskById(id);
     }
 
@@ -32,7 +32,7 @@ public class SubtaskController {
     }
 
     @DeleteMapping("/{id}")
-    public void deleteSubtask(@PathVariable int id) {
+    public void deleteSubtask(@PathVariable Long id) {
         subtaskService.deleteSubtask(id);
     }
 } 

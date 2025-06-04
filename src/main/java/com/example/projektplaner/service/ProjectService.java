@@ -1,22 +1,70 @@
 package com.example.projektplaner.service;
 
-import org.springframework.stereotype.Service;
 import com.example.projektplaner.dto.ProjectDto;
-import java.util.List;
+import com.example.projektplaner.entities.Project;
 import com.example.projektplaner.repository.ProjectRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class ProjectService {
-    @Autowired
-    private ProjectRepository projectRepository;
 
-    public List<ProjectDto> getAllProjects() { return null; }
-    public ProjectDto getProjectById(int id) { return null; }
-    public ProjectDto createProject(ProjectDto dto) { return null; }
-    public ProjectDto addUser(int id, ProjectDto dto) { return null; }
-    public void removeUser(int id, int uid) {}
-    public void deleteProject(int id) {
+    private final ProjectRepository projectRepository;
+
+    @Autowired
+    public ProjectService(ProjectRepository projectRepository) {
+        this.projectRepository = projectRepository;
+    }
+
+    public List<ProjectDto> getAllProjects() {
+        return projectRepository.findAll().stream()
+                .map(this::convertToDto)
+                .collect(Collectors.toList());
+    }
+
+    public ProjectDto getProjectById(Long id) {
+        Optional<Project> optionalProject = projectRepository.findById(id);
+        return optionalProject.map(this::convertToDto).orElse(null);
+    }
+
+    public ProjectDto createProject(ProjectDto dto) {
+        Project project = convertToEntity(dto);
+        Project savedProject = projectRepository.save(project);
+        return convertToDto(savedProject);
+    }
+
+    public ProjectDto addUser(Long id, ProjectDto dto) {
+        // Placeholder for user-adding logic; implement as needed
+        return getProjectById(id);
+    }
+
+    public void removeUser(Long id, Long uid) {
+        // Placeholder for user-removal logic; implement as needed
+    }
+
+    public void deleteProject(Long id) {
         projectRepository.deleteById(id);
     }
-} 
+
+    private ProjectDto convertToDto(Project project) {
+        ProjectDto dto = new ProjectDto();
+        dto.setId(project.getId());
+        dto.setTitle(project.getTitle());
+        dto.setDescription(project.getDescription());
+        // map other fields as needed
+        return dto;
+    }
+
+    private Project convertToEntity(ProjectDto dto) {
+        Project project = new Project();
+        project.setId(dto.getId());
+        project.setTitle(dto.getTitle());
+        project.setDescription(dto.getDescription());
+        // map other fields as needed
+        return project;
+    }
+}

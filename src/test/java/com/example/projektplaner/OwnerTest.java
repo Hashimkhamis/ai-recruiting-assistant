@@ -1,7 +1,10 @@
-
+package com.example.projektplaner;
 
 import com.example.projektplaner.entities.*;
 import org.junit.jupiter.api.Test;
+
+import java.time.LocalDate;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 // Ticket #28 Tests schreiben für alle Entities
@@ -11,7 +14,7 @@ public class OwnerTest {
     @Test
     void testKonstruktorUndVererbung() {
         Owner owner = new Owner( "Max", "Mustermann", "max@example.com");
-        assertEquals(0, owner.getId());
+        assertNull(owner.getId());
         assertEquals("Max", owner.getVorname());
         assertEquals("Mustermann", owner.getNachname());
         assertEquals("max@example.com", owner.getEmail());
@@ -22,7 +25,7 @@ public class OwnerTest {
     @Test
     void testAddAndRemoveUser() {
         Owner owner = new Owner("Max", "Mustermann", "max@example.com");
-        Project project = new Project("Projekt", "Beschreibung");
+        Project project = new Project("Projekt", "Beschreibung", LocalDate.now(), LocalDate.now());
         Member member = new Member("Anna", "Beispiel", "anna@example.com");
         owner.addUser(member, project);
         assertTrue(project.getUsers().contains(member));

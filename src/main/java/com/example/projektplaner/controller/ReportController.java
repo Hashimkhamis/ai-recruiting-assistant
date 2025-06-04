@@ -22,7 +22,7 @@ public class ReportController {
     }
 
     @GetMapping("/{id}")
-    public ReportDto getReportById(@PathVariable int id) {
+    public ReportDto getReportById(@PathVariable Long id) {
         return reportService.getReportById(id);
     }
 
@@ -32,7 +32,7 @@ public class ReportController {
     }
 
     @DeleteMapping("/{id}")
-    public void deleteReport(@PathVariable int id) {
+    public void deleteReport(@PathVariable Long id) {
         reportService.deleteReport(id);
     }
 } 

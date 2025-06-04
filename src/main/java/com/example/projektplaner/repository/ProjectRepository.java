@@ -13,6 +13,6 @@ import java.util.List;
  * @Version Mai 2025
  */
 @Repository
-public interface ProjectRepository extends JpaRepository<Project, Integer> {
+public interface ProjectRepository extends JpaRepository<Project, Long> {
 //    Project findById(int id);
 }

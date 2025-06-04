@@ -22,7 +22,7 @@ public class TaskController {
     }
 
     @GetMapping("/{id}")
-    public TaskDto getTaskById(@PathVariable int id) {
+    public TaskDto getTaskById(@PathVariable Long id) {
         return taskService.getTaskById(id);
     }
 
@@ -32,7 +32,7 @@ public class TaskController {
     }
 
     @DeleteMapping("/{id}")
-    public void deleteTask(@PathVariable int id) {
+    public void deleteTask(@PathVariable Long id) {
         taskService.deleteTask(id);
     }
 } 

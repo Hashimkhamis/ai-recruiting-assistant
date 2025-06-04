@@ -5,6 +5,7 @@ import com.example.projektplaner.repository.HabitRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
@@ -12,6 +13,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
+@ActiveProfiles("test")
 public class HabitRepositoryTest {
 
     @Autowired
@@ -63,7 +65,7 @@ public class HabitRepositoryTest {
     public void testDeleteHabit() {
         Habit habit = new Habit("Meditation", 1, 20);
         Habit saved = habitRepository.save(habit);
-        Integer id = saved.getId();
+        Long id = saved.getId();
 
         habitRepository.deleteById(id);
         assertFalse(habitRepository.findById(id).isPresent());

@@ -13,7 +13,7 @@ import java.util.List;
  * @Version Mai 2025
  */
 @Repository
-public interface TaskRepository extends JpaRepository<Task, Integer> {
+public interface TaskRepository extends JpaRepository<Task, Long> {
 //    List<Task> findAllByOrderByIdDesc();
 //    List<Task> findAllByOrderByIdAsc();
 //    List<Task> findByStatus(String status);

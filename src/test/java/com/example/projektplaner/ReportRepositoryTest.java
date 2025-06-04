@@ -6,6 +6,7 @@ import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.annotation.Rollback;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Date;
@@ -17,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 @SpringBootTest
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
+@ActiveProfiles("test")
 public class ReportRepositoryTest {
 
     @Autowired
@@ -87,7 +89,7 @@ public class ReportRepositoryTest {
         report.setUsedPoint(new Date());
 
         Report saved = reportRepository.save(report);
-        int id = saved.getId();
+        Long id = saved.getId();
 
         reportRepository.deleteById(id);
 

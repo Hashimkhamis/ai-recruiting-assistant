@@ -2,6 +2,8 @@ package com.example.projektplaner.entities;
 
 import jakarta.persistence.*;
 import lombok.Data;
+
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import com.example.projektplaner.entities.Status;
@@ -20,10 +22,12 @@ public class Task {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Long id;
 
     private String title;
     private String description;
+    private LocalDate dueDate;
+    private String priority;
 
     // Ticket #14 Projekt-, Task- und Subtask-Logik (CRUD):
     // Nutzung eines Enums als Status ermöglicht die klare Definition und Validierung des Aufgabenstatus (z.B. TODOs IN_PROGRESS, DONE).
@@ -50,9 +54,11 @@ public class Task {
     // Ticket #14 Projekt-, Task- und Subtask-Logik (CRUD):
     // Konstruktor mit Parametern, um eine Task mit allen relevanten Attributen zu initialisieren.
     // Die Subtask-Liste wird ebenfalls initialisiert, um spätere NullPointerExceptions zu vermeiden.
-    public Task(String title, String description, Status status, Project project) {
+    public Task(String title, String description, LocalDate dueDate, String priority, Status status, Project project) {
         this.title = title;
         this.description = description;
+        this.dueDate = dueDate;
+        this.priority = priority;
         this.status = status;
         this.project = project;
         this.subtasks = new ArrayList<>();

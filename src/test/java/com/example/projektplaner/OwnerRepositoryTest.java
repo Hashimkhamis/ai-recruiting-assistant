@@ -6,6 +6,7 @@ import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.annotation.Rollback;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
@@ -17,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 @SpringBootTest
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
+@ActiveProfiles("test")
 public class OwnerRepositoryTest {
 
     @Autowired
@@ -73,7 +75,7 @@ public class OwnerRepositoryTest {
     public void testDeleteOwner() {
         Owner owner = new Owner("Daniel", "Koch", "daniel.koch@example.com");
         Owner saved = ownerRepository.save(owner);
-        Integer id = saved.getId();
+        Long id = saved.getId();
 
         ownerRepository.deleteById(id);
 

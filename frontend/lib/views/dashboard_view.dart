@@ -1,0 +1,117 @@
+import 'package:flutter/material.dart';
+import '../../models/project.dart';
+import '../../models/task.dart';
+import '../../services/project_service.dart';
+import '../../services/task_service.dart';
+import '../core/components/kpi_card.dart';
+import '../../widgets/priority_task_list.dart';
+import '../../widgets/upcoming_task_list.dart';
+
+class DashboardView extends StatefulWidget {
+  const DashboardView({super.key});
+
+  @override
+  State<DashboardView> createState() => _DashboardViewState();
+}
+
+class _DashboardViewState extends State<DashboardView> {
+  late Future<List<Project>> _projects;
+  late Future<List<Task>> _tasks;
+
+  @override
+  void initState() {
+    super.initState();
+    _projects = ProjectService().fetchProjects();
+    _tasks = TaskService().fetchTasks();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Dashboard'),
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16.0),
+        child: FutureBuilder<List<Project>>(
+          future: _projects,
+          builder: (context, projectSnapshot) {
+            return FutureBuilder<List<Task>>(
+              future: _tasks,
+              builder: (context, taskSnapshot) {
+                if (projectSnapshot.connectionState == ConnectionState.waiting ||
+                    taskSnapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                } else if (projectSnapshot.hasError || taskSnapshot.hasError) {
+                  return Text('Fehler: ${projectSnapshot.error ?? taskSnapshot.error}');
+                } else {
+                  final projects = projectSnapshot.data ?? [];
+                  final tasks = taskSnapshot.data ?? [];
+
+                  final highPriorityTasks =
+                  tasks.where((t) => t.priority == 'HIGH').toList();
+                  final completedTasks =
+                      tasks.where((t) => t.isCompleted).length;
+                  final completionRate = tasks.isNotEmpty
+                      ? (completedTasks / tasks.length * 100)
+                      .toStringAsFixed(0)
+                      : '0';
+
+                  final upcomingTasks = tasks
+                      .where((t) =>
+                  t.dueDate.isAfter(DateTime.now()) &&
+                      t.dueDate.isBefore(
+                          DateTime.now().add(const Duration(days: 7))))
+                      .toList();
+
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          KpiCard(
+                            title: 'Offene Tasks',
+                            value: '${tasks.length - completedTasks}',
+                            icon: Icons.task_alt,
+                            color: Colors.orange,
+                          ),
+                          KpiCard(
+                            title: 'Projektabschlussrate',
+                            value: '$completionRate%',
+                            icon: Icons.bar_chart,
+                            color: Colors.green,
+                          ),
+                          KpiCard(
+                            title: 'Projektanzahl',
+                            value: '${projects.length}',
+                            icon: Icons.folder_open,
+                            color: Colors.blue,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 30),
+                      const Text(
+                        'Wichtige Aufgaben',
+                        style: TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold),
+                      ),
+                      PriorityTaskList(tasks: highPriorityTasks),
+                      const SizedBox(height: 30),
+                      const Text(
+                        'Bevorstehende Deadlines',
+                        style: TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold),
+                      ),
+                      UpcomingTaskList(tasks: upcomingTasks),
+                    ],
+                  );
+                }
+              },
+            );
+          },
+        ),
+      ),
+    );
+  }
+}

@@ -21,7 +21,7 @@ public class Report {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Long id;
     private String content;
     private String title;
     private String reportString;
@@ -47,7 +47,7 @@ public class Report {
      * @param reportString  Der Inhalt des Berichts.
      * @param createdAtDate Das Erstellungsdatum des Berichts.
      */
-    public Report(int id, String title, String reportString, Date createdAtDate) {
+    public Report(Long id, String title, String reportString, Date createdAtDate) {
         this.id = id;
         this.title = title;
         this.reportString = reportString;
@@ -61,7 +61,7 @@ public class Report {
      *
      */
     public Report() {
-        this.id = 0;
+        this.id = null;
         this.title = null;
         this.reportString = null;
         this.createdAtDate = null;

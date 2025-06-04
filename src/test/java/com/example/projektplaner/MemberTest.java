@@ -1,4 +1,4 @@
-package EntitiesTest;
+package com.example.projektplaner;
 
 import com.example.projektplaner.entities.*;
 import org.junit.jupiter.api.Test;
@@ -11,7 +11,7 @@ public class MemberTest {
     @Test
     void testKonstruktorUndGetter() {
         Member member = new Member("Anna", "Beispiel", "anna@example.com");
-        assertEquals(0, member.getId());
+        assertNull(member.getId());
         assertEquals("Anna", member.getVorname());
         assertEquals("Beispiel", member.getNachname());
         assertEquals("anna@example.com", member.getEmail());

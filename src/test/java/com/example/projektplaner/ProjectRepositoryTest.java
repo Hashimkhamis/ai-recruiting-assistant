@@ -7,8 +7,10 @@ import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.annotation.Rollback;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -18,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 @SpringBootTest
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
+@ActiveProfiles("test")
 public class ProjectRepositoryTest {
 
     @Autowired
@@ -28,7 +31,7 @@ public class ProjectRepositoryTest {
     @Transactional
     @Rollback(false)
     public void testCreateProject() {
-        Project project = new Project("Projekt Alpha", "Testbeschreibung Alpha");
+        Project project = new Project("Projekt Alpha", "Testbeschreibung Alpha", LocalDate.now(), LocalDate.now());
 
         Project saved = projectRepository.save(project);
 
@@ -40,7 +43,7 @@ public class ProjectRepositoryTest {
     @Order(2)
     @Transactional
     public void testFindById() {
-        Project project = new Project("Projekt Beta", "Testbeschreibung Beta");
+        Project project = new Project("Projekt Beta", "Testbeschreibung Beta", LocalDate.now(), LocalDate.now());
 
         Project saved = projectRepository.save(project);
         Optional<Project> optional = projectRepository.findById(saved.getId());
@@ -54,7 +57,7 @@ public class ProjectRepositoryTest {
     @Transactional
     @Rollback(false)
     public void testAddAndRemoveUser() {
-        Project project = new Project("Projekt Gamma", "Projekt mit Benutzer");
+        Project project = new Project("Projekt Gamma", "Projekt mit Benutzer", LocalDate.now(), LocalDate.now());
         Member user = new Member("Max", "Mustermann", "mustermail@gmail.com");
 
         project.addUser(user);
@@ -83,10 +86,10 @@ public class ProjectRepositoryTest {
     @Transactional
     @Rollback(false)
     public void testDeleteProject() {
-        Project project = new Project("Projekt Delta", "Zum Löschen");
+        Project project = new Project("Projekt Delta", "Zum Löschen", LocalDate.now(), LocalDate.now());
 
         Project saved = projectRepository.save(project);
-        Integer id = saved.getId();
+        Long id = saved.getId();
 
         projectRepository.deleteById(id);
 

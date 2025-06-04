@@ -22,7 +22,7 @@ public class ProjectController {
     }
 
     @GetMapping("/{id}")
-    public ProjectDto getProjectById(@PathVariable int id) {
+    public ProjectDto getProjectById(@PathVariable Long id) {
         return projectService.getProjectById(id);
     }
 
@@ -32,7 +32,7 @@ public class ProjectController {
     }
 
     @DeleteMapping("/{id}")
-    public void deleteProject(@PathVariable int id) {
+    public void deleteProject(@PathVariable Long id) {
         projectService.deleteProject(id);
     }
 } 

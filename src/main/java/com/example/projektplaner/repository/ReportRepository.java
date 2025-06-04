@@ -13,6 +13,6 @@ import java.util.List;
  * @Version Mai 2025
  */
 @Repository
-public interface ReportRepository extends JpaRepository<Report, Integer> {
+public interface ReportRepository extends JpaRepository<Report, Long> {
 //    List<Report> findAll();
 }

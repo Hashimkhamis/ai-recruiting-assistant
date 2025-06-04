@@ -22,7 +22,7 @@ public class HabitController {
     }
 
     @GetMapping("/{id}")
-    public HabitDto getHabitById(@PathVariable int id) {
+    public HabitDto getHabitById(@PathVariable Long id) {
         return habitService.getHabitById(id);
     }
 
@@ -32,7 +32,7 @@ public class HabitController {
     }
 
     @DeleteMapping("/{id}")
-    public void deleteHabit(@PathVariable int id) {
+    public void deleteHabit(@PathVariable Long id) {
         habitService.deleteHabit(id);
     }
 } 

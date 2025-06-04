@@ -22,7 +22,7 @@ public class OwnerController {
     }
 
     @GetMapping("/{id}")
-    public OwnerDto getOwnerById(@PathVariable int id) {
+    public OwnerDto getOwnerById(@PathVariable Long id) {
         return ownerService.getOwnerById(id);
     }
 
@@ -32,7 +32,7 @@ public class OwnerController {
     }
 
     @DeleteMapping("/{id}")
-    public void deleteOwner(@PathVariable int id) {
+    public void deleteOwner(@PathVariable Long id) {
         ownerService.deleteOwner(id);
     }
 } 

@@ -15,6 +15,6 @@ import java.util.List;
  * @Version Mai 2025
  */
 @Repository
-public interface OwnerRepository extends JpaRepository<Owner, Integer> {
+public interface OwnerRepository extends JpaRepository<Owner, Long> {
 //    List<Owner> findByProject(Project project);
 }

@@ -20,9 +20,11 @@ public class Habit {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Long id;
 
     private String title;
+
+    private String description;
 
     private int streak;
 
@@ -36,6 +38,13 @@ public class Habit {
 
     public Habit(String title, int streak, int xp) {
         this.title = title;
+        this.streak = streak;
+        this.xp = xp;
+    }
+
+    public Habit(String title, String description, int streak, int xp) {
+        this.title = title;
+        this.description = description;
         this.streak = streak;
         this.xp = xp;
     }

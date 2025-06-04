@@ -28,16 +28,27 @@ dependencies {
 
     // Oracle JDBC-Treiber
     runtimeOnly 'com.oracle.database.jdbc:ojdbc11'
+    runtimeOnly 'com.h2database:h2'
 
     // Testing
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation 'com.h2database:h2'
 
     // Lombok
-    compileOnly 'org.projectlombok:lombok:1.18.30'
-    annotationProcessor 'org.projectlombok:lombok:1.18.30'
+    compileOnly 'org.projectlombok:lombok:1.18.34'
+    annotationProcessor 'org.projectlombok:lombok:1.18.34'
 }
 
 tasks.named('test') {
     useJUnitPlatform()
 }
+bootRun {
+    systemProperty "spring.profiles.active", "test"
+}
+
+test {
+    useJUnitPlatform()
+    systemProperty "spring.profiles.active", "test"
+}
+

@@ -22,7 +22,7 @@ public class MemberController {
     }
 
     @GetMapping("/{id}")
-    public MemberDto getMemberById(@PathVariable int id) {
+    public MemberDto getMemberById(@PathVariable Long id) {
         return memberService.getMemberById(id);
     }
 
@@ -32,7 +32,7 @@ public class MemberController {
     }
 
     @DeleteMapping("/{id}")
-    public void deleteMember(@PathVariable int id) {
+    public void deleteMember(@PathVariable Long id) {
         memberService.deleteMember(id);
     }
 } 

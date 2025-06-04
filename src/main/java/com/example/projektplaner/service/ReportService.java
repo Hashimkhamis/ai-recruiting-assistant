@@ -23,7 +23,7 @@ public class ReportService {
                 .collect(Collectors.toList());
     }
 
-    public ReportDto getReportById(int id) {
+    public ReportDto getReportById(Long id) {
         Report report = reportRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Report not found"));
         return convertToDto(report);
@@ -35,7 +35,7 @@ public class ReportService {
         return convertToDto(savedReport);
     }
 
-    public void deleteReport(int id) {
+    public void deleteReport(Long id) {
         reportRepository.deleteById(id);
     }
 
@@ -56,4 +56,4 @@ public class ReportService {
         report.setCreatedAt(dto.getCreatedAt());
         return report;
     }
-} 
+}

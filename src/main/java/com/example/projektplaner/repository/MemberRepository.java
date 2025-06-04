@@ -14,7 +14,7 @@ import java.util.List;
  * @Version Mai 2025
  */
 @Repository
-public interface MemberRepository extends JpaRepository<Member, Integer> {
+public interface MemberRepository extends JpaRepository<Member, Long> {
 //    Member findByEmail(String email);
 //    List<Member> findByRole(Role role);
 }

@@ -1,12 +1,18 @@
 package com.example.projektplaner.entities;
 
+import java.time.LocalDate;
+import java.util.Date;
 import java.util.List;
 import java.util.ArrayList;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.*;
 import lombok.Data;
 import com.example.projektplaner.entities.Report;
 import com.example.projektplaner.entities.Task;
 import com.example.projektplaner.entities.Member;
+import org.springframework.cglib.core.Local;
+import org.springframework.data.jpa.convert.threeten.Jsr310JpaConverters;
 
 /**
  * Die Klasse repräsentiert ein Projekt, das Aufgaben, Benutzer und einen zugehörigen Bericht enthalten kann.
@@ -24,10 +30,16 @@ public class Project {
     // Das Attribut 'final' wurde entfernt, damit JPA das Feld 'id' verwalten und automatisch generieren kann.
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Long id;
 
     private String title;
     private String description;
+
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private LocalDate startDate;
+
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private LocalDate endDate;
 
     // Ticket #14 Projekt-, Task- und Subtask-Logik (CRUD):
     // Einführung einer OneToMany-Beziehung für Tasks. Die Initialisierung der Liste verhindert NullPointerExceptions beim Zugriff auf Aufgaben eines Projekts.
@@ -52,9 +64,11 @@ public class Project {
      * @param title       Der Titel des Projekts.
      * @param description Die Beschreibung des Projekts.
      */
-    public Project(String title, String description) {
+    public Project(String title, String description, LocalDate startDate, LocalDate endDate) {
         this.title = title;
         this.description = description;
+        this.startDate = LocalDate.of(startDate.getYear(), startDate.getMonthValue(), startDate.getDayOfMonth());
+        this.endDate = LocalDate.of(endDate.getYear(), endDate.getMonth(), endDate.getDayOfMonth());
         this.tasks = new ArrayList<>();
         this.users = new ArrayList<>();
     }
@@ -66,6 +80,8 @@ public class Project {
     public Project() {
         this.title = null;
         this.description = null;
+        this.startDate = null;
+        this.endDate = null;
         this.tasks = new ArrayList<>();
         this.users = new ArrayList<>();
     }

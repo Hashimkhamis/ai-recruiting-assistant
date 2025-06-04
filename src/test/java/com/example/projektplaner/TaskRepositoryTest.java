@@ -8,13 +8,16 @@ import com.example.projektplaner.repository.TaskRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
+@ActiveProfiles("test")
 public class TaskRepositoryTest {
 
     @Autowired
@@ -24,7 +27,7 @@ public class TaskRepositoryTest {
     private ProjectRepository projectRepository;
 
     private Project createTestProject() {
-        Project project = new Project("Testprojekt", "Beschreibung");
+        Project project = new Project("Testprojekt", "Beschreibung", LocalDate.now(), LocalDate.now());
         return projectRepository.save(project);
     }
 
@@ -96,7 +99,7 @@ public class TaskRepositoryTest {
         task.setProject(project);
 
         Task saved = taskRepository.save(task);
-        Integer id = saved.getId();
+        Long id = saved.getId();
 
         taskRepository.deleteById(id);
         Optional<Task> optional = taskRepository.findById(id);
