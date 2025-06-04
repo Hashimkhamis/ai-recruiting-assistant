@@ -55,16 +55,20 @@ public class ProjectService {
         dto.setId(project.getId());
         dto.setTitle(project.getTitle());
         dto.setDescription(project.getDescription());
-        // map other fields as needed
+        dto.setStartDate(project.getStartDate());
+        dto.setEndDate(project.getEndDate());
         return dto;
     }
 
     private Project convertToEntity(ProjectDto dto) {
         Project project = new Project();
-        project.setId(dto.getId());
+        if (dto.getId() != null) {
+            project.setId(dto.getId());
+        }
         project.setTitle(dto.getTitle());
         project.setDescription(dto.getDescription());
-        // map other fields as needed
+        project.setStartDate(dto.getStartDate());
+        project.setEndDate(dto.getEndDate());
         return project;
     }
 }

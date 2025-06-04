@@ -6,13 +6,28 @@ import '../../views/dashboard_view.dart';
 import '../../views/habit_view.dart';
 import '../../views/task_view.dart';
 import '../../views/project_view.dart';
+import '../../views/project_detail_view.dart';
 import '../../views/report_view.dart';
+
+import '../../services/project_service.dart';
+import '../../models/project.dart';
 
 class AppRouter {
   static final GoRouter router = GoRouter(
     routes: [
       GoRoute(
         path: '/',
+        builder: (context, state) => MainLayout(
+          selectedIndex: 0,
+          onItemTapped: (i) {
+            final routes = ['/dashboard', '/habits', '/tasks', '/projects', '/reports'];
+            context.go(routes[i]);
+          },
+          child: DashboardView(),
+        ),
+      ),
+      GoRoute(
+        path: '/dashboard',
         builder: (context, state) => MainLayout(
           selectedIndex: 0,
           onItemTapped: (i) {
@@ -54,6 +69,45 @@ class AppRouter {
           },
           child: ProjectView(),
         ),
+      ),
+      GoRoute(
+        path: '/projects/:id',
+        builder: (context, state) {
+          final id = int.tryParse(state.pathParameters['id'] ?? '');
+          if (id == null) {
+            return const Scaffold(
+              body: Center(child: Text('Ungültige Projekt-ID')),
+            );
+          }
+
+          return FutureBuilder<Project>(
+            future: ProjectService().getProjectById(id),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Scaffold(
+                  body: Center(child: CircularProgressIndicator()),
+                );
+              } else if (snapshot.hasError) {
+                return Scaffold(
+                  body: Center(child: Text('Fehler: ${snapshot.error}')),
+                );
+              } else if (!snapshot.hasData) {
+                return const Scaffold(
+                  body: Center(child: Text('Projekt nicht gefunden')),
+                );
+              }
+
+              return MainLayout(
+                selectedIndex: 3,
+                onItemTapped: (i) {
+                  final routes = ['/dashboard', '/habits', '/tasks', '/projects', '/reports'];
+                  context.go(routes[i]);
+                },
+                child: ProjectDetailView(project: snapshot.data!),
+              );
+            },
+          );
+        },
       ),
       GoRoute(
         path: '/reports',

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../models/project.dart';
 import '../../services/project_service.dart';
-import '../../widgets/project_tile.dart';
+import '../../widgets/add_project_dialog.dart';
+import '../../widgets/project_card.dart'; // statt project_tile.dart
+import 'package:go_router/go_router.dart';
 
 class ProjectView extends StatefulWidget {
   const ProjectView({super.key});
@@ -17,30 +19,65 @@ class _ProjectViewState extends State<ProjectView> {
   @override
   void initState() {
     super.initState();
+    _loadProjects();
+  }
+
+  void _loadProjects() {
     _projects = _projectService.fetchProjects();
+  }
+
+  Future<void> _openAddDialog() async {
+    final created = await showDialog<Project>(
+      context: context,
+      builder: (_) => const AddProjectDialog(),
+    );
+
+    if (created != null) {
+      setState(() {
+        _loadProjects();
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Projects')),
+      appBar: AppBar(title: const Text('Projekte')),
       body: FutureBuilder<List<Project>>(
         future: _projects,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           } else if (snapshot.hasError) {
-            return Center(child: Text("Fehler: \${snapshot.error}"));
+            return Center(child: Text("Fehler: ${snapshot.error}"));
           } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
             return const Center(child: Text("Keine Projekte vorhanden"));
           } else {
-            return ListView(
-              children: snapshot.data!
-                  .map((project) => ProjectTile(project: project))
-                  .toList(),
+            final projects = snapshot.data!;
+            return Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: GridView.count(
+                crossAxisCount: 2,
+                crossAxisSpacing: 16,
+                mainAxisSpacing: 16,
+                childAspectRatio: 1.5,
+                children: projects
+                    .map(
+                      (project) => ProjectCard(
+                    project: project,
+                    onTap: () => context.go('/projects/${project.id}'),
+                  ),
+                )
+                    .toList(),
+              ),
             );
           }
         },
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _openAddDialog,
+        tooltip: 'Neues Projekt hinzufügen',
+        child: const Icon(Icons.add),
       ),
     );
   }

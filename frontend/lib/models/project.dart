@@ -1,12 +1,12 @@
 class Project {
-  final int id;
+  final int? id;
   final String title;
   final String description;
   final DateTime startDate;
   final DateTime endDate;
 
   Project({
-    required this.id,
+    this.id,
     required this.title,
     required this.description,
     required this.startDate,
@@ -15,7 +15,7 @@ class Project {
 
   factory Project.fromJson(Map<String, dynamic> json) {
     return Project(
-      id: json['id'] ?? 0,
+      id: json['id'],
       title: json['title'] ?? 'Ohne Titel',
       description: json['description'] ?? '',
       startDate: DateTime.tryParse(json['startDate'] ?? '') ?? DateTime(2000),
@@ -25,7 +25,7 @@ class Project {
 
   Map<String, dynamic> toJson() {
     return {
-      'id': id,
+      if (id != null) 'id': id,
       'title': title,
       'description': description,
       'startDate': startDate.toIso8601String(),
