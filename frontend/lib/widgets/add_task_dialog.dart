@@ -35,12 +35,12 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
               TextFormField(
                 controller: _titleController,
                 decoration: const InputDecoration(labelText: 'Titel'),
-                validator: (value) => value!.isEmpty ? 'Titel erforderlich' : null,
+                validator: (value) => value == null || value.trim().isEmpty ? 'Titel erforderlich' : null,
               ),
               TextFormField(
                 controller: _descriptionController,
                 decoration: const InputDecoration(labelText: 'Beschreibung'),
-                validator: (value) => value!.isEmpty ? 'Beschreibung erforderlich' : null,
+                validator: (value) => value == null || value.trim().isEmpty ? 'Beschreibung erforderlich' : null,
               ),
               DropdownButtonFormField<String>(
                 value: _priority,
@@ -80,9 +80,12 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
                         setState(() => _dueDate = picked);
                       }
                     },
-                    child: Text(_dueDate != null
-                        ? _dueDate!.toLocal().toString().split(' ')[0]
-                        : 'Datum wählen'),
+                    child: Text(
+                      _dueDate != null
+                          ? _dueDate!.toLocal().toString().split(' ')[0]
+                          : 'Datum wählen',
+                      style: const TextStyle(fontWeight: FontWeight.w500),
+                    ),
                   ),
                 ],
               ),
@@ -91,13 +94,24 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Abbrechen')),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Abbrechen'),
+        ),
         ElevatedButton(
           onPressed: () async {
-            if (_formKey.currentState!.validate() && _dueDate != null) {
+            FocusScope.of(context).unfocus(); // Tastatur ausblenden
+            if (_formKey.currentState!.validate()) {
+              if (_dueDate == null) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Bitte Fälligkeitsdatum auswählen.')),
+                );
+                return;
+              }
+
               final task = Task(
-                title: _titleController.text,
-                description: _descriptionController.text,
+                title: _titleController.text.trim(),
+                description: _descriptionController.text.trim(),
                 status: _status,
                 priority: _priority,
                 dueDate: _dueDate!,
@@ -105,17 +119,21 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
               );
 
               try {
-                await TaskService().createTask(task); // Backend-Aufruf
-                Navigator.pop(context, task); // Rückgabe an den aufrufenden Kontext
+                await TaskService().createTask(task);
+                if (context.mounted) {
+                  Navigator.pop(context, task); // gibt neuen Task zurück
+                }
               } catch (e) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Fehler beim Speichern: $e')),
-                );
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Fehler beim Speichern: $e')),
+                  );
+                }
               }
             }
           },
           child: const Text('Erstellen'),
-        )
+        ),
       ],
     );
   }

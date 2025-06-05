@@ -57,8 +57,12 @@ class _TaskDetailDialogState extends State<TaskDetailDialog> {
         title: const Text("Aufgabe löschen"),
         content: const Text("Möchtest du diese Aufgabe wirklich löschen?"),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text("Abbrechen")),
-          ElevatedButton(onPressed: () => Navigator.pop(context, true), child: const Text("Löschen")),
+          TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text("Abbrechen")),
+          ElevatedButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text("Löschen")),
         ],
       ),
     );
@@ -68,6 +72,7 @@ class _TaskDetailDialogState extends State<TaskDetailDialog> {
         await TaskService().deleteTask(widget.task.id!);
         Navigator.pop(context, true);
       } catch (e) {
+        Navigator.pop(context, false); // Dialog schließen, aber Änderung nicht übernehmen
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Fehler beim Löschen: $e')),
         );

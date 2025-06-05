@@ -15,7 +15,8 @@ class TaskView extends StatefulWidget {
 }
 
 class _TaskViewState extends State<TaskView> {
-  late Future<List<Task>> _tasks;
+  List<Task> _tasks = [];
+  bool _isLoading = true;
   int? _hoveredIndex;
 
   @override
@@ -24,8 +25,20 @@ class _TaskViewState extends State<TaskView> {
     _loadTasks();
   }
 
-  void _loadTasks() {
-    _tasks = TaskService().fetchTasks();
+  Future<void> _loadTasks() async {
+    setState(() => _isLoading = true);
+    try {
+      final tasks = await TaskService().fetchTasks();
+      setState(() {
+        _tasks = tasks;
+        _isLoading = false;
+      });
+    } catch (e) {
+      setState(() => _isLoading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Fehler beim Laden der Aufgaben: $e')),
+      );
+    }
   }
 
   Future<void> _openAddTaskDialog() async {
@@ -35,22 +48,18 @@ class _TaskViewState extends State<TaskView> {
     );
 
     if (created != null) {
-      setState(() {
-        _loadTasks();
-      });
+      await _loadTasks();
     }
   }
 
-  void _showTaskDetails(Task task) async {
+  Future<void> _showTaskDetails(Task task) async {
     final result = await showDialog<bool>(
       context: context,
       builder: (_) => TaskDetailDialog(task: task),
     );
 
     if (result == true) {
-      setState(() {
-        _loadTasks();
-      });
+      await _loadTasks();
     }
   }
 
@@ -70,92 +79,82 @@ class _TaskViewState extends State<TaskView> {
           ),
         ],
       ),
-      body: FutureBuilder<List<Task>>(
-        future: _tasks,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          } else if (snapshot.hasError) {
-            return Center(child: Text('Fehler: ${snapshot.error}'));
-          } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-            return const Center(child: Text('Keine Aufgaben vorhanden'));
-          } else {
-            final tasks = snapshot.data!;
-            return ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: tasks.length,
-              itemBuilder: (context, index) {
-                final task = tasks[index];
-                final isHovered = _hoveredIndex == index;
-                return MouseRegion(
-                  cursor: SystemMouseCursors.click,
-                  onEnter: (_) => setState(() => _hoveredIndex = index),
-                  onExit: (_) => setState(() => _hoveredIndex = null),
-                  child: GestureDetector(
-                    onTap: () => _showTaskDetails(task),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 150),
-                      margin: const EdgeInsets.only(bottom: 16),
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: isHovered ? Colors.grey.shade100 : Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black12,
-                            blurRadius: 6,
-                            offset: const Offset(0, 2),
-                          )
-                        ],
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  task.title,
-                                  style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                              StatusChip(status: task.status),
-                              const SizedBox(width: 8),
-                              const Icon(LucideIcons.chevronRight, size: 18, color: Colors.black54),
-                            ],
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : _tasks.isEmpty
+          ? const Center(child: Text('Keine Aufgaben vorhanden'))
+          : ListView.builder(
+        padding: const EdgeInsets.all(16),
+        itemCount: _tasks.length,
+        itemBuilder: (context, index) {
+          final task = _tasks[index];
+          final isHovered = _hoveredIndex == index;
+          return MouseRegion(
+            cursor: SystemMouseCursors.click,
+            onEnter: (_) => setState(() => _hoveredIndex = index),
+            onExit: (_) => setState(() => _hoveredIndex = null),
+            child: GestureDetector(
+              onTap: () => _showTaskDetails(task),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 150),
+                margin: const EdgeInsets.only(bottom: 16),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: isHovered ? Colors.grey.shade100 : Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black12,
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    )
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            task.title,
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
-                          const SizedBox(height: 8),
-                          Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: Colors.blue.shade50,
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                child: Text(
-                                  task.project.title,
-                                  style: const TextStyle(fontSize: 12, color: Colors.blue),
-                                ),
-                              ),
-                              const Spacer(),
-                              Text(
-                                'Due: ${task.dueDate.toLocal().toString().split(' ')[0]}',
-                                style: const TextStyle(fontSize: 12, color: Colors.black54),
-                              )
-                            ],
-                          )
-                        ],
-                      ),
+                        ),
+                        StatusChip(status: task.status),
+                        const SizedBox(width: 8),
+                        const Icon(LucideIcons.chevronRight, size: 18, color: Colors.black54),
+                      ],
                     ),
-                  ),
-                );
-              },
-            );
-          }
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: Colors.blue.shade50,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            task.project.title,
+                            style: const TextStyle(fontSize: 12, color: Colors.blue),
+                          ),
+                        ),
+                        const Spacer(),
+                        Text(
+                          'Due: ${task.dueDate.toLocal().toString().split(' ')[0]}',
+                          style: const TextStyle(fontSize: 12, color: Colors.black54),
+                        )
+                      ],
+                    )
+                  ],
+                ),
+              ),
+            ),
+          );
         },
       ),
     );

@@ -36,7 +36,8 @@ public class Subtask {
     // Dies ermöglicht, dass mehrere Subtasks eindeutig einer Task zugeordnet werden können.
     // Die Datenbankstruktur wird dadurch klarer und die Verwaltung von Unteraufgaben vereinfacht.
     @ManyToOne
-    @JoinColumn(name = "task_id", nullable = false)
+    @JoinColumn(name = "task_id", nullable = false,
+            foreignKey = @ForeignKey(name = "fk_subtask_task", foreignKeyDefinition = "FOREIGN KEY (task_id) REFERENCES task(id) ON DELETE CASCADE"))
     private Task task;
 
     // Ticket #14 Projekt-, Task- und Subtask-Logik (CRUD):

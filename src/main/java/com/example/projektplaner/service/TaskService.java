@@ -9,8 +9,11 @@ import com.example.projektplaner.entities.Task;
 import com.example.projektplaner.repository.ProjectRepository;
 import com.example.projektplaner.repository.SubtaskRepository;
 import com.example.projektplaner.repository.TaskRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -48,12 +51,14 @@ public class TaskService {
         return convertToDto(savedTask);
     }
 
+    @Transactional
     public void deleteTask(Long id) {
         Task task = taskRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Task not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Task nicht gefunden"));
 
         task.getSubtasks().forEach(subtask -> subtask.setTask(null));
         task.getSubtasks().clear();
+
         taskRepository.delete(task);
     }
 
