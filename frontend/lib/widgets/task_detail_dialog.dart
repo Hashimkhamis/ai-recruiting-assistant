@@ -70,12 +70,13 @@ class _TaskDetailDialogState extends State<TaskDetailDialog> {
     if (confirm == true) {
       try {
         await TaskService().deleteTask(widget.task.id!);
-        Navigator.pop(context, true);
-      } catch (e) {
-        Navigator.pop(context, false); // Dialog schließen, aber Änderung nicht übernehmen
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Fehler beim Löschen: $e')),
-        );
+        if (context.mounted) Navigator.of(context).pop(true);
+      } catch (e, stack) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Fehler beim Löschen: $e')),
+          );
+        }
       }
     }
   }

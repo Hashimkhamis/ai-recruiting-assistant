@@ -54,9 +54,8 @@ class TaskService {
 
   Future<void> deleteTask(int id) async {
     final response = await http.delete(Uri.parse('$_baseUrl/$id'));
-
-    if (response.statusCode != 204) {
-      throw Exception('Failed to delete task');
+    if (response.statusCode != 200 && response.statusCode != 204) {
+      throw Exception('Fehler beim Löschen: ${response.body}');
     }
   }
   Future<List<Task>> fetchHighPriorityTasks() async {
