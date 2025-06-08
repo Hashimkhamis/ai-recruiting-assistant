@@ -1,24 +1,29 @@
 import 'package:flutter/material.dart';
 import 'left_sidebar.dart';
-import 'right_sidebar.dart'; // Standard RightSidebar
+import 'right_sidebar.dart';
+import 'right_sidebar_calendar.dart';
 import 'ui_constants.dart';
 
 class MainLayout extends StatelessWidget {
   final Widget child;
   final int selectedIndex;
   final void Function(int) onItemTapped;
-  final Widget? rightSidebar; // ➕ Optional für flexible Sidebar
+  final Widget? rightSidebar;
+  final String currentPath; // 👈 neu hinzugefügt
 
   const MainLayout({
     super.key,
     required this.child,
     required this.selectedIndex,
     required this.onItemTapped,
-    this.rightSidebar, // ➕
+    required this.currentPath, // 👈 erforderlich
+    this.rightSidebar,
   });
 
   @override
   Widget build(BuildContext context) {
+    final isCalendar = currentPath.startsWith('/calendar');
+
     return Scaffold(
       body: Row(
         children: [
@@ -48,7 +53,7 @@ class MainLayout extends StatelessWidget {
                 left: BorderSide(color: Color(0xFFE0E0E0)),
               ),
             ),
-            child: rightSidebar ?? const RightSidebar(),
+            child: rightSidebar ?? (isCalendar ? const RightCalendarSidebar() : const RightSidebar()),
           ),
         ],
       ),

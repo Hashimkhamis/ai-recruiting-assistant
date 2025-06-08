@@ -20,10 +20,11 @@ class _SidebarState extends State<Sidebar> {
   int? _hoveredIndex;
 
   static const List<_SidebarItem> _menuItems = [
-    _SidebarItem(icon: Icons.dashboard, label: 'Dashboard', route: '/'),
-    _SidebarItem(icon: Icons.check_circle_outline, label: 'Habits', route: '/habits'),
-    _SidebarItem(icon: Icons.task_outlined, label: 'Tasks', route: '/tasks'),
+    _SidebarItem(icon: Icons.dashboard, label: 'Dashboard', route: '/dashboard'),
     _SidebarItem(icon: Icons.folder_open, label: 'Projects', route: '/projects'),
+    _SidebarItem(icon: Icons.task_outlined, label: 'Tasks', route: '/tasks'),
+    _SidebarItem(icon: Icons.check_circle_outline, label: 'Habits', route: '/habits'),
+    _SidebarItem(icon: Icons.calendar_today_outlined, label: 'Calendar', route: '/calendar'),
     _SidebarItem(icon: Icons.insert_chart_outlined, label: 'Reports', route: '/reports'),
     _SidebarItem(icon: Icons.settings, label: 'Settings', route: '/settings'),
   ];

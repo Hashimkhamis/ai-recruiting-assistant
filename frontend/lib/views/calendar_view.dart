@@ -1,60 +1,80 @@
 import 'package:flutter/material.dart';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 
-class DashboardView extends StatelessWidget {
-  const DashboardView({super.key});
+class CalendarScreen extends StatefulWidget {
+  const CalendarScreen({super.key});
+
+  @override
+  State<CalendarScreen> createState() => _CalendarScreenState();
+}
+
+class _CalendarScreenState extends State<CalendarScreen> {
+  DateTime? _selectedDate;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Dashboard'),
+        title: const Text('Kalender'),
+        actions: [
+          TextButton(
+            onPressed: () {
+              // Beispiel: Event hinzufügen
+              print("Add Event clicked");
+            },
+            child: const Text('+ Add Event'),
+          ),
+        ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Willkommen im Projektplaner!',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 20),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: const [
-                _DashboardCard(title: 'Projekte', count: 3),
-                _DashboardCard(title: 'Aufgaben', count: 7),
-                _DashboardCard(title: 'Berichte', count: 2),
+      body: Row(
+        children: [
+          // Seitenleiste
+          Container(
+            width: 250,
+            color: Colors.grey[200],
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              children: [
+                SfDateRangePicker(
+                  selectionMode: DateRangePickerSelectionMode.single,
+                  onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
+                    setState(() {
+                      _selectedDate = args.value;
+                    });
+                  },
+                ),
+                const Divider(),
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text("My Calendars", style: TextStyle(fontWeight: FontWeight.bold)),
+                ),
+                CheckboxListTile(value: true, title: const Text("Work Plan"), onChanged: (_) {}),
+                CheckboxListTile(value: true, title: const Text("Project"), onChanged: (_) {}),
+                CheckboxListTile(value: false, title: const Text("Holiday"), onChanged: (_) {}),
               ],
             ),
-          ],
-        ),
-      ),
-    );
-  }
-}
+          ),
 
-class _DashboardCard extends StatelessWidget {
-  final String title;
-  final int count;
-
-  const _DashboardCard({required this.title, required this.count});
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Container(
-        width: 100,
-        height: 100,
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text('$count', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            Text(title, textAlign: TextAlign.center),
-          ],
-        ),
+          // Hauptbereich (Platzhalter für zukünftige Kalenderansicht)
+          Expanded(
+            child: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.calendar_today, size: 48, color: Colors.grey),
+                  const SizedBox(height: 16),
+                  Text(
+                    _selectedDate != null
+                        ? "Ausgewähltes Datum:\n${_selectedDate!.toLocal().toString().split(' ')[0]}"
+                        : "Bitte ein Datum auswählen",
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 18),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
