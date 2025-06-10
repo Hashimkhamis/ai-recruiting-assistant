@@ -42,32 +42,33 @@ public class SecurityConfig {
         return config.getAuthenticationManager();
     }
 
-    @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http
-                .csrf(csrf -> csrf.disable()) // CSRF aus für REST-API
-                .authorizeHttpRequests(auth -> auth
-                        .anyRequest().permitAll()  // **ALLE** Requests erlauben
-                );
-
-        return http.build();
-    }
-
-    // später wieder einkommentieren, wenn Login integriert ist
-
+    // erstmal hier lassen, aber wenn login integriert ist, dann löschen. :)
 //    @Bean
 //    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-//        http.csrf(csrf -> csrf.disable())
-//                .cors(cors -> {}) // <-- CORS aktivieren
+//        http
+//                .csrf(csrf -> csrf.disable()) // CSRF aus für REST-API
 //                .authorizeHttpRequests(auth -> auth
-//                        .requestMatchers("/api/auth/**").permitAll()
-//                        .anyRequest().authenticated()
-//                )
-//                .userDetailsService(memberDetailsService)
-//                .authenticationProvider(authenticationProvider());
+//                        .anyRequest().permitAll()  // **ALLE** Requests erlauben
+//                );
 //
 //        return http.build();
 //    }
+
+    // später wieder einkommentieren, wenn Login integriert ist
+
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        http.csrf(csrf -> csrf.disable())
+                .cors(cors -> {}) // <-- CORS aktivieren
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/api/auth/**").permitAll()
+                        .anyRequest().authenticated()
+                )
+                .userDetailsService(memberDetailsService)
+                .authenticationProvider(authenticationProvider());
+
+        return http.build();
+    }
 
 //    @Bean
 //    public WebMvcConfigurer corsConfigurer() {

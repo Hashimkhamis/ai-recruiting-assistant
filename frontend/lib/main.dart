@@ -1,9 +1,19 @@
 import 'package:flutter/material.dart';
-import 'app/app.dart';
-import 'package:intl/date_symbol_data_local.dart';
+import 'package:frontend/widgets/Login.dart';
 
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await initializeDateFormatting('de_DE', null); // oder 'en_US', je nach Locale
-  runApp(const App());
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Projektplaner',
+      debugShowCheckedModeBanner: false,
+      home: const LoginScreen(), // Das ist jetzt der Startscreen
+    );
+  }
 }
