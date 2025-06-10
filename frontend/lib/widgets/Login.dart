@@ -14,7 +14,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final passwordController = TextEditingController();
 
   Future<void> login() async {
-    final url = Uri.parse('http://DEIN_BACKEND/api/auth/login'); // <- URL anpassen
+    final url = Uri.parse('http://localhost:8080/api/auth/login'); // <- URL anpassen
 
     final response = await http.post(
       url,

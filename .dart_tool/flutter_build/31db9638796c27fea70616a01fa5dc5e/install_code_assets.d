@@ -1,0 +1,1 @@
+ /Users/martinamroziewicz/Desktop/4Semester/Sea/projektplaner_sea2/.dart_tool/flutter_build/31db9638796c27fea70616a01fa5dc5e/native_assets.json: 
