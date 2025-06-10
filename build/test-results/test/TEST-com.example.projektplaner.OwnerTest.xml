@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.projektplaner.OwnerTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2025-06-10T17:33:28.762Z" hostname="Justin" time="0.004">
+  <properties/>
+  <testcase name="testKonstruktorUndVererbung()" classname="com.example.projektplaner.OwnerTest" time="0.001"/>
+  <testcase name="testSicherheitGegenInjection()" classname="com.example.projektplaner.OwnerTest" time="0.001"/>
+  <testcase name="testAddAndRemoveUser()" classname="com.example.projektplaner.OwnerTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -10,11 +10,12 @@ public class MemberTest {
     // Ticket #28 Tests schreiben für alle Entities
     @Test
     void testKonstruktorUndGetter() {
-        Member member = new Member("Anna", "Beispiel", "anna@example.com");
+        Member member = new Member("Anna", "Beispiel", "anna@example.com", "password");
         assertNull(member.getId());
         assertEquals("Anna", member.getVorname());
         assertEquals("Beispiel", member.getNachname());
         assertEquals("anna@example.com", member.getEmail());
+        assertEquals("password", member.getPassword());
     }
 
     // Ticket #28 Tests schreiben für alle Entities
@@ -33,7 +34,7 @@ public class MemberTest {
     @Test
     void testSicherheitGegenInjection() {
         String evilString = "Robert'); DROP TABLE Students;--";
-        Member member = new Member(evilString, evilString, evilString);
+        Member member = new Member(evilString, evilString, evilString, evilString);
         assertEquals(evilString, member.getVorname());
         assertEquals(evilString, member.getNachname());
         assertEquals(evilString, member.getEmail());

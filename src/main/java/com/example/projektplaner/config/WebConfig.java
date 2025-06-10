@@ -12,7 +12,7 @@ public class WebConfig {
         return new WebMvcConfigurer() {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
-                registry.addMapping("/**")
+                registry.addMapping("/api/**")
                         .allowedOrigins("*") // oder z. B. "http://localhost:XXXXX"
                         .allowedMethods("GET", "POST", "PUT", "DELETE");
             }

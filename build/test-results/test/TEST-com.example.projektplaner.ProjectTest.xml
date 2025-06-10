@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.projektplaner.ProjectTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2025-06-10T17:33:28.819Z" hostname="Justin" time="0.002">
+  <properties/>
+  <testcase name="testSicherheitGegenInjection()" classname="com.example.projektplaner.ProjectTest" time="0.001"/>
+  <testcase name="testTaskAssoziation()" classname="com.example.projektplaner.ProjectTest" time="0.0"/>
+  <testcase name="testUserAssoziation()" classname="com.example.projektplaner.ProjectTest" time="0.0"/>
+  <testcase name="testKonstruktorUndGetter()" classname="com.example.projektplaner.ProjectTest" time="0.0"/>
+  <testcase name="testSetter()" classname="com.example.projektplaner.ProjectTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

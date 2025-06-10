@@ -34,6 +34,8 @@ public class Member {
 
     private String email;
 
+    private String password;
+
     @ManyToMany(mappedBy = "users")
     private List<Project> projects = new ArrayList<>();
 
@@ -44,11 +46,16 @@ public class Member {
      * @param nachname Der Nachname des Members.
      * @param email    Die E-Mail-Adresse des Members.
      */
-    public Member(String vorname, String nachname, String email) {
+    public Member(String vorname, String nachname, String email, String password) {
 
         this.vorname = vorname;
         this.nachname = nachname;
         this.email = email;
+        this.password = password;
+    }
+
+    // für compiler noch da, muss bald mal gelöscht werden
+    public Member(String vorname, String nachname, String email) {
     }
 
     /**

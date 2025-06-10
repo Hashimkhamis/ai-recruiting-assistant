@@ -58,7 +58,7 @@ public class ProjectRepositoryTest {
     @Rollback(false)
     public void testAddAndRemoveUser() {
         Project project = new Project("Projekt Gamma", "Projekt mit Benutzer", LocalDate.now(), LocalDate.now());
-        Member user = new Member("Max", "Mustermann", "mustermail@gmail.com");
+        Member user = new Member("Max", "Mustermann", "mustermail@gmail.com", "password");
 
         project.addUser(user);
         Project savedProject = projectRepository.save(project);

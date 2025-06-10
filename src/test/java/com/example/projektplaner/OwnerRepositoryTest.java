@@ -29,7 +29,7 @@ public class OwnerRepositoryTest {
     @Transactional
     @Rollback(false)
     public void testCreateOwner() {
-        Owner owner = new Owner("Sabine", "Keller", "sabine.keller@example.com");
+        Owner owner = new Owner("Sabine", "Keller", "sabine.keller@example.com", "password");
 
         Owner saved = ownerRepository.save(owner);
 
@@ -43,7 +43,7 @@ public class OwnerRepositoryTest {
     @Order(2)
     @Transactional
     public void testFindById() {
-        Owner owner = new Owner("Erik", "Baum", "erik.baum@example.com");
+        Owner owner = new Owner("Erik", "Baum", "erik.baum@example.com", "password");
 
         Owner saved = ownerRepository.save(owner);
         Optional<Owner> optional = ownerRepository.findById(saved.getId());
@@ -59,7 +59,7 @@ public class OwnerRepositoryTest {
     @Transactional
     @Rollback(false)
     public void testUpdateOwner() {
-        Owner owner = new Owner("Julia", "Meier", "julia.meier@example.com");
+        Owner owner = new Owner("Julia", "Meier", "julia.meier@example.com", "password");
         Owner saved = ownerRepository.save(owner);
 
         saved.setNachname("Neumann");
@@ -73,7 +73,7 @@ public class OwnerRepositoryTest {
     @Transactional
     @Rollback(false)
     public void testDeleteOwner() {
-        Owner owner = new Owner("Daniel", "Koch", "daniel.koch@example.com");
+        Owner owner = new Owner("Daniel", "Koch", "daniel.koch@example.com", "password");
         Owner saved = ownerRepository.save(owner);
         Long id = saved.getId();
 

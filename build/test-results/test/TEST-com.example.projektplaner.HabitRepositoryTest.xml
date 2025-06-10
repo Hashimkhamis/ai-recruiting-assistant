@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.projektplaner.HabitRepositoryTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2025-06-10T17:33:26.951Z" hostname="Justin" time="0.137">
+  <properties/>
+  <testcase name="testDeleteHabit()" classname="com.example.projektplaner.HabitRepositoryTest" time="0.104"/>
+  <testcase name="testUpdateHabit()" classname="com.example.projektplaner.HabitRepositoryTest" time="0.012"/>
+  <testcase name="testCreateHabit()" classname="com.example.projektplaner.HabitRepositoryTest" time="0.008"/>
+  <testcase name="testFindById()" classname="com.example.projektplaner.HabitRepositoryTest" time="0.005"/>
+  <system-out><![CDATA[2025-06-10T19:33:26.942+02:00  INFO 15377 --- [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.example.projektplaner.HabitRepositoryTest]: HabitRepositoryTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2025-06-10T19:33:26.946+02:00  INFO 15377 --- [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.example.projektplaner.DemoApplication for test class com.example.projektplaner.HabitRepositoryTest
+Hibernate: insert into habit (description,streak,title,xp) values (?,?,?,?)
+Hibernate: insert into habit (description,streak,title,xp) values (?,?,?,?)
+Hibernate: insert into habit (description,streak,title,xp) values (?,?,?,?)
+Hibernate: insert into habit (description,streak,title,xp) values (?,?,?,?)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

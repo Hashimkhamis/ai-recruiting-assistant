@@ -26,8 +26,8 @@ public class Owner extends Member {
      * @param nachname Der Nachname des Members.
      * @param email    Die E-Mail-Adresse des Members.
      */
-    public Owner(String vorname, String nachname, String email) {
-        super(vorname, nachname, email);
+    public Owner(String vorname, String nachname, String email, String password) {
+        super(vorname, nachname, email, password);
     }
 
     /**

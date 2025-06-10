@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.projektplaner.JwtUtilTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2025-06-10T17:33:27.089Z" hostname="Justin" time="0.032">
+  <properties/>
+  <testcase name="generateToken_containsEmail()" classname="com.example.projektplaner.JwtUtilTest" time="0.032"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

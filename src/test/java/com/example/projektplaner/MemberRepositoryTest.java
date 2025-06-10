@@ -29,7 +29,7 @@ public class MemberRepositoryTest {
     @Transactional
     @Rollback(false)
     public void testCreateMember() {
-        Member member = new Member("Anna", "Schmidt", "anna.schmidt@example.com");
+        Member member = new Member("Anna", "Schmidt", "anna.schmidt@example.com", "password");
 
         Member saved = memberRepository.save(member);
 
@@ -37,13 +37,14 @@ public class MemberRepositoryTest {
         assertEquals("Anna", saved.getVorname());
         assertEquals("Schmidt", saved.getNachname());
         assertEquals("anna.schmidt@example.com", saved.getEmail());
+        assertEquals("password", saved.getPassword());
     }
 
     @Test
     @Order(2)
     @Transactional
     public void testFindById() {
-        Member member = new Member("Tom", "Maier", "tom.maier@example.com");
+        Member member = new Member("Tom", "Maier", "tom.maier@example.com", "password");
 
         Member saved = memberRepository.save(member);
         Optional<Member> optional = memberRepository.findById(saved.getId());
@@ -59,7 +60,7 @@ public class MemberRepositoryTest {
     @Transactional
     @Rollback(false)
     public void testUpdateMember() {
-        Member member = new Member("Lisa", "Müller", "lisa.mueller@example.com");
+        Member member = new Member("Lisa", "Müller", "lisa.mueller@example.com", "password");
         Member saved = memberRepository.save(member);
 
         saved.setEmail("lisa.neu@example.com");

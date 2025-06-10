@@ -5,6 +5,7 @@ import com.example.projektplaner.entities.Role;
 import org.springframework.stereotype.Repository;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Dieses Interface der Member-Klasse ist für die JPA wichtig
@@ -15,6 +16,5 @@ import java.util.List;
  */
 @Repository
 public interface MemberRepository extends JpaRepository<Member, Long> {
-//    Member findByEmail(String email);
-//    List<Member> findByRole(Role role);
+    Optional<Member> findByEmail(String email);
 }
