@@ -1,51 +1,150 @@
 package com.example.projektplaner.entities;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.Data;
 
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+
 /**
- * Die Klasse Entities.Habit repräsentiert eine Aufgabe mit einem Titel, einer Streak und Erfahrungspunkten (xp).
+ * Die Klasse Habit repräsentiert ein Habit (Gewohnheit) mit Streak-System,
+ * XP-Belohnungen und Sub-Habits für das Gamification-System.
  *
- * @author Justin
- * @version Mai 2025
+ * Habits können sowohl positive als auch negative Gewohnheiten darstellen
+ * und unterstützen hierarchische Strukturen durch Sub-Habits.
+ *
+ * @author Justin, Hashim
+ * @version Juni 2025
  */
 @Data
 @Entity
 @Table
 public class Habit {
 
+    // Bonus-XP-Konstanten für Streak-Belohnungen
+    // XP-System wurde entfernt
+
+    private static final int BASE_STREAK_VALUE = 1; // Startwert für Streaks
+
+    // Datenbankfelder
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String title;
+    private String title; // Name des Habits (z.B. "Joggen")
 
-    private String description;
+    private String description; // Beschreibung des Habits
 
-    private int streak;
+    private int streak = 0; // Aktuelle Streak - aufeinanderfolgende Tage der Erfüllung
 
-    private int xp; // Erfahrungspunkte für das Habit
+    private LocalDate lastCompletionDate; // Datum der letzten Erfüllung
 
-    // Standard-Konstruktor für JPA
+    private LocalDate createdDate = LocalDate.now(); // Erstellungsdatum
+
+    /**
+     * Standard-Konstruktor für JPA/Hibernate.
+     * Initialisiert alle Werte mit Standardwerten.
+     */
     public Habit() {
         this.streak = 0;
-        this.xp = 0;
     }
 
-    public Habit(String title, int streak, int xp) {
+    /**
+     * Hauptkonstruktor für neue Habits.
+     * Empfohlene Verwendung für die meisten Fälle.
+     *
+     * @param title Name des Habits
+     * @param description Beschreibung des Habits
+     */
+    public Habit(String title, String description) {
         this.title = title;
-        this.streak = streak;
-        this.xp = xp;
+        this.description = description;
+        this.streak = 0;
     }
 
-    public Habit(String title, String description, int streak, int xp) {
+    /**
+     * Konstruktor für Tests und spezielle Fälle.
+     * Ermöglicht das Setzen aller Anfangswerte.
+     *
+     * @param title Name des Habits
+     * @param description Beschreibung des Habits
+     * @param streak Anfangs-Streak-Wert
+     */
+    public Habit(String title, String description, int streak) {
         this.title = title;
         this.description = description;
         this.streak = streak;
-        this.xp = xp;
     }
+
+    /**
+     * Komplettiert das Habit und berechnet Streak automatisch.
+     */
+    public void completeHabit() {
+        LocalDate today = LocalDate.now();
+
+        // Verhindert mehrfache Completion am selben Tag
+        if (lastCompletionDate != null && lastCompletionDate.isEqual(today)) {
+            return;
+        }
+
+        updateStreak();
+        lastCompletionDate = today;
+    }
+
+    /**
+     * Aktualisiert die Streak basierend auf dem letzten Completion-Datum.
+     */
+    private void updateStreak() {
+        LocalDate today = LocalDate.now();
+
+        if (lastCompletionDate == null) {
+            // Erstes Mal - Streak beginnt bei 1
+            streak = BASE_STREAK_VALUE;
+        } else if (lastCompletionDate.plusDays(1).isEqual(today)) {
+            // Aufeinanderfolgender Tag - Streak erhöhen
+            streak++;
+        } else if (lastCompletionDate.isBefore(today.minusDays(1))) {
+            // Streak unterbrochen - neu beginnen
+            streak = BASE_STREAK_VALUE;
+        }
+        // Wenn heute bereits gemacht wurde, passiert nichts (siehe completeHabit())
+    }
+
+    /**
+     * Gibt die aktuelle Streak-Länge zurück.
+     * Berücksichtigt, ob die Streak noch aktiv ist.
+     *
+     * @return Aktuelle Streak-Länge (0 wenn unterbrochen)
+     */
+    public int getCurrentStreakLength() {
+        if (isStreakBroken()) {
+            return 0;
+        }
+        return streak;
+    }
+
+    /**
+     * Prüft ob die Streak unterbrochen wurde.
+     * Eine Streak ist unterbrochen, wenn mehr als ein Tag seit der letzten Completion vergangen ist.
+     *
+     * @return true wenn Streak unterbrochen ist
+     */
+    public boolean isStreakBroken() {
+        if (lastCompletionDate == null) {
+            return true;
+        }
+
+        LocalDate today = LocalDate.now();
+        return lastCompletionDate.plusDays(1).isBefore(today);
+    }
+
+    /**
+     * Prüft ob das Habit einen gültigen Titel hat.
+     *
+     * @return true wenn Titel nicht null und nicht leer ist
+     */
+    public boolean hasValidTitle() {
+        return title != null && !title.trim().isEmpty();
+    }
+
 }
