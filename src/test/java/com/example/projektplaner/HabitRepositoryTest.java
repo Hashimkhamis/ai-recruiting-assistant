@@ -8,6 +8,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -22,52 +23,107 @@ public class HabitRepositoryTest {
     @Test
     @Transactional
     public void testCreateHabit() {
-        Habit habit = new Habit("Daily Jogging", 5, 100);
+        Habit habit = new Habit("Daily Jogging", "30 Minuten laufen jeden Tag", 5);
         Habit saved = habitRepository.save(habit);
 
         assertNotNull(saved.getId());
         assertEquals("Daily Jogging", saved.getTitle());
+        assertEquals("30 Minuten laufen jeden Tag", saved.getDescription());
         assertEquals(5, saved.getStreak());
-        assertEquals(100, saved.getXp());
     }
 
     @Test
     @Transactional
     public void testFindById() {
-        Habit habit = new Habit("Morning Reading", 3, 50);
+        Habit habit = new Habit("Morning Reading", "Bücher lesen am Morgen", 3);
         Habit saved = habitRepository.save(habit);
 
         Optional<Habit> optional = habitRepository.findById(saved.getId());
         assertTrue(optional.isPresent());
         Habit found = optional.get();
         assertEquals("Morning Reading", found.getTitle());
+        assertEquals("Bücher lesen am Morgen", found.getDescription());
         assertEquals(3, found.getStreak());
-        assertEquals(50, found.getXp());
     }
 
     @Test
     @Transactional
     public void testUpdateHabit() {
-        Habit habit = new Habit("Evening Walk", 2, 30);
+        Habit habit = new Habit("Evening Walk", "Spaziergang am Abend", 2);
         Habit saved = habitRepository.save(habit);
 
         saved.setStreak(4);
-        saved.setXp(70);
         habitRepository.save(saved);
 
         Habit updated = habitRepository.findById(saved.getId()).orElseThrow();
         assertEquals(4, updated.getStreak());
-        assertEquals(70, updated.getXp());
     }
 
     @Test
     @Transactional
     public void testDeleteHabit() {
-        Habit habit = new Habit("Meditation", 1, 20);
+        Habit habit = new Habit("Meditation", "Tägliche Meditation", 1);
         Habit saved = habitRepository.save(habit);
         Long id = saved.getId();
 
         habitRepository.deleteById(id);
         assertFalse(habitRepository.findById(id).isPresent());
+    }
+
+    @Test
+    @Transactional
+    public void testCreateHabitWithSimpleConstructor() {
+        Habit habit = new Habit("Water Drinking", "8 Gläser Wasser täglich");
+        Habit saved = habitRepository.save(habit);
+
+        assertNotNull(saved.getId());
+        assertEquals("Water Drinking", saved.getTitle());
+        assertEquals("8 Gläser Wasser täglich", saved.getDescription());
+        assertEquals(0, saved.getStreak());
+    }
+
+    @Test
+    @Transactional
+    public void testHabitCompletion() {
+        Habit habit = new Habit("Daily Exercise", "Tägliches Training");
+
+        // Erste Completion
+        habit.completeHabit();
+        assertEquals(1, habit.getStreak());
+        assertEquals(LocalDate.now(), habit.getLastCompletionDate());
+
+        // Mehrfache Completion am selben Tag sollte ignoriert werden
+        habit.completeHabit();
+        assertEquals(1, habit.getStreak());
+    }
+
+    @Test
+    @Transactional
+    public void testStreakBreaking() {
+        Habit habit = new Habit("Exercise", "Tägliche Übung");
+
+        // Setze Completion auf vor 2 Tagen
+        habit.setLastCompletionDate(LocalDate.now().minusDays(2));
+        habit.setStreak(5);
+
+        assertTrue(habit.isStreakBroken());
+        assertEquals(0, habit.getCurrentStreakLength());
+
+        // Nach neuer Completion sollte Streak bei 1 beginnen
+        habit.completeHabit();
+        assertEquals(1, habit.getStreak());
+    }
+
+    @Test
+    @Transactional
+    public void testHabitValidation() {
+        Habit validHabit = new Habit("Valid Habit", "Eine gültige Beschreibung");
+        assertTrue(validHabit.hasValidTitle());
+
+        Habit invalidHabit = new Habit("", "Beschreibung");
+        assertFalse(invalidHabit.hasValidTitle());
+
+        Habit nullTitleHabit = new Habit(null, "Beschreibung", 0);
+        assertFalse(nullTitleHabit.hasValidTitle());
     }
 }
