@@ -1,6 +1,11 @@
-import 'package:flutter/material.dart';
 import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:frontend/main.dart';
+
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({Key? key}) : super(key: key);
@@ -9,12 +14,18 @@ class LoginScreen extends StatefulWidget {
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
+// Token speichern in SharedPreferences
+Future<void> saveToken(String token) async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setString('auth_token', token);
+}
+
 class _LoginScreenState extends State<LoginScreen> {
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
 
   Future<void> login() async {
-    final url = Uri.parse('http://localhost:8080/api/auth/login'); // <- URL anpassen
+    final url = Uri.parse('http://localhost:8080/api/auth/login');
 
     final response = await http.post(
       url,
@@ -28,14 +39,21 @@ class _LoginScreenState extends State<LoginScreen> {
     if (response.statusCode == 200) {
       final token = jsonDecode(response.body)['token'];
       print('Login erfolgreich: $token');
-      // Weiterleitung oder Speichern des Tokens hier
+
+      // App-State aktualisieren
+      final appState = MyApp.of(context);
+      await appState?.updateToken(token);
+
+      context.go('/dashboard'); // Navigation
     } else {
       print('Login fehlgeschlagen: ${response.body}');
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Login fehlgeschlagen')),
+        const SnackBar(content: Text('Login fehlgeschlagen')),
       );
     }
   }
+
 
   @override
   void dispose() {
@@ -58,7 +76,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 Text(
                   'Sign in to your account',
                   style: TextStyle(
-                    color: Color(0xFF896CFE),
+                    color: const Color(0xFF896CFE),
                     fontSize: 32,
                     fontWeight: FontWeight.bold,
                   ),
@@ -71,7 +89,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 8),
                 TextFormField(
                   controller: emailController,
-                  style: TextStyle(color: Colors.black),
+                  style: const TextStyle(color: Colors.black),
                   decoration: InputDecoration(
                     filled: true,
                     fillColor: Colors.white,
@@ -91,7 +109,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 TextFormField(
                   controller: passwordController,
                   obscureText: true,
-                  style: TextStyle(color: Colors.black),
+                  style: const TextStyle(color: Colors.black),
                   decoration: InputDecoration(
                     filled: true,
                     fillColor: Colors.white,
@@ -115,9 +133,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: ElevatedButton(
                     onPressed: login,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Color(0xFFE2F163),
-                      padding:
-                      const EdgeInsets.symmetric(horizontal: 48, vertical: 14),
+                      backgroundColor: const Color(0xFFE2F163),
+                      padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 14),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(100),
                       ),
@@ -137,15 +154,23 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Text.rich(
                     TextSpan(
                       children: [
-                        TextSpan(
+                        const TextSpan(
                           text: "Don’t have an account? ",
                           style: TextStyle(color: Colors.white),
                         ),
-                        TextSpan(
-                          text: 'Sign Up',
-                          style: TextStyle(
-                            color: Color(0xFFE2F163),
-                            fontWeight: FontWeight.bold,
+                        WidgetSpan(
+                          child: GestureDetector(
+                            onTap: () {
+                              // Beispiel-Route zum Registrieren, passe ggf. an
+                              context.go('/signup');
+                            },
+                            child: const Text(
+                              'Sign Up',
+                              style: TextStyle(
+                                color: Color(0xFFE2F163),
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ),
                         ),
                       ],
@@ -160,3 +185,4 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 }
+

@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import '../core/components/ui_constants.dart';
 
 class SettingsView extends StatelessWidget {
-  const SettingsView({super.key});
+  final String token;
+
+  const SettingsView({super.key, required this.token});
 
   @override
   Widget build(BuildContext context) {

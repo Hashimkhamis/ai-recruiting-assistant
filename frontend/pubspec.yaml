@@ -35,6 +35,9 @@ dependencies:
   go_router: ^13.1.0
   lucide_icons: ^0.257.0
 
+  # Token speichern
+  flutter_secure_storage: ^8.0.0
+
   google_sign_in: ^6.1.4
   googleapis: ^11.3.0
   googleapis_auth: ^1.4.1
@@ -98,3 +101,11 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+
+# Die Connection wird geschlossen, sobald eine Anfrage, Abfrage etc. länger als 5 Minuten dauert.
+spring:
+  datasource:
+    hikari:
+      max-lifetime: 300000 # 5 Minuten
+      keepalive-time: 110000

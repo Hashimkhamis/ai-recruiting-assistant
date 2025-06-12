@@ -4,6 +4,9 @@ import 'package:http/http.dart' as http; // für http.get
 import '/models/habit.dart';
 
 class HabitService {
+  final String token;
+  HabitService(this.token);
+
   static final String baseUrl = kIsWeb
       ? 'http://localhost:8080/api/habits'
       : 'http://10.0.2.2:8080/api/habits'; // für Android Emulator oder Device

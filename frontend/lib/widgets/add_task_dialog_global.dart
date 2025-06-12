@@ -6,7 +6,9 @@ import '../services/project_service.dart';
 import '../services/task_service.dart';
 
 class AddTaskDialogGlobal extends StatefulWidget {
-  const AddTaskDialogGlobal({super.key});
+  final String token;
+
+  const AddTaskDialogGlobal({super.key, required this.token});
 
   @override
   State<AddTaskDialogGlobal> createState() => _AddTaskDialogGlobalState();
@@ -25,7 +27,8 @@ class _AddTaskDialogGlobalState extends State<AddTaskDialogGlobal> {
   @override
   void initState() {
     super.initState();
-    _projects = ProjectService().fetchProjects();
+    // Hier den token aus dem Widget weitergeben
+    _projects = ProjectService(widget.token).fetchProjects();
   }
 
   @override
@@ -120,7 +123,7 @@ class _AddTaskDialogGlobalState extends State<AddTaskDialogGlobal> {
         TextButton(onPressed: () => Navigator.pop(context), child: const Text('Abbrechen')),
         ElevatedButton(
           onPressed: () async {
-            if (_formKey.currentState!.validate() && _dueDate != null) {
+            if (_formKey.currentState!.validate() && _dueDate != null && _selectedProject != null) {
               final task = Task(
                 title: _titleController.text,
                 description: _descriptionController.text,
@@ -131,7 +134,7 @@ class _AddTaskDialogGlobalState extends State<AddTaskDialogGlobal> {
               );
 
               try {
-                await TaskService().createTask(task);
+                await TaskService(widget.token).createTask(task);  // token hier übergeben
                 Navigator.pop(context, task);
               } catch (e) {
                 ScaffoldMessenger.of(context).showSnackBar(

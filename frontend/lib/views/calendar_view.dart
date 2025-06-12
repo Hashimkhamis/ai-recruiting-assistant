@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 
 class CalendarScreen extends StatefulWidget {
-  const CalendarScreen({super.key});
+  final String token;
+  const CalendarScreen({super.key, required this.token});
 
   @override
   State<CalendarScreen> createState() => _CalendarScreenState();
@@ -10,6 +11,25 @@ class CalendarScreen extends StatefulWidget {
 
 class _CalendarScreenState extends State<CalendarScreen> {
   DateTime? _selectedDate;
+  late final CalendarService _calendarService; // Beispiel Service
+
+  @override
+  void initState() {
+    super.initState();
+    _calendarService = CalendarService(widget.token);
+    // Beispiel: Events laden beim Start
+    _loadEvents();
+  }
+
+  Future<void> _loadEvents() async {
+    try {
+      final events = await _calendarService.fetchEvents();
+      // mach was mit events, z.B. State setzen
+    } catch (e) {
+      // Fehlerbehandlung
+      print('Fehler beim Laden der Events: $e');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +39,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
         actions: [
           TextButton(
             onPressed: () {
-              // Beispiel: Event hinzufügen
               print("Add Event clicked");
             },
             child: const Text('+ Add Event'),
@@ -28,7 +47,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
       ),
       body: Row(
         children: [
-          // Seitenleiste
           Container(
             width: 250,
             color: Colors.grey[200],
@@ -37,7 +55,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               children: [
                 SfDateRangePicker(
                   selectionMode: DateRangePickerSelectionMode.single,
-                  onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
+                  onSelectionChanged: (args) {
                     setState(() {
                       _selectedDate = args.value;
                     });
@@ -54,8 +72,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
               ],
             ),
           ),
-
-          // Hauptbereich (Platzhalter für zukünftige Kalenderansicht)
           Expanded(
             child: Center(
               child: Column(
@@ -77,5 +93,18 @@ class _CalendarScreenState extends State<CalendarScreen> {
         ],
       ),
     );
+  }
+}
+
+// Dummy Service, musst du implementieren
+class CalendarService {
+  final String token;
+  CalendarService(this.token);
+
+  Future<List<dynamic>> fetchEvents() async {
+    // Beispiel: API-Aufruf mit Token im Header
+    // Hier nur Dummy-Return
+    await Future.delayed(const Duration(seconds: 1));
+    return [];
   }
 }

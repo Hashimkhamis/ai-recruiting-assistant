@@ -1,14 +1,21 @@
-
-
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../models/task.dart';
 
 class TaskService {
   static const String _baseUrl = 'http://localhost:8080/api/tasks';
+  final String token;
+
+  TaskService(this.token);
 
   Future<List<Task>> fetchTasks() async {
-    final response = await http.get(Uri.parse(_baseUrl));
+    final response = await http.get(
+      Uri.parse(_baseUrl),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+    );
 
     if (response.statusCode == 200) {
       final List<dynamic> data = jsonDecode(response.body);
@@ -19,7 +26,13 @@ class TaskService {
   }
 
   Future<Task> fetchTaskById(int id) async {
-    final response = await http.get(Uri.parse('$_baseUrl/$id'));
+    final response = await http.get(
+      Uri.parse('$_baseUrl/$id'),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+    );
 
     if (response.statusCode == 200) {
       return Task.fromJson(jsonDecode(response.body));
@@ -31,7 +44,10 @@ class TaskService {
   Future<void> createTask(Task task) async {
     final response = await http.post(
       Uri.parse(_baseUrl),
-      headers: {'Content-Type': 'application/json'},
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
       body: jsonEncode(task.toJson()),
     );
 
@@ -43,7 +59,10 @@ class TaskService {
   Future<void> updateTask(Task task) async {
     final response = await http.put(
       Uri.parse('$_baseUrl/${task.id}'),
-      headers: {'Content-Type': 'application/json'},
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
       body: jsonEncode(task.toJson()),
     );
 
@@ -53,11 +72,17 @@ class TaskService {
   }
 
   Future<void> deleteTask(int id) async {
-    final response = await http.delete(Uri.parse('$_baseUrl/$id'));
+    final response = await http.delete(
+      Uri.parse('$_baseUrl/$id'),
+      headers: {
+        'Authorization': 'Bearer $token',
+      },
+    );
     if (response.statusCode != 200 && response.statusCode != 204) {
       throw Exception('Fehler beim Löschen: ${response.body}');
     }
   }
+
   Future<List<Task>> fetchHighPriorityTasks() async {
     final allTasks = await fetchTasks();
     return allTasks.where((task) => task.priority.toLowerCase() == 'high').toList();

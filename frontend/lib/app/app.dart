@@ -2,13 +2,17 @@ import 'package:flutter/material.dart';
 import 'router.dart';
 
 class App extends StatelessWidget {
-  const App({super.key});
+  final AppRouter _appRouter;
+
+  App({Key? key, required String token})
+      : _appRouter = AppRouter(token: token),
+        super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
+      routerConfig: _appRouter.router,
       title: 'Projektplaner',
-      routerConfig: AppRouter.router,
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         primarySwatch: Colors.indigo,

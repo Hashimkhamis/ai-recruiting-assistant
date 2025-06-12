@@ -3,7 +3,9 @@ import '../../models/habit.dart';
 import '../../services/habit_service.dart';
 
 class HabitView extends StatefulWidget {
-  const HabitView({super.key});
+  final String token; // <- Token als Pflichtparameter
+
+  const HabitView({super.key, required this.token});
 
   @override
   State<HabitView> createState() => _HabitViewState();
@@ -15,7 +17,7 @@ class _HabitViewState extends State<HabitView> {
   @override
   void initState() {
     super.initState();
-    _habits = HabitService().fetchHabits();
+    _habits = HabitService(widget.token).fetchHabits(); // <- Token verwenden
   }
 
   @override

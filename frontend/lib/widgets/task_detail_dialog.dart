@@ -6,8 +6,13 @@ import '../../services/task_service.dart';
 
 class TaskDetailDialog extends StatefulWidget {
   final Task task;
+  final String token;
 
-  const TaskDetailDialog({super.key, required this.task});
+  const TaskDetailDialog({
+    super.key,
+    required this.task,
+    required this.token,
+  });
 
   @override
   State<TaskDetailDialog> createState() => _TaskDetailDialogState();
@@ -21,6 +26,8 @@ class _TaskDetailDialogState extends State<TaskDetailDialog> {
   late List<Subtask> _subtasks;
   final TextEditingController _newSubtaskController = TextEditingController();
 
+  late TaskService _taskService;
+
   @override
   void initState() {
     super.initState();
@@ -29,6 +36,9 @@ class _TaskDetailDialogState extends State<TaskDetailDialog> {
     _dueDate = widget.task.dueDate;
     _status = widget.task.status;
     _subtasks = widget.task.subtasks;
+
+    // TaskService mit Token initialisieren
+    _taskService = TaskService(widget.token);
   }
 
   Future<void> _saveChanges() async {
@@ -41,7 +51,7 @@ class _TaskDetailDialogState extends State<TaskDetailDialog> {
     );
 
     try {
-      await TaskService().updateTask(updatedTask);
+      await _taskService.updateTask(updatedTask);
       Navigator.pop(context, true);
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -69,9 +79,9 @@ class _TaskDetailDialogState extends State<TaskDetailDialog> {
 
     if (confirm == true) {
       try {
-        await TaskService().deleteTask(widget.task.id!);
+        await _taskService.deleteTask(widget.task.id!);
         if (context.mounted) Navigator.of(context).pop(true);
-      } catch (e, stack) {
+      } catch (e) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('Fehler beim Löschen: $e')),

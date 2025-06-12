@@ -6,8 +6,6 @@ import lombok.Data;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import com.example.projektplaner.entities.Status;
-import com.example.projektplaner.entities.Project;
 
 /**
  * Ticket #14 Projekt-, Task- und Subtask-Logik (CRUD):

@@ -3,6 +3,7 @@ import 'package:frontend/core/components/ui_constants.dart';
 import 'package:intl/intl.dart';
 import '../models/project.dart';
 import '../services/project_service.dart';
+import '../utils/token_helper.dart';  // Token helper importieren
 
 class AddProjectDialog extends StatefulWidget {
   const AddProjectDialog({super.key});
@@ -18,12 +19,23 @@ class _AddProjectDialogState extends State<AddProjectDialog> {
   DateTime? _startDate;
   DateTime? _endDate;
 
-  final _service = ProjectService();
+  // Keine Instanz hier sofort
+  ProjectService? _service;
 
   Future<void> _submit() async {
     if (_formKey.currentState!.validate() &&
         _startDate != null &&
         _endDate != null) {
+      final token = await getToken();  // Token async holen
+      if (token == null) {
+        // Token nicht da -> Abbruch oder Fehler anzeigen
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Nicht eingeloggt')),
+        );
+        return;
+      }
+      _service = ProjectService(token);  // Service mit Token erzeugen
+
       final newProject = Project(
         title: _titleController.text,
         description: _descriptionController.text,
@@ -31,7 +43,7 @@ class _AddProjectDialogState extends State<AddProjectDialog> {
         endDate: _endDate!,
       );
 
-      final created = await _service.createProject(newProject);
+      final created = await _service!.createProject(newProject);
       Navigator.of(context).pop(created);
     }
   }

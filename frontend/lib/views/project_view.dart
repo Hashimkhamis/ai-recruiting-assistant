@@ -7,19 +7,22 @@ import 'package:go_router/go_router.dart';
 import '../core/components/ui_constants.dart';
 
 class ProjectView extends StatefulWidget {
-  const ProjectView({super.key});
+  final String token;
+
+  const ProjectView({super.key, required this.token});
 
   @override
   State<ProjectView> createState() => _ProjectViewState();
 }
 
 class _ProjectViewState extends State<ProjectView> {
-  final ProjectService _projectService = ProjectService();
+  late final ProjectService _projectService;
   late Future<List<Project>> _projects;
 
   @override
   void initState() {
     super.initState();
+    _projectService = ProjectService(widget.token);
     _loadProjects();
   }
 
@@ -62,7 +65,7 @@ class _ProjectViewState extends State<ProjectView> {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           } else if (snapshot.hasError) {
-            return Center(child: Text("Fehler: \${snapshot.error}"));
+            return Center(child: Text("Fehler: ${snapshot.error}"));
           } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
             return const Center(child: Text("Keine Projekte vorhanden"));
           } else {

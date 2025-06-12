@@ -6,8 +6,9 @@ import '../services/task_service.dart';
 
 class AddTaskDialog extends StatefulWidget {
   final Project project;
+  final String token; // Token hinzufügen
 
-  const AddTaskDialog({super.key, required this.project});
+  const AddTaskDialog({super.key, required this.project, required this.token});
 
   @override
   State<AddTaskDialog> createState() => _AddTaskDialogState();
@@ -20,6 +21,13 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
   DateTime? _dueDate;
   String _priority = 'LOW';
   String _status = 'TODO';
+  late final TaskService _taskService;
+
+  @override
+  void initState() {
+    super.initState();
+    _taskService = TaskService(widget.token); // Token hier weitergeben
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -119,7 +127,7 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
               );
 
               try {
-                await TaskService().createTask(task);
+                await _taskService.createTask(task);
                 if (context.mounted) {
                   Navigator.pop(context, task); // gibt neuen Task zurück
                 }

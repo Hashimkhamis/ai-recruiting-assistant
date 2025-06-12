@@ -1,11 +1,15 @@
-
-
 import 'package:flutter/material.dart';
 import '../../core/components/left_sidebar.dart';
 
 class MainView extends StatefulWidget {
   final Widget child;
-  const MainView({super.key, required this.child});
+  final String token;
+
+  const MainView({
+    super.key,
+    required this.child,
+    required this.token,
+  });
 
   @override
   State<MainView> createState() => _MainViewState();
@@ -30,6 +34,7 @@ class _MainViewState extends State<MainView> {
           Sidebar(
             selectedIndex: _selectedIndex,
             onTap: _onItemTapped,
+            token: widget.token, // <- Falls Sidebar auch Token braucht
           ),
           Expanded(child: widget.child),
         ],

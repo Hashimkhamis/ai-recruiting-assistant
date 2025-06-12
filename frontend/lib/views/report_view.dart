@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 class ReportView extends StatelessWidget {
-  const ReportView({super.key});
+  final String token;
+  const ReportView({super.key, required this.token});
 
   @override
   Widget build(BuildContext context) {

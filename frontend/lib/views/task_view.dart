@@ -8,13 +8,16 @@ import '../../widgets/task_detail_dialog.dart';
 import '../core/components/ui_constants.dart';
 
 class TaskView extends StatefulWidget {
-  const TaskView({super.key});
+  final String token;
+
+  const TaskView({super.key, required this.token});
 
   @override
   State<TaskView> createState() => _TaskViewState();
 }
 
 class _TaskViewState extends State<TaskView> {
+  late final TaskService _taskService;
   List<Task> _tasks = [];
   bool _isLoading = true;
   int? _hoveredIndex;
@@ -22,13 +25,14 @@ class _TaskViewState extends State<TaskView> {
   @override
   void initState() {
     super.initState();
+    _taskService = TaskService(widget.token);
     _loadTasks();
   }
 
   Future<void> _loadTasks() async {
     setState(() => _isLoading = true);
     try {
-      final tasks = await TaskService().fetchTasks();
+      final tasks = await _taskService.fetchTasks();
       setState(() {
         _tasks = tasks;
         _isLoading = false;
@@ -44,7 +48,7 @@ class _TaskViewState extends State<TaskView> {
   Future<void> _openAddTaskDialog() async {
     final created = await showDialog<Task>(
       context: context,
-      builder: (_) => const AddTaskDialogGlobal(),
+      builder: (_) => AddTaskDialogGlobal(token: widget.token),  // korrigiert: named parameter
     );
 
     if (created != null) {
@@ -55,7 +59,10 @@ class _TaskViewState extends State<TaskView> {
   Future<void> _showTaskDetails(Task task) async {
     final result = await showDialog<bool>(
       context: context,
-      builder: (_) => TaskDetailDialog(task: task),
+      builder: (_) => TaskDetailDialog(
+        task: task,
+        token: widget.token,  // korrigiert: named parameter
+      ),
     );
 
     if (result == true) {

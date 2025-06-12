@@ -28,7 +28,7 @@ public class MemberDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         Member member = memberRepository.findByEmail(email)
-                .orElseThrow(() -> new UsernameNotFoundException("Member mit E-Mail " + email + " nicht gefunden"));
+                .orElseThrow(() -> new UsernameNotFoundException("User mit E-Mail " + email + " nicht gefunden"));
 
         return new User(
                 member.getEmail(),

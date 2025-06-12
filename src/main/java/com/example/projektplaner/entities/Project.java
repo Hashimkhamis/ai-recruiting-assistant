@@ -1,18 +1,12 @@
 package com.example.projektplaner.entities;
 
 import java.time.LocalDate;
-import java.util.Date;
 import java.util.List;
 import java.util.ArrayList;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.*;
 import lombok.Data;
-import com.example.projektplaner.entities.Report;
-import com.example.projektplaner.entities.Task;
-import com.example.projektplaner.entities.Member;
-import org.springframework.cglib.core.Local;
-import org.springframework.data.jpa.convert.threeten.Jsr310JpaConverters;
 
 /**
  * Die Klasse repräsentiert ein Projekt, das Aufgaben, Benutzer und einen zugehörigen Bericht enthalten kann.
@@ -45,7 +39,7 @@ public class Project {
     // Einführung einer OneToMany-Beziehung für Tasks. Die Initialisierung der Liste verhindert NullPointerExceptions beim Zugriff auf Aufgaben eines Projekts.
     // Dadurch können einem Projekt mehrere Aufgaben zugeordnet und diese direkt über das Projekt verwaltet werden.
     @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Task> tasks = new ArrayList<>();
+    private List<Task> tasks;
 
     // Ticket #14 Projekt-, Task- und Subtask-Logik (CRUD):
     // Einführung einer ManyToMany-Beziehung für Benutzer (Member). Die JoinTable ermöglicht die Zuordnung mehrerer Benutzer zu mehreren Projekten.
