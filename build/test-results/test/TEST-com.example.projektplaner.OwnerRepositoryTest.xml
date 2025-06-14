@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.projektplaner.OwnerRepositoryTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2025-06-14T13:50:55.673Z" hostname="Justin" time="0.037">
+  <properties/>
+  <testcase name="testCreateOwner()" classname="com.example.projektplaner.OwnerRepositoryTest" time="0.008"/>
+  <testcase name="testFindById()" classname="com.example.projektplaner.OwnerRepositoryTest" time="0.008"/>
+  <testcase name="testUpdateOwner()" classname="com.example.projektplaner.OwnerRepositoryTest" time="0.01"/>
+  <testcase name="testDeleteOwner()" classname="com.example.projektplaner.OwnerRepositoryTest" time="0.007"/>
+  <system-out><![CDATA[2025-06-14T15:50:55.667+02:00  INFO 3168 --- [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.example.projektplaner.OwnerRepositoryTest]: OwnerRepositoryTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2025-06-14T15:50:55.670+02:00  INFO 3168 --- [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.example.projektplaner.DemoApplication for test class com.example.projektplaner.OwnerRepositoryTest
+Hibernate: insert into member (email,nachname,password,vorname,member_type) values (?,?,?,?,'OWNER')
+Hibernate: insert into member (email,nachname,password,vorname,member_type) values (?,?,?,?,'OWNER')
+Hibernate: insert into member (email,nachname,password,vorname,member_type) values (?,?,?,?,'OWNER')
+Hibernate: update member set email=?,nachname=?,password=?,vorname=? where id=?
+Hibernate: insert into member (email,nachname,password,vorname,member_type) values (?,?,?,?,'OWNER')
+Hibernate: delete from member where id=?
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

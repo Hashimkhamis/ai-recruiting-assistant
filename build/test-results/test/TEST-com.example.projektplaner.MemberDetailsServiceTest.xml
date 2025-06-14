@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.projektplaner.MemberDetailsServiceTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2025-06-14T13:50:55.442Z" hostname="Justin" time="0.149">
+  <properties/>
+  <testcase name="loadUserByUsernameNotFound()" classname="com.example.projektplaner.MemberDetailsServiceTest" time="0.147"/>
+  <testcase name="loadUserByUsernameFound()" classname="com.example.projektplaner.MemberDetailsServiceTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

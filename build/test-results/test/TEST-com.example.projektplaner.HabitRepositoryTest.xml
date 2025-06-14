@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.example.projektplaner.HabitRepositoryTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2025-06-14T13:50:54.154Z" hostname="Justin" time="0.128">
+  <properties/>
+  <testcase name="testCreateHabitWithSimpleConstructor()" classname="com.example.projektplaner.HabitRepositoryTest" time="0.073"/>
+  <testcase name="testDeleteHabit()" classname="com.example.projektplaner.HabitRepositoryTest" time="0.016"/>
+  <testcase name="testUpdateHabit()" classname="com.example.projektplaner.HabitRepositoryTest" time="0.008"/>
+  <testcase name="testCreateHabit()" classname="com.example.projektplaner.HabitRepositoryTest" time="0.006"/>
+  <testcase name="testStreakBreaking()" classname="com.example.projektplaner.HabitRepositoryTest" time="0.004"/>
+  <testcase name="testFindById()" classname="com.example.projektplaner.HabitRepositoryTest" time="0.005"/>
+  <testcase name="testHabitCompletion()" classname="com.example.projektplaner.HabitRepositoryTest" time="0.004"/>
+  <testcase name="testHabitValidation()" classname="com.example.projektplaner.HabitRepositoryTest" time="0.005"/>
+  <system-out><![CDATA[2025-06-14T15:50:54.151+02:00  INFO 3168 --- [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.example.projektplaner.HabitRepositoryTest]: HabitRepositoryTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2025-06-14T15:50:54.153+02:00  INFO 3168 --- [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.example.projektplaner.DemoApplication for test class com.example.projektplaner.HabitRepositoryTest
+Hibernate: insert into habit (created_date,description,last_completion_date,streak,title) values (?,?,?,?,?)
+Hibernate: insert into habit (created_date,description,last_completion_date,streak,title) values (?,?,?,?,?)
+Hibernate: insert into habit (created_date,description,last_completion_date,streak,title) values (?,?,?,?,?)
+Hibernate: insert into habit (created_date,description,last_completion_date,streak,title) values (?,?,?,?,?)
+Hibernate: insert into habit (created_date,description,last_completion_date,streak,title) values (?,?,?,?,?)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
