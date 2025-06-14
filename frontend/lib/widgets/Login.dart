@@ -6,7 +6,6 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:frontend/main.dart';
 
-
 class LoginScreen extends StatefulWidget {
   const LoginScreen({Key? key}) : super(key: key);
 
@@ -53,7 +52,6 @@ class _LoginScreenState extends State<LoginScreen> {
       );
     }
   }
-
 
   @override
   void dispose() {
@@ -151,24 +149,30 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 40),
                 Center(
-                  child: Text.rich(
-                    TextSpan(
+                  child: RichText(
+                    text: TextSpan(
                       children: [
                         const TextSpan(
                           text: "Don’t have an account? ",
                           style: TextStyle(color: Colors.white),
                         ),
                         WidgetSpan(
-                          child: GestureDetector(
-                            onTap: () {
-                              // Beispiel-Route zum Registrieren, passe ggf. an
-                              context.go('/signup');
-                            },
-                            child: const Text(
-                              'Sign Up',
-                              style: TextStyle(
-                                color: Color(0xFFE2F163),
-                                fontWeight: FontWeight.bold,
+                          child: Builder(
+                            builder: (context) => MouseRegion(
+                              cursor: SystemMouseCursors.click,
+                              child: GestureDetector(
+                                onTap: () {
+                                  print('Sign Up tapped');
+                                  GoRouter.of(context).go('/signup');
+                                },
+                                child: const Text(
+                                  'Sign Up',
+                                  style: TextStyle(
+                                    color: Color(0xFFE2F163),
+                                    fontWeight: FontWeight.bold,
+                                    decoration: TextDecoration.underline,
+                                  ),
+                                ),
                               ),
                             ),
                           ),
@@ -185,4 +189,3 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 }
-

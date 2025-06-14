@@ -33,7 +33,7 @@ class _ProjectViewState extends State<ProjectView> {
   Future<void> _openAddDialog() async {
     final created = await showDialog<Project>(
       context: context,
-      builder: (_) => const AddProjectDialog(),
+      builder: (_) => AddProjectDialog(token: widget.token),
     );
 
     if (created != null) {

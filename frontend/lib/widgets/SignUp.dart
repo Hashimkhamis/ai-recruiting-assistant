@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:go_router/go_router.dart';
 
 class CreateAccountScreen extends StatefulWidget {
   const CreateAccountScreen({Key? key}) : super(key: key);
@@ -30,6 +31,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
   }
 
   void _submit() async {
+    debugPrint('Sign Up Button gedrückt');
     if (!_formKey.currentState!.validate()) return;
 
     final url = Uri.parse('http://localhost:8080/api/auth/register');
@@ -45,14 +47,20 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
       }),
     );
 
+    debugPrint('StatusCode: ${response.statusCode}');
+    debugPrint('Response Body: ${response.body}');
+
     if (response.statusCode == 201 || response.statusCode == 200) {
-      // Registrierung erfolgreich
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Registrierung erfolgreich. Bitte einloggen.')),
       );
-      Navigator.pop(context); // zurück zum Login
+      context.go('/login');  // Gehe zur Login-Seite (GoRouter)
     } else {
-      final msg = jsonDecode(response.body)['message'] ?? 'Registrierung fehlgeschlagen';
+      final msg = (response.body.isNotEmpty)
+          ? jsonDecode(response.body)['message'] ?? 'Registrierung fehlgeschlagen'
+          : 'Registrierung fehlgeschlagen';
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(msg)),
       );
@@ -82,7 +90,6 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                   ),
                   const SizedBox(height: 40),
 
-                  // Vorname
                   const Text('First Name', style: TextStyle(color: Colors.white, fontSize: 18)),
                   const SizedBox(height: 8),
                   TextFormField(
@@ -101,7 +108,6 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                   ),
                   const SizedBox(height: 16),
 
-                  // Nachname
                   const Text('Last Name', style: TextStyle(color: Colors.white, fontSize: 18)),
                   const SizedBox(height: 8),
                   TextFormField(
@@ -120,7 +126,6 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                   ),
                   const SizedBox(height: 16),
 
-                  // E-Mail
                   const Text('Email', style: TextStyle(color: Colors.white, fontSize: 18)),
                   const SizedBox(height: 8),
                   TextFormField(
@@ -145,7 +150,6 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                   ),
                   const SizedBox(height: 16),
 
-                  // Passwort
                   const Text('Password', style: TextStyle(color: Colors.white, fontSize: 18)),
                   const SizedBox(height: 8),
                   TextFormField(
@@ -165,7 +169,6 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                   ),
                   const SizedBox(height: 16),
 
-                  // Passwort bestätigen
                   const Text('Confirm Password', style: TextStyle(color: Colors.white, fontSize: 18)),
                   const SizedBox(height: 8),
                   TextFormField(
@@ -191,22 +194,11 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
 
                   Center(
                     child: ElevatedButton(
-                      onPressed: _submit,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFE2F163),
-                        padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(100),
-                        ),
-                      ),
-                      child: const Text(
-                        'Sign Up',
-                        style: TextStyle(
-                          color: Colors.black,
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                      onPressed: () {
+                        debugPrint('Sign Up Button gedrückt');
+                        _submit();
+                      },
+                      child: const Text('Sign Up'),
                     ),
                   ),
 
@@ -225,9 +217,10 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                               color: Color(0xFFE2F163),
                               fontWeight: FontWeight.bold,
                             ),
-                            recognizer: TapGestureRecognizer()..onTap = () {
-                              Navigator.pop(context);
-                            },
+                            recognizer: TapGestureRecognizer()
+                              ..onTap = () {
+                                context.go('/login');  // Hier auch GoRouter statt Navigator.pop
+                              },
                           ),
                         ],
                       ),

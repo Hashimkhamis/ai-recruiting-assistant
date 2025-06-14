@@ -3,10 +3,11 @@ import 'package:frontend/core/components/ui_constants.dart';
 import 'package:intl/intl.dart';
 import '../models/project.dart';
 import '../services/project_service.dart';
-import '../utils/token_helper.dart';  // Token helper importieren
 
 class AddProjectDialog extends StatefulWidget {
-  const AddProjectDialog({super.key});
+  final String token;
+
+  const AddProjectDialog({super.key, required this.token});
 
   @override
   State<AddProjectDialog> createState() => _AddProjectDialogState();
@@ -19,23 +20,23 @@ class _AddProjectDialogState extends State<AddProjectDialog> {
   DateTime? _startDate;
   DateTime? _endDate;
 
-  // Keine Instanz hier sofort
-  ProjectService? _service;
+  late final ProjectService _service;
+
+  @override
+  void initState() {
+    super.initState();
+    _service = ProjectService(widget.token);  // Token vom Widget-Konstruktor nutzen
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _descriptionController.dispose();
+    super.dispose();
+  }
 
   Future<void> _submit() async {
-    if (_formKey.currentState!.validate() &&
-        _startDate != null &&
-        _endDate != null) {
-      final token = await getToken();  // Token async holen
-      if (token == null) {
-        // Token nicht da -> Abbruch oder Fehler anzeigen
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Nicht eingeloggt')),
-        );
-        return;
-      }
-      _service = ProjectService(token);  // Service mit Token erzeugen
-
+    if (_formKey.currentState!.validate() && _startDate != null && _endDate != null) {
       final newProject = Project(
         title: _titleController.text,
         description: _descriptionController.text,
@@ -43,8 +44,18 @@ class _AddProjectDialogState extends State<AddProjectDialog> {
         endDate: _endDate!,
       );
 
-      final created = await _service!.createProject(newProject);
-      Navigator.of(context).pop(created);
+      try {
+        final created = await _service.createProject(newProject);
+        Navigator.of(context).pop(created);
+      } catch (e) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Fehler beim Erstellen des Projekts: $e')),
+        );
+      }
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Bitte alle Pflichtfelder ausfüllen')),
+      );
     }
   }
 
@@ -81,8 +92,7 @@ class _AddProjectDialogState extends State<AddProjectDialog> {
               TextFormField(
                 controller: _titleController,
                 decoration: const InputDecoration(labelText: 'Titel'),
-                validator: (value) =>
-                value == null || value.isEmpty ? 'Pflichtfeld' : null,
+                validator: (value) => value == null || value.isEmpty ? 'Pflichtfeld' : null,
               ),
               TextFormField(
                 controller: _descriptionController,

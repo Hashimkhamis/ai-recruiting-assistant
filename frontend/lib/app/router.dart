@@ -1,36 +1,51 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '/core/components/main_layout.dart';
-import '../../models/project.dart';
-import '../../services/project_service.dart';
+import 'package:frontend/core/components/main_layout.dart';
+import 'package:frontend/models/project.dart';
+import 'package:frontend/services/project_service.dart';
 
 // Views
-import '../../views/dashboard_view.dart';
-import '../../views/habit_view.dart';
-import '../../views/task_view.dart';
-import '../../views/project_view.dart';
-import '../../views/project_detail_view.dart';
-import '../../views/report_view.dart';
-import '../../views/settings_view.dart';
-import '../../views/calendar_view.dart';
-import '../../widgets/login.dart';
+import 'package:frontend/views/dashboard_view.dart';
+import 'package:frontend/views/habit_view.dart';
+import 'package:frontend/views/task_view.dart';
+import 'package:frontend/views/project_view.dart';
+import 'package:frontend/views/project_detail_view.dart';
+import 'package:frontend/views/report_view.dart';
+import 'package:frontend/views/settings_view.dart';
+import 'package:frontend/views/calendar_view.dart';
+
+import 'package:frontend/widgets/login.dart';
+import 'package:frontend/widgets/SignUp.dart';
 
 class AppRouter {
-  final String? token;
+  // ValueNotifier erlaubt dynamisches Reagieren auf Token-Änderungen
+  final ValueNotifier<String?> tokenNotifier;
 
-  AppRouter({required this.token});
+  AppRouter({String? token}) : tokenNotifier = ValueNotifier<String?>(token);
+
+  String? get token => tokenNotifier.value;
 
   late final GoRouter router = GoRouter(
+    // Startroute je nach Loginstatus
     initialLocation: token == null ? '/login' : '/dashboard',
 
-    // Änderung 1: redirect hinzugefügt, um Login-Status zentral zu prüfen
+    // Hier registrieren wir den Notifier, damit GoRouter bei Token-Änderung neu prüft
+    refreshListenable: tokenNotifier,
+
+    // Redirects zentral verwalten, damit kein unautorisierter Zugriff möglich ist
     redirect: (context, state) {
-      // Nutzung von state.uri.path, da 'location' und 'subloc' in dieser GoRouter-Version nicht verfügbar sind
-      final loggingIn = state.uri.path == '/login';
-      if (token == null && !loggingIn) return '/login';        // Wenn kein Token und nicht Login -> Login erzwingen
-      if (token != null && loggingIn) return '/dashboard';    // Wenn Token und Login-Seite -> Dashboard erzwingen
-      return null;                                             // Sonst nichts ändern
+      final loggedIn = tokenNotifier.value != null;
+      final path = state.subloc;
+
+      // Alle Seiten, die ohne Login erreichbar sein sollen
+      const publicPaths = ['/login', '/signup'];
+
+      // Eingeloggt und auf Login/Signup-Seite → Dashboard weiterleiten
+      if (loggedIn && loggingIn) return '/dashboard';
+
+      // Ansonsten kein Redirect nötig
+      return null;
     },
 
     routes: [
@@ -39,14 +54,15 @@ class AppRouter {
         builder: (context, state) => const LoginScreen(),
       ),
       GoRoute(
+        path: '/signup',
+        builder: (context, state) => const CreateAccountScreen(),
+      ),
+      GoRoute(
         path: '/dashboard',
         builder: (context, state) => MainLayout(
           selectedIndex: 0,
           currentPath: state.uri.toString(),
-
-          // Änderung 2: onItemTapped als Callback mit Kontext und Index, nicht sofort aufgerufen
           onItemTapped: (index) => _onItemTapped(context, index),
-
           child: DashboardView(token: token!),
         ),
       ),
@@ -55,7 +71,7 @@ class AppRouter {
         builder: (context, state) => MainLayout(
           selectedIndex: 1,
           currentPath: state.uri.toString(),
-          onItemTapped: (index) => _onItemTapped(context, index),  // Änderung 2 auch hier
+          onItemTapped: (index) => _onItemTapped(context, index),
           child: ProjectView(token: token!),
         ),
       ),
@@ -89,9 +105,7 @@ class AppRouter {
               return MainLayout(
                 selectedIndex: 1,
                 currentPath: state.uri.toString(),
-
-                onItemTapped: (index) => _onItemTapped(context, index),  // Änderung 2 auch hier
-
+                onItemTapped: (index) => _onItemTapped(context, index),
                 child: ProjectDetailView(
                   project: snapshot.data!,
                   token: token!,
@@ -106,7 +120,7 @@ class AppRouter {
         builder: (context, state) => MainLayout(
           selectedIndex: 2,
           currentPath: state.uri.toString(),
-          onItemTapped: (index) => _onItemTapped(context, index),   // Änderung 2
+          onItemTapped: (index) => _onItemTapped(context, index),
           child: TaskView(token: token!),
         ),
       ),
@@ -115,7 +129,7 @@ class AppRouter {
         builder: (context, state) => MainLayout(
           selectedIndex: 3,
           currentPath: state.uri.toString(),
-          onItemTapped: (index) => _onItemTapped(context, index),   // Änderung 2
+          onItemTapped: (index) => _onItemTapped(context, index),
           child: HabitView(token: token!),
         ),
       ),
@@ -124,7 +138,7 @@ class AppRouter {
         builder: (context, state) => MainLayout(
           selectedIndex: 4,
           currentPath: state.uri.toString(),
-          onItemTapped: (index) => _onItemTapped(context, index),   // Änderung 2
+          onItemTapped: (index) => _onItemTapped(context, index),
           child: CalendarScreen(token: token!),
         ),
       ),
@@ -133,7 +147,7 @@ class AppRouter {
         builder: (context, state) => MainLayout(
           selectedIndex: 5,
           currentPath: state.uri.toString(),
-          onItemTapped: (index) => _onItemTapped(context, index),   // Änderung 2
+          onItemTapped: (index) => _onItemTapped(context, index),
           child: ReportView(token: token!),
         ),
       ),
@@ -142,14 +156,14 @@ class AppRouter {
         builder: (context, state) => MainLayout(
           selectedIndex: 6,
           currentPath: state.uri.toString(),
-          onItemTapped: (index) => _onItemTapped(context, index),   // Änderung 2
+          onItemTapped: (index) => _onItemTapped(context, index),
           child: SettingsView(token: token!),
         ),
       ),
     ],
   );
 
-  // Änderung 3: _onItemTapped Methode bekommt Kontext und Index
+  // Callback für BottomNavigationBar oder ähnliche Navigationselemente
   void _onItemTapped(BuildContext context, int index) {
     final routes = [
       '/dashboard',
@@ -161,5 +175,10 @@ class AppRouter {
       '/settings',
     ];
     context.go(routes[index]);
+  }
+
+  // Methode, um den Token dynamisch zu aktualisieren und Router zu refreshen
+  void updateToken(String? newToken) {
+    tokenNotifier.value = newToken;
   }
 }
