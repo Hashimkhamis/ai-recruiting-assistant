@@ -69,20 +69,32 @@ class _LoginScreenState extends State<LoginScreen> {
         child: Center(
           child: SingleChildScrollView(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Text(
-                  'Sign in to your account',
+                Center(
+                  child: Image.asset(
+                    'assets/taskylogin.png',
+                    width: 160,
+                    height: 160,
+
+                  ),
+                ),
+                const SizedBox(height: 24),
+                const Text(
+                  'Welcome to Tasky',
                   style: TextStyle(
-                    color: const Color(0xFF896CFE),
-                    fontSize: 32,
+                    color: Colors.white,
+                    fontSize: 28,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(height: 40),
-                Text(
-                  'Email',
-                  style: TextStyle(color: Colors.white, fontSize: 18),
+                const SizedBox(height: 32),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'Email',
+                    style: TextStyle(color: Colors.white, fontSize: 18),
+                  ),
                 ),
                 const SizedBox(height: 8),
                 TextFormField(
@@ -99,9 +111,12 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 const SizedBox(height: 24),
-                Text(
-                  'Password',
-                  style: TextStyle(color: Colors.white, fontSize: 18),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'Password',
+                    style: TextStyle(color: Colors.white, fontSize: 18),
+                  ),
                 ),
                 const SizedBox(height: 8),
                 TextFormField(
@@ -131,7 +146,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: ElevatedButton(
                     onPressed: login,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFE2F163),
+                      backgroundColor: Colors.green,
                       padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 14),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(100),
@@ -140,7 +155,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: const Text(
                       'Log In',
                       style: TextStyle(
-                        color: Colors.black,
+                        color: Colors.white,
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
@@ -168,7 +183,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 child: const Text(
                                   'Sign Up',
                                   style: TextStyle(
-                                    color: Color(0xFFE2F163),
+                                    color: Colors.green,
                                     fontWeight: FontWeight.bold,
                                     decoration: TextDecoration.underline,
                                   ),
