@@ -18,18 +18,20 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  String? token;
+  late AppRouter appRouter;
 
   @override
   void initState() {
     super.initState();
+    appRouter = AppRouter(token: null);
     _loadToken();
   }
 
   Future<void> _loadToken() async {
     final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('auth_token');
     setState(() {
-      token = prefs.getString('auth_token');
+      appRouter.updateToken(token);
     });
   }
 
@@ -37,14 +39,12 @@ class _MyAppState extends State<MyApp> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('auth_token', newToken);
     setState(() {
-      token = newToken;
+      appRouter.updateToken(newToken);
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final appRouter = AppRouter(token: token);
-
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       routerConfig: appRouter.router,

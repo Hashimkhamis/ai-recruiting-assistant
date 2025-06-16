@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'router.dart';
 
 class App extends StatelessWidget {
   final AppRouter _appRouter;
