@@ -1,0 +1,163 @@
+package com.example.projektplaner.service;
+
+import com.example.projektplaner.dto.ProjectDto;
+import com.example.projektplaner.dto.SubtaskDto;
+import com.example.projektplaner.dto.TaskDto;
+import com.example.projektplaner.entities.Status;
+import com.example.projektplaner.entities.Subtask;
+import com.example.projektplaner.entities.Task;
+import com.example.projektplaner.repository.ProjectRepository;
+import com.example.projektplaner.repository.SubtaskRepository;
+import com.example.projektplaner.repository.TaskRepository;
+import jakarta.transaction.Transactional;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+@Service
+public class TaskService {
+
+    private final TaskRepository taskRepository;
+    private final ProjectRepository projectRepository;
+
+    @Autowired
+    private SubtaskRepository subtaskRepository;
+
+    @Autowired
+    public TaskService(TaskRepository taskRepository, ProjectRepository projectRepository) {
+        this.taskRepository = taskRepository;
+        this.projectRepository = projectRepository;
+    }
+
+    public List<TaskDto> getAllTasks() {
+        return taskRepository.findAll().stream()
+                .map(this::convertToDto)
+                .collect(Collectors.toList());
+    }
+
+    public TaskDto getTaskById(Long id) {
+        Optional<Task> optionalTask = taskRepository.findById(id);
+        return optionalTask.map(this::convertToDto).orElse(null);
+    }
+
+    public TaskDto createTask(TaskDto dto) {
+        Task task = convertToEntity(dto);
+        Task savedTask = taskRepository.save(task);
+        return convertToDto(savedTask);
+    }
+
+    @Transactional
+    public void deleteTask(Long id) {
+        Task task = taskRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Task nicht gefunden"));
+
+        task.getSubtasks().forEach(subtask -> subtask.setTask(null));
+        task.getSubtasks().clear();
+
+        taskRepository.delete(task);
+    }
+
+    public TaskDto updateTask(Long id, TaskDto dto) {
+        Task existing = taskRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Task not found"));
+
+        existing.setTitle(dto.getTitle());
+        existing.setDescription(dto.getDescription());
+        existing.setPriority(dto.getPriority());
+        existing.setStatus(Status.valueOf(dto.getStatus()));
+        existing.setDueDate(dto.getDueDate());
+        existing.setProject(projectRepository.findById(dto.getProject().getId()).orElseThrow());
+
+        if (dto.getSubtasks() != null) {
+            List<Subtask> updatedSubtasks = dto.getSubtasks().stream()
+                    .map(subtaskDto -> {
+                        Subtask subtask = new Subtask();
+                        if (subtaskDto.getId() != null) {
+                            subtask.setId(subtaskDto.getId());
+                        }
+                        subtask.setTitle(subtaskDto.getTitle());
+                        subtask.setDescription(subtaskDto.getDescription());
+                        subtask.setStatus(Status.valueOf(subtaskDto.getStatus()));
+                        subtask.setTask(existing);
+                        return subtask;
+                    }).toList();
+
+            existing.setSubtasks(updatedSubtasks);
+        }
+
+        Task saved = taskRepository.save(existing);
+        return convertToDto(saved);
+    }
+
+    private TaskDto convertToDto(Task task) {
+        TaskDto dto = new TaskDto();
+        dto.setId(task.getId());
+        dto.setTitle(task.getTitle());
+        dto.setDescription(task.getDescription());
+        dto.setPriority(task.getPriority());
+        dto.setStatus(task.getStatus().name());
+        dto.setDueDate(task.getDueDate());
+
+        ProjectDto projectDto = new ProjectDto();
+        projectDto.setId(task.getProject().getId());
+        projectDto.setTitle(task.getProject().getTitle());
+        projectDto.setDescription(task.getProject().getDescription());
+        projectDto.setStartDate(task.getProject().getStartDate());
+        projectDto.setEndDate(task.getProject().getEndDate());
+        dto.setProject(projectDto);
+
+        dto.setSubtasks(task.getSubtasks().stream().map(this::convertSubtaskToDto).toList());
+
+        return dto;
+    }
+
+
+    private Task convertToEntity(TaskDto dto) {
+        Task task = new Task();
+        if (dto.getId() != null && dto.getId() != 0) {
+            task.setId(dto.getId());
+        }
+
+        task.setTitle(dto.getTitle());
+        task.setDescription(dto.getDescription());
+        task.setPriority(dto.getPriority());
+        task.setStatus(Status.valueOf(dto.getStatus()));
+        task.setDueDate(dto.getDueDate());
+        task.setProject(projectRepository.findById(dto.getProject().getId()).orElseThrow());
+
+        if (dto.getSubtasks() != null) {
+            List<Subtask> subtasks = dto.getSubtasks().stream()
+                    .map(stDto -> convertDtoToSubtask(stDto, task))
+                    .collect(Collectors.toList());
+            task.setSubtasks(subtasks);
+        }
+
+        return task;
+    }
+
+    private SubtaskDto convertSubtaskToDto(Subtask subtask) {
+        SubtaskDto dto = new SubtaskDto();
+        dto.setId(subtask.getId());
+        dto.setTitle(subtask.getTitle());
+        dto.setDescription(subtask.getDescription());
+        dto.setStatus(subtask.getStatus().toString());
+        return dto;
+    }
+
+    private Subtask convertDtoToSubtask(SubtaskDto dto, Task task) {
+        Subtask subtask = new Subtask();
+        if (dto.getId() != null && dto.getId() != 0) {
+            subtask.setId(dto.getId());
+        }
+        subtask.setTitle(dto.getTitle());
+        subtask.setDescription(dto.getDescription());
+        subtask.setStatus(Status.valueOf(dto.getStatus()));
+        subtask.setTask(task);
+        return subtask;
+    }
+}

@@ -1,7 +1,7 @@
 package com.example.projektplaner.entities;
 
 /**
- * Wieder spiegelt die Typen, die eine Task/Subtask/Habit haben kann.
+ * Wieder spiegelt die Typen, die eine Task/Subtask haben kann.
  *
  * @author Justin Hübner
  */
