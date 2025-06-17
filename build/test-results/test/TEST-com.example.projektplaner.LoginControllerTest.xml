@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.example.projektplaner.LoginControllerTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2025-06-14T13:50:54.705Z" hostname="Justin" time="0.737">
+<testsuite name="com.example.projektplaner.LoginControllerTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2025-06-17T17:20:49.606Z" hostname="Hashims-MacBook.local" time="0.556">
   <properties/>
-  <testcase name="testLoginWithValidCredentials()" classname="com.example.projektplaner.LoginControllerTest" time="0.403"/>
-  <testcase name="testLoginWithUnknownEmail()" classname="com.example.projektplaner.LoginControllerTest" time="0.172"/>
-  <testcase name="testLoginWithInvalidCredentials()" classname="com.example.projektplaner.LoginControllerTest" time="0.16"/>
-  <system-out><![CDATA[2025-06-14T15:50:54.320+02:00  INFO 3168 --- [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.example.projektplaner.LoginControllerTest]: LoginControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
-2025-06-14T15:50:54.325+02:00  INFO 3168 --- [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.example.projektplaner.DemoApplication for test class com.example.projektplaner.LoginControllerTest
+  <testcase name="testLoginWithValidCredentials()" classname="com.example.projektplaner.LoginControllerTest" time="0.288"/>
+  <testcase name="testLoginWithUnknownEmail()" classname="com.example.projektplaner.LoginControllerTest" time="0.134"/>
+  <testcase name="testLoginWithInvalidCredentials()" classname="com.example.projektplaner.LoginControllerTest" time="0.134"/>
+  <system-out><![CDATA[2025-06-17T19:20:49.401+02:00  INFO 20277 --- [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.example.projektplaner.LoginControllerTest]: LoginControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2025-06-17T19:20:49.403+02:00  INFO 20277 --- [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.example.projektplaner.DemoApplication for test class com.example.projektplaner.LoginControllerTest
 
   .   ____          _            __ _ _
  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
@@ -16,19 +16,19 @@
 
  :: Spring Boot ::                (v3.4.5)
 
-2025-06-14T15:50:54.339+02:00  INFO 3168 --- [    Test worker] c.e.projektplaner.LoginControllerTest    : Starting LoginControllerTest using Java 21.0.7 with PID 3168 (started by Justin in /Users/Justin/Desktop/Uni/SEA2/projektplaner_sea2)
-2025-06-14T15:50:54.339+02:00  INFO 3168 --- [    Test worker] c.e.projektplaner.LoginControllerTest    : The following 1 profile is active: "test"
-2025-06-14T15:50:54.422+02:00  INFO 3168 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
-2025-06-14T15:50:54.430+02:00  INFO 3168 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 6 ms. Found 7 JPA repository interfaces.
-2025-06-14T15:50:54.528+02:00  INFO 3168 --- [    Test worker] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
-2025-06-14T15:50:54.529+02:00  INFO 3168 --- [    Test worker] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
-2025-06-14T15:50:54.534+02:00  INFO 3168 --- [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
-2025-06-14T15:50:54.535+02:00  INFO 3168 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Starting...
-2025-06-14T15:50:54.536+02:00  INFO 3168 --- [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-3 - Added connection conn20: url=jdbc:h2:mem:testdb user=SA
-2025-06-14T15:50:54.536+02:00  INFO 3168 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Start completed.
-2025-06-14T15:50:54.536+02:00  WARN 3168 --- [    Test worker] org.hibernate.dialect.Dialect            : HHH000511: The 2.3.232 version for [org.hibernate.dialect.PostgreSQLDialect] is no longer supported, hence certain features may not work properly. The minimum supported version is 12.0.0. Check the community dialects project for available legacy versions.
-2025-06-14T15:50:54.536+02:00  WARN 3168 --- [    Test worker] org.hibernate.orm.deprecation            : HHH90000025: PostgreSQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
-2025-06-14T15:50:54.536+02:00  INFO 3168 --- [    Test worker] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+2025-06-17T19:20:49.411+02:00  INFO 20277 --- [    Test worker] c.e.projektplaner.LoginControllerTest    : Starting LoginControllerTest using Java 21.0.1 with PID 20277 (started by hashim in /Users/hashim/SEA2/projektplaner_sea2)
+2025-06-17T19:20:49.412+02:00  INFO 20277 --- [    Test worker] c.e.projektplaner.LoginControllerTest    : The following 1 profile is active: "test"
+2025-06-17T19:20:49.459+02:00  INFO 20277 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2025-06-17T19:20:49.464+02:00  INFO 20277 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 4 ms. Found 7 JPA repository interfaces.
+2025-06-17T19:20:49.495+02:00  INFO 20277 --- [    Test worker] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2025-06-17T19:20:49.496+02:00  INFO 20277 --- [    Test worker] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2025-06-17T19:20:49.499+02:00  INFO 20277 --- [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2025-06-17T19:20:49.499+02:00  INFO 20277 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Starting...
+2025-06-17T19:20:49.500+02:00  INFO 20277 --- [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-3 - Added connection conn18: url=jdbc:h2:mem:testdb user=SA
+2025-06-17T19:20:49.500+02:00  INFO 20277 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Start completed.
+2025-06-17T19:20:49.500+02:00  WARN 20277 --- [    Test worker] org.hibernate.dialect.Dialect            : HHH000511: The 2.3.232 version for [org.hibernate.dialect.PostgreSQLDialect] is no longer supported, hence certain features may not work properly. The minimum supported version is 12.0.0. Check the community dialects project for available legacy versions.
+2025-06-17T19:20:49.500+02:00  WARN 20277 --- [    Test worker] org.hibernate.orm.deprecation            : HHH90000025: PostgreSQLDialect does not need to be specified explicitly using 'hibernate.dialect' (remove the property setting and it will be selected by default)
+2025-06-17T19:20:49.500+02:00  INFO 20277 --- [    Test worker] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
 	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-3)']
 	Database driver: undefined/unknown
 	Database version: 2.3.232
@@ -36,13 +36,11 @@
 	Isolation level: undefined/unknown
 	Minimum pool size: undefined/unknown
 	Maximum pool size: undefined/unknown
-2025-06-14T15:50:54.565+02:00  INFO 3168 --- [    Test worker] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2025-06-17T19:20:49.520+02:00  INFO 20277 --- [    Test worker] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
 Hibernate: set client_min_messages = WARNING
-2025-06-14T15:50:54.565+02:00  WARN 3168 --- [    Test worker] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "set client_min_messages = WARNING" via JDBC [Syntax Fehler in SQL Befehl "set [*]client_min_messages = WARNING"; erwartet "@, AUTOCOMMIT, EXCLUSIVE, IGNORECASE, PASSWORD, SALT, MODE, DATABASE, COLLATION, CLUSTER, DATABASE_EVENT_LISTENER, ALLOW_LITERALS, DEFAULT_TABLE_TYPE, SCHEMA, CATALOG, SCHEMA_SEARCH_PATH, JAVA_OBJECT_SERIALIZER, IGNORE_CATALOGS, SESSION, TRANSACTION, TIME, NON_KEYWORDS, DEFAULT_NULL_ORDERING"
-Syntax error in SQL statement "set [*]client_min_messages = WARNING"; expected "@, AUTOCOMMIT, EXCLUSIVE, IGNORECASE, PASSWORD, SALT, MODE, DATABASE, COLLATION, CLUSTER, DATABASE_EVENT_LISTENER, ALLOW_LITERALS, DEFAULT_TABLE_TYPE, SCHEMA, CATALOG, SCHEMA_SEARCH_PATH, JAVA_OBJECT_SERIALIZER, IGNORE_CATALOGS, SESSION, TRANSACTION, TIME, NON_KEYWORDS, DEFAULT_NULL_ORDERING";]
+2025-06-17T19:20:49.521+02:00  WARN 20277 --- [    Test worker] o.h.t.s.i.ExceptionHandlerLoggedImpl     : GenerationTarget encountered exception accepting command : Error executing DDL "set client_min_messages = WARNING" via JDBC [Syntax error in SQL statement "set [*]client_min_messages = WARNING"; expected "@, AUTOCOMMIT, EXCLUSIVE, IGNORECASE, PASSWORD, SALT, MODE, DATABASE, COLLATION, CLUSTER, DATABASE_EVENT_LISTENER, ALLOW_LITERALS, DEFAULT_TABLE_TYPE, SCHEMA, CATALOG, SCHEMA_SEARCH_PATH, JAVA_OBJECT_SERIALIZER, IGNORE_CATALOGS, SESSION, TRANSACTION, TIME, NON_KEYWORDS, DEFAULT_NULL_ORDERING";]
 
-org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "set client_min_messages = WARNING" via JDBC [Syntax Fehler in SQL Befehl "set [*]client_min_messages = WARNING"; erwartet "@, AUTOCOMMIT, EXCLUSIVE, IGNORECASE, PASSWORD, SALT, MODE, DATABASE, COLLATION, CLUSTER, DATABASE_EVENT_LISTENER, ALLOW_LITERALS, DEFAULT_TABLE_TYPE, SCHEMA, CATALOG, SCHEMA_SEARCH_PATH, JAVA_OBJECT_SERIALIZER, IGNORE_CATALOGS, SESSION, TRANSACTION, TIME, NON_KEYWORDS, DEFAULT_NULL_ORDERING"
-Syntax error in SQL statement "set [*]client_min_messages = WARNING"; expected "@, AUTOCOMMIT, EXCLUSIVE, IGNORECASE, PASSWORD, SALT, MODE, DATABASE, COLLATION, CLUSTER, DATABASE_EVENT_LISTENER, ALLOW_LITERALS, DEFAULT_TABLE_TYPE, SCHEMA, CATALOG, SCHEMA_SEARCH_PATH, JAVA_OBJECT_SERIALIZER, IGNORE_CATALOGS, SESSION, TRANSACTION, TIME, NON_KEYWORDS, DEFAULT_NULL_ORDERING";]
+org.hibernate.tool.schema.spi.CommandAcceptanceException: Error executing DDL "set client_min_messages = WARNING" via JDBC [Syntax error in SQL statement "set [*]client_min_messages = WARNING"; expected "@, AUTOCOMMIT, EXCLUSIVE, IGNORECASE, PASSWORD, SALT, MODE, DATABASE, COLLATION, CLUSTER, DATABASE_EVENT_LISTENER, ALLOW_LITERALS, DEFAULT_TABLE_TYPE, SCHEMA, CATALOG, SCHEMA_SEARCH_PATH, JAVA_OBJECT_SERIALIZER, IGNORE_CATALOGS, SESSION, TRANSACTION, TIME, NON_KEYWORDS, DEFAULT_NULL_ORDERING";]
 	at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:94) ~[hibernate-core-6.6.13.Final.jar:6.6.13.Final]
 	at org.hibernate.tool.schema.internal.Helper.applySqlString(Helper.java:233) ~[hibernate-core-6.6.13.Final.jar:6.6.13.Final]
 	at org.hibernate.tool.schema.internal.SchemaDropperImpl.dropFromMetadata(SchemaDropperImpl.java:213) ~[hibernate-core-6.6.13.Final.jar:6.6.13.Final]
@@ -172,8 +170,7 @@ Syntax error in SQL statement "set [*]client_min_messages = WARNING"; expected "
 	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:71) ~[na:na]
 	at worker.org.gradle.process.internal.worker.GradleWorkerMain.run(GradleWorkerMain.java:69) ~[gradle-worker.jar:na]
 	at worker.org.gradle.process.internal.worker.GradleWorkerMain.main(GradleWorkerMain.java:74) ~[gradle-worker.jar:na]
-Caused by: org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax Fehler in SQL Befehl "set [*]client_min_messages = WARNING"; erwartet "@, AUTOCOMMIT, EXCLUSIVE, IGNORECASE, PASSWORD, SALT, MODE, DATABASE, COLLATION, CLUSTER, DATABASE_EVENT_LISTENER, ALLOW_LITERALS, DEFAULT_TABLE_TYPE, SCHEMA, CATALOG, SCHEMA_SEARCH_PATH, JAVA_OBJECT_SERIALIZER, IGNORE_CATALOGS, SESSION, TRANSACTION, TIME, NON_KEYWORDS, DEFAULT_NULL_ORDERING"
-Syntax error in SQL statement "set [*]client_min_messages = WARNING"; expected "@, AUTOCOMMIT, EXCLUSIVE, IGNORECASE, PASSWORD, SALT, MODE, DATABASE, COLLATION, CLUSTER, DATABASE_EVENT_LISTENER, ALLOW_LITERALS, DEFAULT_TABLE_TYPE, SCHEMA, CATALOG, SCHEMA_SEARCH_PATH, JAVA_OBJECT_SERIALIZER, IGNORE_CATALOGS, SESSION, TRANSACTION, TIME, NON_KEYWORDS, DEFAULT_NULL_ORDERING"; SQL statement:
+Caused by: org.h2.jdbc.JdbcSQLSyntaxErrorException: Syntax error in SQL statement "set [*]client_min_messages = WARNING"; expected "@, AUTOCOMMIT, EXCLUSIVE, IGNORECASE, PASSWORD, SALT, MODE, DATABASE, COLLATION, CLUSTER, DATABASE_EVENT_LISTENER, ALLOW_LITERALS, DEFAULT_TABLE_TYPE, SCHEMA, CATALOG, SCHEMA_SEARCH_PATH, JAVA_OBJECT_SERIALIZER, IGNORE_CATALOGS, SESSION, TRANSACTION, TIME, NON_KEYWORDS, DEFAULT_NULL_ORDERING"; SQL statement:
 set client_min_messages = WARNING [42001-232]
 	at org.h2.message.DbException.getJdbcSQLException(DbException.java:514) ~[h2-2.3.232.jar:2.3.232]
 	at org.h2.message.DbException.getJdbcSQLException(DbException.java:489) ~[h2-2.3.232.jar:2.3.232]
@@ -194,49 +191,51 @@ set client_min_messages = WARNING [42001-232]
 	at org.hibernate.tool.schema.internal.exec.GenerationTargetToDatabase.accept(GenerationTargetToDatabase.java:80) ~[hibernate-core-6.6.13.Final.jar:6.6.13.Final]
 	... 128 common frames omitted
 
-Hibernate: alter table if exists project_member drop constraint if exists FKilusx84svugdln73un4w2euar
-Hibernate: alter table if exists project_member drop constraint if exists FK103dwxad12nbaxtmnwus4eft2
+Hibernate: alter table if exists member drop constraint if exists FKn4gkqnpww70e7vcyfh0lt2imn
+Hibernate: alter table if exists member drop constraint if exists FKe6yo8tn29so0kdd1mw4qk8tgh
 Hibernate: alter table if exists report drop constraint if exists FKpq5f3xli3xswlh0v9g7rd4ee5
 Hibernate: alter table if exists subtask drop constraint if exists fk_subtask_task
 Hibernate: alter table if exists task drop constraint if exists FKk8qrwowg31kx7hp93sru1pdqa
 Hibernate: drop table if exists habit cascade
 Hibernate: drop table if exists member cascade
 Hibernate: drop table if exists project cascade
-Hibernate: drop table if exists project_member cascade
 Hibernate: drop table if exists report cascade
 Hibernate: drop table if exists subtask cascade
 Hibernate: drop table if exists task cascade
+Hibernate: drop table if exists users cascade
 Hibernate: create table habit (created_date date, last_completion_date date, streak integer not null, id bigint generated by default as identity, description varchar(255), title varchar(255), primary key (id))
-Hibernate: create table member (id bigint generated by default as identity, member_type varchar(31) not null, email varchar(255), nachname varchar(255), password varchar(255), vorname varchar(255), primary key (id))
+Hibernate: create table member (id bigint generated by default as identity, project_id bigint not null, user_id bigint not null, role varchar(255) check (role in ('OWNER','MEMBER')), primary key (id))
 Hibernate: create table project (end_date date, start_date date, id bigint generated by default as identity, description varchar(255), title varchar(255), primary key (id))
-Hibernate: create table project_member (member_id bigint not null, project_id bigint not null)
 Hibernate: create table report (created_at timestamp(6), created_at_date timestamp(6), id bigint generated by default as identity, report_id bigint unique, used_point timestamp(6), content varchar(255), report_string varchar(255), title varchar(255), primary key (id))
 Hibernate: create table subtask (id bigint generated by default as identity, task_id bigint not null, description varchar(255), status varchar(255) check (status in ('IDEA_STORAGE','TODO','IN_PROGRESS','REVIEW','CLOSED','ARCHIVED')), title varchar(255), primary key (id))
 Hibernate: create table task (due_date date, id bigint generated by default as identity, project_id bigint not null, description varchar(255), priority varchar(255), status varchar(255) check (status in ('IDEA_STORAGE','TODO','IN_PROGRESS','REVIEW','CLOSED','ARCHIVED')), title varchar(255), primary key (id))
-Hibernate: alter table if exists project_member add constraint FKilusx84svugdln73un4w2euar foreign key (member_id) references member
-Hibernate: alter table if exists project_member add constraint FK103dwxad12nbaxtmnwus4eft2 foreign key (project_id) references project
+Hibernate: create table users (id bigint generated by default as identity, email varchar(255), nachname varchar(255), password varchar(255), vorname varchar(255), primary key (id))
+Hibernate: alter table if exists member add constraint FKn4gkqnpww70e7vcyfh0lt2imn foreign key (project_id) references project
+Hibernate: alter table if exists member add constraint FKe6yo8tn29so0kdd1mw4qk8tgh foreign key (user_id) references users
 Hibernate: alter table if exists report add constraint FKpq5f3xli3xswlh0v9g7rd4ee5 foreign key (report_id) references project
 Hibernate: alter table if exists subtask add constraint fk_subtask_task FOREIGN KEY (task_id) REFERENCES task(id) ON DELETE CASCADE
 Hibernate: alter table if exists task add constraint FKk8qrwowg31kx7hp93sru1pdqa foreign key (project_id) references project
-2025-06-14T15:50:54.582+02:00  INFO 3168 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
-2025-06-14T15:50:54.608+02:00  INFO 3168 --- [    Test worker] eAuthenticationProviderManagerConfigurer : Global AuthenticationManager configured with AuthenticationProvider bean with name authenticationProvider
-2025-06-14T15:50:54.608+02:00  WARN 3168 --- [    Test worker] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
-2025-06-14T15:50:54.631+02:00  WARN 3168 --- [    Test worker] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
-2025-06-14T15:50:54.697+02:00  INFO 3168 --- [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
-2025-06-14T15:50:54.698+02:00  INFO 3168 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
-2025-06-14T15:50:54.698+02:00  INFO 3168 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
-2025-06-14T15:50:54.704+02:00  INFO 3168 --- [    Test worker] c.e.projektplaner.LoginControllerTest    : Started LoginControllerTest in 0.378 seconds (process running for 4.425)
-Hibernate: select m1_0.id,m1_0.member_type,m1_0.email,m1_0.nachname,m1_0.password,m1_0.vorname from member m1_0
-Hibernate: insert into member (email,nachname,password,vorname,member_type) values (?,?,?,?,'Member')
-Hibernate: select m1_0.id,m1_0.member_type,m1_0.email,m1_0.nachname,m1_0.password,m1_0.vorname from member m1_0 where m1_0.email=?
-Hibernate: select m1_0.id,m1_0.member_type,m1_0.email,m1_0.nachname,m1_0.password,m1_0.vorname from member m1_0
-Hibernate: delete from member where id=?
-Hibernate: insert into member (email,nachname,password,vorname,member_type) values (?,?,?,?,'Member')
-Hibernate: select m1_0.id,m1_0.member_type,m1_0.email,m1_0.nachname,m1_0.password,m1_0.vorname from member m1_0 where m1_0.email=?
-Hibernate: select m1_0.id,m1_0.member_type,m1_0.email,m1_0.nachname,m1_0.password,m1_0.vorname from member m1_0
-Hibernate: delete from member where id=?
-Hibernate: insert into member (email,nachname,password,vorname,member_type) values (?,?,?,?,'Member')
-Hibernate: select m1_0.id,m1_0.member_type,m1_0.email,m1_0.nachname,m1_0.password,m1_0.vorname from member m1_0 where m1_0.email=?
+2025-06-17T19:20:49.529+02:00  INFO 20277 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2025-06-17T19:20:49.546+02:00  INFO 20277 --- [    Test worker] eAuthenticationProviderManagerConfigurer : Global AuthenticationManager configured with AuthenticationProvider bean with name authenticationProvider
+2025-06-17T19:20:49.546+02:00  WARN 20277 --- [    Test worker] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2025-06-17T19:20:49.559+02:00  WARN 20277 --- [    Test worker] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2025-06-17T19:20:49.602+02:00  INFO 20277 --- [    Test worker] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2025-06-17T19:20:49.602+02:00  INFO 20277 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2025-06-17T19:20:49.603+02:00  INFO 20277 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2025-06-17T19:20:49.607+02:00  INFO 20277 --- [    Test worker] c.e.projektplaner.LoginControllerTest    : Started LoginControllerTest in 0.201 seconds (process running for 2.75)
+Hibernate: select u1_0.id,u1_0.email,u1_0.nachname,u1_0.password,u1_0.vorname from users u1_0
+Hibernate: insert into users (email,nachname,password,vorname) values (?,?,?,?)
+Hibernate: select u1_0.id,u1_0.email,u1_0.nachname,u1_0.password,u1_0.vorname from users u1_0 where u1_0.email=?
+Hibernate: select u1_0.id,u1_0.email,u1_0.nachname,u1_0.password,u1_0.vorname from users u1_0
+Hibernate: select m1_0.user_id,m1_0.id,m1_0.project_id,p1_0.id,p1_0.description,p1_0.end_date,p1_0.start_date,p1_0.title,m1_0.role from member m1_0 left join project p1_0 on p1_0.id=m1_0.project_id where m1_0.user_id=?
+Hibernate: delete from users where id=?
+Hibernate: insert into users (email,nachname,password,vorname) values (?,?,?,?)
+Hibernate: select u1_0.id,u1_0.email,u1_0.nachname,u1_0.password,u1_0.vorname from users u1_0 where u1_0.email=?
+Hibernate: select u1_0.id,u1_0.email,u1_0.nachname,u1_0.password,u1_0.vorname from users u1_0
+Hibernate: select m1_0.user_id,m1_0.id,m1_0.project_id,p1_0.id,p1_0.description,p1_0.end_date,p1_0.start_date,p1_0.title,m1_0.role from member m1_0 left join project p1_0 on p1_0.id=m1_0.project_id where m1_0.user_id=?
+Hibernate: delete from users where id=?
+Hibernate: insert into users (email,nachname,password,vorname) values (?,?,?,?)
+Hibernate: select u1_0.id,u1_0.email,u1_0.nachname,u1_0.password,u1_0.vorname from users u1_0 where u1_0.email=?
 ]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

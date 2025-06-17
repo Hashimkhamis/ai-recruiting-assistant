@@ -1,8 +1,8 @@
 package com.example.projektplaner;
 
 import com.example.projektplaner.dto.LoginRequest;
-import com.example.projektplaner.entities.Member;
-import com.example.projektplaner.repository.MemberRepository;
+import com.example.projektplaner.entities.User;
+import com.example.projektplaner.repository.UserRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,6 +17,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
+ * Integrationstest für den Login-Prozess.
+ * Angepasst auf die neue User-Entität (statt früher Member).
  *
  * @author Justin
  */
@@ -31,19 +33,19 @@ public class LoginControllerTest {
     private ObjectMapper objectMapper;
 
     @Autowired
-    private MemberRepository memberRepository;
+    private UserRepository userRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
 
     @BeforeEach
     void setup() {
-        memberRepository.deleteAll();
+        userRepository.deleteAll();
 
-        Member testMember = new Member();
-        testMember.setEmail("test@example.com");
-        testMember.setPassword(passwordEncoder.encode("password123"));
-        memberRepository.save(testMember);
+        User testUser = new User();
+        testUser.setEmail("test@example.com");
+        testUser.setPassword(passwordEncoder.encode("password123"));
+        userRepository.save(testUser);
     }
 
     @Test
@@ -82,4 +84,3 @@ public class LoginControllerTest {
                 .andExpect(status().is4xxClientError());
     }
 }
-

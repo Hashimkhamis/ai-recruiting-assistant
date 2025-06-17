@@ -1,7 +1,7 @@
 package com.example.projektplaner.config;
 
 import com.example.projektplaner.security.JwtFilter;
-import com.example.projektplaner.service.MemberDetailsService;
+import com.example.projektplaner.service.UserDetailsServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -22,20 +22,21 @@ import java.util.List;
 
 /**
  * Sicherheitskonfiguration mit CORS für dynamische Frontend-URLs (Dev-Modus).
+ * Angepasst für die Verwendung der User-Entität und UserDetailsServiceImpl.
  *
- * @author Justin Hübner
+ * @author Justin
  */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
     private final JwtFilter jwtFilter;
-    private final MemberDetailsService memberDetailsService;
+    private final UserDetailsServiceImpl userDetailsService;
 
     @Autowired
-    public SecurityConfig(JwtFilter jwtAuthenticationFilter, MemberDetailsService memberDetailsService) {
+    public SecurityConfig(JwtFilter jwtAuthenticationFilter, UserDetailsServiceImpl userDetailsService) {
         this.jwtFilter = jwtAuthenticationFilter;
-        this.memberDetailsService = memberDetailsService;
+        this.userDetailsService = userDetailsService;
     }
 
     @Bean
@@ -52,23 +53,22 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())
-                .cors(cors -> {})  // CORS aktivieren
+                .cors(cors -> {})
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()
                         .anyRequest().authenticated()
                 )
-                .userDetailsService(memberDetailsService)
+                .userDetailsService(userDetailsService)
                 .authenticationProvider(authenticationProvider())
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
 
-
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
-        authProvider.setUserDetailsService(memberDetailsService);
+        authProvider.setUserDetailsService(userDetailsService);
         authProvider.setPasswordEncoder(passwordEncoder());
         return authProvider;
     }
@@ -76,11 +76,10 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-
-        configuration.setAllowedOrigins(List.of("*"));  // Alle Origins erlauben
+        configuration.setAllowedOrigins(List.of("*"));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
         configuration.setAllowedHeaders(List.of("*"));
-        configuration.setAllowCredentials(false);  // KEINE Cookies / Credentials bei "*" erlaubt
+        configuration.setAllowCredentials(false);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/api/**", configuration);

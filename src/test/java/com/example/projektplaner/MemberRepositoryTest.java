@@ -1,7 +1,9 @@
 package com.example.projektplaner;
 
-import com.example.projektplaner.entities.Member;
+import com.example.projektplaner.entities.*;
 import com.example.projektplaner.repository.MemberRepository;
+import com.example.projektplaner.repository.ProjectRepository;
+import com.example.projektplaner.repository.UserRepository;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -9,12 +11,16 @@ import org.springframework.test.annotation.Rollback;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Integrationstest für die Member-Entity mit echter Datenbankverbindung.
+ * Testet die Beziehung zwischen User, Project und Member.
+ *
+ * Ticket #31: Ersetzt OwnerRepositoryTest durch MemberRepositoryTest.
  */
 @SpringBootTest
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
@@ -24,49 +30,66 @@ public class MemberRepositoryTest {
     @Autowired
     private MemberRepository memberRepository;
 
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private ProjectRepository projectRepository;
+
     @Test
     @Order(1)
     @Transactional
     @Rollback(false)
     public void testCreateMember() {
-        Member member = new Member("Anna", "Schmidt", "anna.schmidt@example.com", "password");
+        User user = new User("Sabine", "Keller", "sabine.keller@example.com", "password");
+        userRepository.save(user);
 
+        Project project = new Project("Projekt A", "Beschreibung", LocalDate.now(), LocalDate.now());
+        projectRepository.save(project);
+
+        Member member = new Member(user, project, Role.OWNER);
         Member saved = memberRepository.save(member);
 
         assertNotNull(saved.getId(), "Member-ID sollte nach dem Speichern existieren.");
-        assertEquals("Anna", saved.getVorname());
-        assertEquals("Schmidt", saved.getNachname());
-        assertEquals("anna.schmidt@example.com", saved.getEmail());
-        assertEquals("password", saved.getPassword());
+        assertEquals(Role.OWNER, saved.getRole());
     }
 
     @Test
     @Order(2)
     @Transactional
     public void testFindById() {
-        Member member = new Member("Tom", "Maier", "tom.maier@example.com", "password");
+        User user = new User("Erik", "Baum", "erik.baum@example.com", "password");
+        userRepository.save(user);
 
+        Project project = new Project("Projekt B", "Beschreibung", LocalDate.now(), LocalDate.now());
+        projectRepository.save(project);
+
+        Member member = new Member(user, project, Role.MEMBER);
         Member saved = memberRepository.save(member);
-        Optional<Member> optional = memberRepository.findById(saved.getId());
 
+        Optional<Member> optional = memberRepository.findById(saved.getId());
         assertTrue(optional.isPresent(), "Member sollte in der DB gefunden werden.");
-        Member found = optional.get();
-        assertEquals("Tom", found.getVorname());
-        assertEquals("tom.maier@example.com", found.getEmail());
+        assertEquals("Erik", optional.get().getUser().getVorname());
     }
 
     @Test
     @Order(3)
     @Transactional
     @Rollback(false)
-    public void testUpdateMember() {
-        Member member = new Member("Lisa", "Müller", "lisa.mueller@example.com", "password");
+    public void testUpdateMemberRole() {
+        User user = new User("Julia", "Meier", "julia.meier@example.com", "password");
+        userRepository.save(user);
+
+        Project project = new Project("Projekt C", "Beschreibung", LocalDate.now(), LocalDate.now());
+        projectRepository.save(project);
+
+        Member member = new Member(user, project, Role.MEMBER);
         Member saved = memberRepository.save(member);
 
-        saved.setEmail("lisa.neu@example.com");
+        saved.setRole(Role.OWNER);
         Member updated = memberRepository.save(saved);
 
-        assertEquals("lisa.neu@example.com", updated.getEmail(), "Email sollte aktualisiert sein.");
+        assertEquals(Role.OWNER, updated.getRole(), "Rolle sollte aktualisiert sein.");
     }
 
     @Test
@@ -74,7 +97,13 @@ public class MemberRepositoryTest {
     @Transactional
     @Rollback(false)
     public void testDeleteMember() {
-        Member member = new Member("Jonas", "Becker", "jonas.becker@example.com");
+        User user = new User("Daniel", "Koch", "daniel.koch@example.com", "password");
+        userRepository.save(user);
+
+        Project project = new Project("Projekt D", "Beschreibung", LocalDate.now(), LocalDate.now());
+        projectRepository.save(project);
+
+        Member member = new Member(user, project, Role.MEMBER);
         Member saved = memberRepository.save(member);
         Long id = saved.getId();
 

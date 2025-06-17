@@ -1,10 +1,16 @@
 package com.example.projektplaner.service;
 
+import com.example.projektplaner.dto.MemberDto;
 import com.example.projektplaner.dto.ProjectDto;
 import com.example.projektplaner.dto.TaskDto;
+import com.example.projektplaner.entities.Member;
 import com.example.projektplaner.entities.Project;
 import com.example.projektplaner.entities.Task;
+import com.example.projektplaner.entities.User;
+import com.example.projektplaner.entities.Role;
 import com.example.projektplaner.repository.ProjectRepository;
+import com.example.projektplaner.repository.UserRepository;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -16,10 +22,12 @@ import java.util.stream.Collectors;
 public class ProjectService {
 
     private final ProjectRepository projectRepository;
+    private final UserRepository userRepository;
 
     @Autowired
-    public ProjectService(ProjectRepository projectRepository) {
+    public ProjectService(ProjectRepository projectRepository, UserRepository userRepository) {
         this.projectRepository = projectRepository;
+        this.userRepository = userRepository;
     }
 
     public List<ProjectDto> getAllProjects() {
@@ -39,13 +47,26 @@ public class ProjectService {
         return convertToDto(savedProject);
     }
 
-    public ProjectDto addUser(Long id, ProjectDto dto) {
-        // Placeholder for user-adding logic; implement as needed
-        return getProjectById(id);
+    public ProjectDto addUser(Long projectId, Long userId, Role role) {
+        Optional<Project> projectOpt = projectRepository.findById(projectId);
+        Optional<User> userOpt = userRepository.findById(userId);
+        if (projectOpt.isPresent() && userOpt.isPresent()) {
+            Project project = projectOpt.get();
+            project.addMember(userOpt.get(), role);
+            Project updated = projectRepository.save(project);
+            return convertToDto(updated);
+        }
+        return null;
     }
 
-    public void removeUser(Long id, Long uid) {
-        // Placeholder for user-removal logic; implement as needed
+    public void removeUser(Long projectId, Long userId) {
+        Optional<Project> projectOpt = projectRepository.findById(projectId);
+        Optional<User> userOpt = userRepository.findById(userId);
+        if (projectOpt.isPresent() && userOpt.isPresent()) {
+            Project project = projectOpt.get();
+            project.removeMember(userOpt.get());
+            projectRepository.save(project);
+        }
     }
 
     public void deleteProject(Long id) {
@@ -59,11 +80,20 @@ public class ProjectService {
         dto.setDescription(project.getDescription());
         dto.setStartDate(project.getStartDate());
         dto.setEndDate(project.getEndDate());
+
         if (project.getTasks() != null) {
             dto.setTasks(project.getTasks().stream()
                     .map(this::mapToTaskDto)
                     .collect(Collectors.toList()));
-        }        return dto;
+        }
+
+        if (project.getMembers() != null) {
+            dto.setMembers(project.getMembers().stream()
+                    .map(this::mapToMemberDto)
+                    .collect(Collectors.toList()));
+        }
+
+        return dto;
     }
 
     private Project convertToEntity(ProjectDto dto) {
@@ -86,6 +116,15 @@ public class ProjectService {
         dto.setDueDate(task.getDueDate());
         dto.setPriority(task.getPriority());
         dto.setStatus(task.getStatus().name());
+        return dto;
+    }
+
+    private MemberDto mapToMemberDto(Member member) {
+        MemberDto dto = new MemberDto();
+        dto.setId(member.getId());
+        dto.setProjectId(member.getProject().getId());
+        dto.setUserId(member.getUser().getId());
+        dto.setRole(member.getRole().name());
         return dto;
     }
 }

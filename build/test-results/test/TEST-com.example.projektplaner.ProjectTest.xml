@@ -1,11 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.example.projektplaner.ProjectTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2025-06-14T13:50:55.761Z" hostname="Justin" time="0.003">
+<testsuite name="com.example.projektplaner.ProjectTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2025-06-17T17:20:50.206Z" hostname="Hashims-MacBook.local" time="0.007">
   <properties/>
-  <testcase name="testSicherheitGegenInjection()" classname="com.example.projektplaner.ProjectTest" time="0.0"/>
-  <testcase name="testTaskAssoziation()" classname="com.example.projektplaner.ProjectTest" time="0.0"/>
-  <testcase name="testUserAssoziation()" classname="com.example.projektplaner.ProjectTest" time="0.0"/>
+  <testcase name="testSicherheitGegenInjection()" classname="com.example.projektplaner.ProjectTest" time="0.001"/>
+  <testcase name="testTaskAssoziation()" classname="com.example.projektplaner.ProjectTest" time="0.001"/>
+  <testcase name="testMemberAssoziation()" classname="com.example.projektplaner.ProjectTest" time="0.002"/>
   <testcase name="testKonstruktorUndGetter()" classname="com.example.projektplaner.ProjectTest" time="0.0"/>
   <testcase name="testSetter()" classname="com.example.projektplaner.ProjectTest" time="0.001"/>
-  <system-out><![CDATA[]]></system-out>
+  <system-out><![CDATA[2025-06-17T19:20:50.206+02:00  INFO 20277 --- [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.example.projektplaner.ProjectTest]: ProjectTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2025-06-17T19:20:50.206+02:00  INFO 20277 --- [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.example.projektplaner.DemoApplication for test class com.example.projektplaner.ProjectTest
+Hibernate: insert into project (description,end_date,start_date,title) values (?,?,?,?)
+Hibernate: insert into users (email,nachname,password,vorname) values (?,?,?,?)
+Hibernate: insert into users (email,nachname,password,vorname) values (?,?,?,?)
+]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

@@ -1,7 +1,7 @@
 package com.example.projektplaner.security;
 
 import com.example.projektplaner.security.JwtUtil;
-import com.example.projektplaner.service.MemberDetailsService;
+import com.example.projektplaner.service.UserDetailsServiceImpl;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -16,17 +16,37 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
+/**
+ * Filter zur Überprüfung und Validierung von JWT-Token bei jedem eingehenden HTTP-Request.
+ * Wird automatisch einmal pro Anfrage aufgerufen (OncePerRequestFilter).
+ *
+ * Extrahiert das JWT aus dem Authorization-Header, prüft seine Gültigkeit
+ * und setzt die Benutzer-Authentifizierung im Spring Security Context.
+ *
+ * @author Team
+ * @version Juni 2025
+ */
 @Component
 public class JwtFilter extends OncePerRequestFilter {
 
     private final JwtUtil jwtUtil;
-    private final MemberDetailsService memberDetailsService;
+    private final UserDetailsServiceImpl userDetailsService;
 
-    public JwtFilter(JwtUtil jwtUtil, MemberDetailsService memberDetailsService) {
+    public JwtFilter(JwtUtil jwtUtil, UserDetailsServiceImpl userDetailsService) {
         this.jwtUtil = jwtUtil;
-        this.memberDetailsService = memberDetailsService;
+        this.userDetailsService = userDetailsService;
     }
 
+    /**
+     * Hauptlogik für das Filtern jeder Anfrage: Extrahiert und validiert den JWT-Token,
+     * lädt Benutzerinformationen und setzt die Authentifizierung im SecurityContext.
+     *
+     * @param request  HTTP-Anfrage
+     * @param response HTTP-Antwort
+     * @param filterChain Filter-Kette
+     * @throws ServletException bei Servlet-Fehlern
+     * @throws IOException bei Ein-/Ausgabefehlern
+     */
     @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
@@ -55,7 +75,7 @@ public class JwtFilter extends OncePerRequestFilter {
         }
 
         if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            UserDetails userDetails = memberDetailsService.loadUserByUsername(username);
+            UserDetails userDetails = userDetailsService.loadUserByUsername(username);
 
             if (jwtUtil.validateToken(token)) {
                 UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(

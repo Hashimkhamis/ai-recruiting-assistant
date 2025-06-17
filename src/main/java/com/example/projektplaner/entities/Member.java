@@ -1,110 +1,85 @@
 package com.example.projektplaner.entities;
 
 import jakarta.persistence.*;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import lombok.AllArgsConstructor;
-
-import java.util.ArrayList;
-import java.util.List;
-
+import lombok.*;
 
 /**
- * Die Klasse Entities.Member repräsentiert ein Projektmitglied, das Aufgaben verwalten und sich im System ein- oder ausloggen kann.
- * Ein Entities.Member implementiert die {User-Schnittstelle.
+ * Die Klasse "Member" stellt die Verbindung zwischen einem User und einem Project dar.
+ * Sie enthält die jeweilige Rolle des Benutzers innerhalb dieses Projekts (z. B. OWNER, MEMBER).
+ * Dies ersetzt die alte Subklassenstruktur wie "Owner extends User".
+ *
+ * Damit können Benutzer mehreren Projekten mit unterschiedlichen Rollen zugewiesen werden.
+ *
+ * Hinweis: Der Tabellenname wurde auf "Member" gesetzt, um die Kompatibilität mit der bestehenden DB zu wahren,
+ * obwohl die Klasse intern anders benannt ist.
  *
  * @author Justin, Komeil, Hashim
- * @version Mai 2025
+ * @version Juni 2025
  */
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
-@DiscriminatorColumn(name = "member_type", discriminatorType = DiscriminatorType.STRING)
+@Table(name = "Member")
 public class Member {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String vorname;
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "user_id")
+    private User user;
 
-    private String nachname;
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "project_id")
+    private Project project;
 
-    private String email;
-
-    private String password;
-
-    @ManyToMany(mappedBy = "users")
-    private List<Project> projects = new ArrayList<>();
+    @Enumerated(EnumType.STRING)
+    private Role role;
 
     /**
-     * Konstruktor zum Erstellen eines neuen Members.
-     *
-     * @param vorname  Der Vorname des Members.
-     * @param nachname Der Nachname des Members.
-     * @param email    Die E-Mail-Adresse des Members.
+     * Konstruktor ohne ID für neue Member-Zuweisungen im Code.
      */
-    public Member(String vorname, String nachname, String email, String password) {
-
-        this.vorname = vorname;
-        this.nachname = nachname;
-        this.email = email;
-        this.password = password;
-    }
-
-    // für compiler noch da, muss bald mal gelöscht werden
-    public Member(String vorname, String nachname, String email) {
+    public Member(User user, Project project, Role role) {
+        this.user = user;
+        this.project = project;
+        this.role = role;
     }
 
     /**
-     * Erstellt eine neue Aufgabe.
-     * (Die konkrete Implementierung erfolgt projektabhängig.)
+     * Prüft, ob dieser Member Owner des Projekts ist.
      */
-    public void createTask() {
-        // Logik für das Erstellen einer Task durch ein Mitglied
+    public boolean isOwner() {
+        return Role.OWNER.equals(this.role);
     }
 
     /**
-     * Löscht eine bestehende Aufgabe.
-     * (Die konkrete Implementierung erfolgt projektabhängig.)
-     *
-     * @param task Die zu löschende Aufgabe.
+     * Prüft, ob dieser Member ein reguläres Mitglied ist.
      */
-    public void deleteTask(Task task) {
-        // Logik für das Löschen einer Task durch ein Mitglied (optional)
+    public boolean isRegularMember() {
+        return Role.MEMBER.equals(this.role);
     }
 
     /**
-     * Meldet den Benutzer am System an.
-     */
-    public void login() {
-        // Logik für das Einloggen
-    }
-
-    /**
-     * Meldet den Benutzer vom System ab.
-     */
-    public void logout() {
-        // Logik für das Ausloggen
-    }
-
-    /**
-     * Ticket #29: Initiale Sicherheit der Entities (Vergleichbarkeit für Tests und JPA)
-     * Überschreibt equals() und hashCode(), sodass zwei Member mit gleicher ID als gleich gelten.
-     * Dies ist wichtig für Listenoperationen (contains, remove) und für JPA.
+     * Zwei Member sind gleich, wenn User und Projekt gleich sind.
      */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
+
         Member member = (Member) o;
-        return id == member.id;
+
+        if (!user.equals(member.user)) return false;
+        return project.equals(member.project);
     }
 
     @Override
     public int hashCode() {
-        return Long.hashCode(id);
+        int result = user.hashCode();
+        result = 31 * result + project.hashCode();
+        return result;
     }
 }

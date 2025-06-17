@@ -2,23 +2,40 @@ package com.example.projektplaner.service;
 
 import com.example.projektplaner.dto.MemberDto;
 import com.example.projektplaner.entities.Member;
+import com.example.projektplaner.entities.Project;
+import com.example.projektplaner.entities.User;
 import com.example.projektplaner.repository.MemberRepository;
+import com.example.projektplaner.repository.ProjectRepository;
+import com.example.projektplaner.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+/**
+ * Service zur Verwaltung von Projektmitgliedschaften.
+ *
+ * Ticket #31: Ersetzt OwnerService durch MemberService, um Rollen flexibel zu verwalten.
+ *
+ * @author Team
+ * @version Juni 2025
+ */
 @Service
 public class MemberService {
 
     private final MemberRepository memberRepository;
+    private final UserRepository userRepository;
+    private final ProjectRepository projectRepository;
 
     @Autowired
-    public MemberService(MemberRepository memberRepository) {
+    public MemberService(MemberRepository memberRepository,
+                         UserRepository userRepository,
+                         ProjectRepository projectRepository) {
         this.memberRepository = memberRepository;
+        this.userRepository = userRepository;
+        this.projectRepository = projectRepository;
     }
 
     public List<MemberDto> getAllMembers() {
@@ -34,8 +51,8 @@ public class MemberService {
 
     public MemberDto createMember(MemberDto dto) {
         Member member = convertToEntity(dto);
-        Member savedMember = memberRepository.save(member);
-        return convertToDto(savedMember);
+        Member saved = memberRepository.save(member);
+        return convertToDto(saved);
     }
 
     public void deleteMember(Long id) {
@@ -45,20 +62,26 @@ public class MemberService {
     private MemberDto convertToDto(Member member) {
         MemberDto dto = new MemberDto();
         dto.setId(member.getId());
-        dto.setVorname(member.getVorname());
-        dto.setNachname(member.getNachname());
-        dto.setEmail(member.getEmail());
-        // map other fields if necessary
+        dto.setUserId(member.getUser().getId());
+        dto.setProjectId(member.getProject().getId());
+        dto.setVorname(member.getUser().getVorname());
+        dto.setNachname(member.getUser().getNachname());
+        dto.setEmail(member.getUser().getEmail());
+        dto.setRole(member.getRole().name());
         return dto;
     }
 
     private Member convertToEntity(MemberDto dto) {
+        User user = userRepository.findById(dto.getUserId())
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        Project project = projectRepository.findById(dto.getProjectId())
+                .orElseThrow(() -> new IllegalArgumentException("Project not found"));
+
         Member member = new Member();
         member.setId(dto.getId());
-        member.setVorname(dto.getVorname());
-        member.setNachname(dto.getNachname());
-        member.setEmail(dto.getEmail());
-        // map other fields if necessary
+        member.setUser(user);
+        member.setProject(project);
+        member.setRole(Enum.valueOf(com.example.projektplaner.entities.Role.class, dto.getRole()));
         return member;
     }
 }

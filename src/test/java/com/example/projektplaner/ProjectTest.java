@@ -1,29 +1,46 @@
 package com.example.projektplaner;
 
 import com.example.projektplaner.entities.*;
+import com.example.projektplaner.repository.ProjectRepository;
+import com.example.projektplaner.repository.UserRepository;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-// Ticket #28 Tests schreiben für alle Entities
+/**
+ * Ticket #28 Tests schreiben für alle Entities
+ * Testklasse für die Project-Entity.
+ * Berücksichtigt die neue Member-Struktur mit User- und Rollen-Zuweisung.
+ */
+@SpringBootTest
+@ActiveProfiles("test")
 public class ProjectTest {
 
-    // Ticket #28 Tests schreiben für alle Entities
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private ProjectRepository projectRepository;
+
     @Test
+    @Transactional
     void testKonstruktorUndGetter() {
         Project project = new Project("Projekt1", "Beschreibung1", LocalDate.now(), LocalDate.now());
-        // null, weil ID automatisch generiert wird, wenn das Project in DB gespeichert wird.
         assertNull(project.getId());
         assertEquals("Projekt1", project.getTitle());
         assertEquals("Beschreibung1", project.getDescription());
         assertNotNull(project.getTasks());
-        assertNotNull(project.getUsers());
+        assertNotNull(project.getMembers());
     }
 
-    // Ticket #28 Tests schreiben für alle Entities
     @Test
+    @Transactional
     void testSetter() {
         Project project = new Project();
         project.setId(2L);
@@ -34,12 +51,12 @@ public class ProjectTest {
         assertEquals("Beschreibung2", project.getDescription());
     }
 
-    // Ticket #28 Tests schreiben für alle Entities
     @Test
+    @Transactional
     void testTaskAssoziation() {
         Project project = new Project();
-        Task task1 = new Task("Task1", "Desc1", LocalDate.of(2025,6,1),"HIGH",Status.TODO, project);
-        Task task2 = new Task("Task2", "Desc2", LocalDate.of(2025,6,1),"HIGH",Status.TODO, project);
+        Task task1 = new Task("Task1", "Desc1", LocalDate.of(2025, 6, 1), "HIGH", Status.TODO, project);
+        Task task2 = new Task("Task2", "Desc2", LocalDate.of(2025, 6, 1), "HIGH", Status.TODO, project);
         project.getTasks().add(task1);
         project.getTasks().add(task2);
         assertEquals(2, project.getTasks().size());
@@ -47,23 +64,28 @@ public class ProjectTest {
         assertTrue(project.getTasks().contains(task2));
     }
 
-    // Ticket #28 Tests schreiben für alle Entities
     @Test
-    void testUserAssoziation() {
-        Project project = new Project();
-        // Ticket #28 Tests schreiben für alle Entities: Member mit unterschiedlichen IDs erzeugen, damit equals/hashCode korrekt funktionieren
-        Member m1 = new Member("A", "B", "a@b.de");
-        m1.setId(1L);
-        Member m2 = new Member("C", "D", "c@d.de");
-        project.addUser(m1);
-        project.addUser(m2);
-        assertEquals(2, project.getUsers().size());
-        project.removeUser(m1);
-        assertEquals(1, project.getUsers().size());
-        assertFalse(project.getUsers().contains(m1));
+    @Transactional
+    void testMemberAssoziation() {
+        Project project = new Project("Proj", "Mitglieder-Test", LocalDate.now(), LocalDate.now());
+        projectRepository.save(project);
+
+        User u1 = new User("Anna", "Beispiel", "anna@b.de", "pass");
+        User u2 = new User("Carl", "Doe", "c@d.de", "pass");
+        userRepository.save(u1);
+        userRepository.save(u2);
+
+        project.addMember(u1, Role.OWNER);
+        project.addMember(u2, Role.MEMBER);
+
+        assertEquals(2, project.getMembers().size());
+
+        project.removeMember(u1);
+
+        assertEquals(1, project.getMembers().size());
+        assertFalse(project.getMembers().stream().anyMatch(m -> m.getUser().equals(u1)));
     }
 
-    // Ticket #28 Tests schreiben für alle Entities
     @Test
     void testSicherheitGegenInjection() {
         String evilString = "Robert'); DROP TABLE Students;--";
