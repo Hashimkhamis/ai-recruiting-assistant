@@ -15,7 +15,7 @@ import lombok.Data;
  * @version Mai 2025
  */
 @Data
-@Table
+@Table(name = "reports")
 @Entity
 public class Report {
 

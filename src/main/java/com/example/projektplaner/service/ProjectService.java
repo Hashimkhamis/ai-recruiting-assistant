@@ -124,6 +124,9 @@ public class ProjectService {
         dto.setId(member.getId());
         dto.setProjectId(member.getProject().getId());
         dto.setUserId(member.getUser().getId());
+        dto.setVorname(member.getUser().getVorname());
+        dto.setNachname(member.getUser().getNachname());
+        dto.setEmail(member.getUser().getEmail());
         dto.setRole(member.getRole().name());
         return dto;
     }

@@ -1,4 +1,5 @@
 import 'package:frontend/models/task.dart';
+import 'package:frontend/models/member.dart';
 
 class Project {
   final int? id;
@@ -7,6 +8,7 @@ class Project {
   final DateTime startDate;
   final DateTime endDate;
   final List<Task> tasks;
+  final List<Member> members;
 
   Project({
     this.id,
@@ -15,6 +17,7 @@ class Project {
     required this.startDate,
     required this.endDate,
     this.tasks = const [],
+    this.members = const [],
   });
 
   factory Project.fromJson(Map<String, dynamic> json) {
@@ -28,6 +31,10 @@ class Project {
           ?.map((e) => Task.fromJson(e))
           .toList() ??
           [],
+      members: (json['members'] as List<dynamic>?)
+          ?.map((e) => Member.fromJson(e))
+          .toList() ??
+          [],
     );
   }
 
@@ -39,6 +46,7 @@ class Project {
       'startDate': startDate.toIso8601String(),
       'endDate': endDate.toIso8601String(),
       'tasks': tasks.map((t) => t.toJson()).toList(),
+      'members': members.map((m) => m.toJson()).toList(),
     };
   }
 }

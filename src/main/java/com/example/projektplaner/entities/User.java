@@ -81,20 +81,20 @@ public class User {
     public void deleteTask(Task task) {
         // Logik für das Löschen einer Task durch ein Benutzer (optional)
     }
-
-    /**
-     * Meldet den Benutzer am System an.
-     */
-    public void login() {
-        // Logik für das Einloggen
-    }
-
-    /**
-     * Meldet den Benutzer vom System ab.
-     */
-    public void logout() {
-        // Logik für das Ausloggen
-    }
+//
+//    /**
+//     * Meldet den Benutzer am System an.
+//     */
+//    public void login() {
+//        // Logik für das Einloggen
+//    }
+//
+//    /**
+//     * Meldet den Benutzer vom System ab.
+//     */
+//    public void logout() {
+//        // Logik für das Ausloggen
+//    }
 
     /**
      * Ticket #29: Initiale Sicherheit der Entities (Vergleichbarkeit für Tests und JPA)

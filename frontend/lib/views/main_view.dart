@@ -34,7 +34,6 @@ class _MainViewState extends State<MainView> {
           Sidebar(
             selectedIndex: _selectedIndex,
             onTap: _onItemTapped,
-            token: widget.token, // <- Falls Sidebar auch Token braucht
           ),
           Expanded(child: widget.child),
         ],

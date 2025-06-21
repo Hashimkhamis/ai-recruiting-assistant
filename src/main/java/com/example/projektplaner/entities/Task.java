@@ -15,7 +15,7 @@ import java.util.List;
  */
 @Data
 @Entity
-@Table
+@Table(name = "tasks")
 public class Task {
 
     @Id

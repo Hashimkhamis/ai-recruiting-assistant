@@ -21,7 +21,7 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "Member")
+@Table(name = "members")
 public class Member {
 
     @Id

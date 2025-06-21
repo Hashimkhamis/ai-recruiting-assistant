@@ -18,7 +18,7 @@ import com.example.projektplaner.entities.Task;
  */
 @Data
 @Entity
-@Table(name = "subtask")
+@Table(name = "subtasks")
 public class Subtask {
 
     @Id

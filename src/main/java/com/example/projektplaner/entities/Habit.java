@@ -18,7 +18,7 @@ import java.time.temporal.ChronoUnit;
  */
 @Data
 @Entity
-@Table
+@Table(name = "habits")
 public class Habit {
 
     // Bonus-XP-Konstanten für Streak-Belohnungen
@@ -46,20 +46,7 @@ public class Habit {
      * Initialisiert alle Werte mit Standardwerten.
      */
     public Habit() {
-        this.streak = 0;
-    }
 
-    /**
-     * Hauptkonstruktor für neue Habits.
-     * Empfohlene Verwendung für die meisten Fälle.
-     *
-     * @param title Name des Habits
-     * @param description Beschreibung des Habits
-     */
-    public Habit(String title, String description) {
-        this.title = title;
-        this.description = description;
-        this.streak = 0;
     }
 
     /**
@@ -70,10 +57,12 @@ public class Habit {
      * @param description Beschreibung des Habits
      * @param streak Anfangs-Streak-Wert
      */
-    public Habit(String title, String description, int streak) {
+    public Habit(String title, String description, int streak, LocalDate lastCompletionDate, LocalDate createdDate) {
         this.title = title;
         this.description = description;
         this.streak = streak;
+        this.lastCompletionDate = lastCompletionDate;
+        this.createdDate = createdDate != null ? createdDate : LocalDate.now();
     }
 
     /**

@@ -17,7 +17,7 @@ import lombok.Data;
  */
 @Data
 @Entity
-@Table(name = "project")
+@Table(name = "projects")
 public class Project {
 
     @Id
@@ -34,23 +34,27 @@ public class Project {
     private LocalDate endDate;
 
     @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Task> tasks = new ArrayList<>();
+    private List<Task> tasks;
 
     /**
      * Liste aller Mitglieder dieses Projekts (Verbindung zu User + Rolle).
      */
     @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Member> members = new ArrayList<>();
+    private List<Member> members;
 
     public Project(String title, String description, LocalDate startDate, LocalDate endDate) {
         this.title = title;
         this.description = description;
         this.startDate = startDate;
         this.endDate = endDate;
+        this.tasks = new ArrayList<>();
+        this.members = new ArrayList<>();
     }
 
     public Project() {
         // Leerer Konstruktor für JPA
+        this.tasks = new ArrayList<>();
+        this.members = new ArrayList<>();
     }
 
     /**
@@ -59,7 +63,7 @@ public class Project {
      * @param user Der Benutzer, der hinzugefügt werden soll.
      * @param role Die Rolle des Benutzers im Projekt.
      */
-    public void addMember(User user, Role role) {
+    public void addMember(User user, Role role) { // Role muss weg
         Member member = new Member(user, this, role);
         if (!members.contains(member)) {
             members.add(member);

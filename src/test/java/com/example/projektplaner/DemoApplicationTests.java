@@ -6,12 +6,13 @@ import org.springframework.test.context.ActiveProfiles;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
-@SpringBootTest
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 class DemoApplicationTests {
 
     @Test
-    void testMainMethodRunsWithoutExceptions() {
-        assertDoesNotThrow(() -> DemoApplication.main(new String[]{}));
+    void contextLoads() {
+        // This test verifies that the Spring application context loads successfully
+        // without needing to start the main method directly
     }
 }

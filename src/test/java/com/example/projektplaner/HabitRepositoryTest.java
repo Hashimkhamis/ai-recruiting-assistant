@@ -16,14 +16,13 @@ import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest
 @ActiveProfiles("test")
 public class HabitRepositoryTest {
-
     @Autowired
     private HabitRepository habitRepository;
 
     @Test
     @Transactional
     public void testCreateHabit() {
-        Habit habit = new Habit("Daily Jogging", "30 Minuten laufen jeden Tag", 5);
+        Habit habit = new Habit("Daily Jogging", "30 Minuten laufen jeden Tag", 5, null, LocalDate.now());
         Habit saved = habitRepository.save(habit);
 
         assertNotNull(saved.getId());
@@ -35,7 +34,7 @@ public class HabitRepositoryTest {
     @Test
     @Transactional
     public void testFindById() {
-        Habit habit = new Habit("Morning Reading", "Bücher lesen am Morgen", 3);
+        Habit habit = new Habit("Morning Reading", "Bücher lesen am Morgen", 3, null, LocalDate.now());
         Habit saved = habitRepository.save(habit);
 
         Optional<Habit> optional = habitRepository.findById(saved.getId());
@@ -49,7 +48,7 @@ public class HabitRepositoryTest {
     @Test
     @Transactional
     public void testUpdateHabit() {
-        Habit habit = new Habit("Evening Walk", "Spaziergang am Abend", 2);
+        Habit habit = new Habit("Evening Walk", "Spaziergang am Abend", 2, null, LocalDate.now());
         Habit saved = habitRepository.save(habit);
 
         saved.setStreak(4);
@@ -62,7 +61,7 @@ public class HabitRepositoryTest {
     @Test
     @Transactional
     public void testDeleteHabit() {
-        Habit habit = new Habit("Meditation", "Tägliche Meditation", 1);
+        Habit habit = new Habit("Meditation", "Tägliche Meditation", 1, null, LocalDate.now());
         Habit saved = habitRepository.save(habit);
         Long id = saved.getId();
 
@@ -73,7 +72,7 @@ public class HabitRepositoryTest {
     @Test
     @Transactional
     public void testCreateHabitWithSimpleConstructor() {
-        Habit habit = new Habit("Water Drinking", "8 Gläser Wasser täglich");
+        Habit habit = new Habit("Water Drinking", "8 Gläser Wasser täglich", 0, null, LocalDate.now());
         Habit saved = habitRepository.save(habit);
 
         assertNotNull(saved.getId());
@@ -85,7 +84,7 @@ public class HabitRepositoryTest {
     @Test
     @Transactional
     public void testHabitCompletion() {
-        Habit habit = new Habit("Daily Exercise", "Tägliches Training");
+        Habit habit = new Habit("Daily Exercise", "Tägliches Training", 0, null, LocalDate.now());
 
         // Erste Completion
         habit.completeHabit();
@@ -100,11 +99,7 @@ public class HabitRepositoryTest {
     @Test
     @Transactional
     public void testStreakBreaking() {
-        Habit habit = new Habit("Exercise", "Tägliche Übung");
-
-        // Setze Completion auf vor 2 Tagen
-        habit.setLastCompletionDate(LocalDate.now().minusDays(2));
-        habit.setStreak(5);
+        Habit habit = new Habit("Exercise", "Tägliche Übung", 5, LocalDate.now().minusDays(2), LocalDate.now());
 
         assertTrue(habit.isStreakBroken());
         assertEquals(0, habit.getCurrentStreakLength());
@@ -117,13 +112,14 @@ public class HabitRepositoryTest {
     @Test
     @Transactional
     public void testHabitValidation() {
-        Habit validHabit = new Habit("Valid Habit", "Eine gültige Beschreibung");
+        Habit validHabit = new Habit("Valid Habit", "Eine gültige Beschreibung", 0, null, LocalDate.now());
         assertTrue(validHabit.hasValidTitle());
 
-        Habit invalidHabit = new Habit("", "Beschreibung");
+        Habit invalidHabit = new Habit("", "Beschreibung", 0, null, LocalDate.now());
         assertFalse(invalidHabit.hasValidTitle());
 
-        Habit nullTitleHabit = new Habit(null, "Beschreibung", 0);
+        Habit nullTitleHabit = new Habit(null, "Beschreibung", 0, null, LocalDate.now());
         assertFalse(nullTitleHabit.hasValidTitle());
     }
+
 }
