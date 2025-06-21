@@ -41,7 +41,9 @@ class TaskService {
     }
   }
 
-  Future<void> createTask(Task task) async {
+  // #48 Projects und Tasks verfeinern: createTask gibt jetzt den erstellten Task zurück.
+  // Dies ist wichtig, damit das Frontend die vom Backend generierte ID für den Task erhält.
+  Future<Task> createTask(Task task) async {
     final response = await http.post(
       Uri.parse(_baseUrl),
       headers: {
@@ -51,12 +53,17 @@ class TaskService {
       body: jsonEncode(task.toJson()),
     );
 
-    if (response.statusCode != 201 && response.statusCode != 200) {
-      throw Exception('Failed to create task');
+    if (response.statusCode == 201 || response.statusCode == 200) {
+      // #48: Den erstellten Task aus der Antwort deserialisieren und zurückgeben.
+      return Task.fromJson(jsonDecode(response.body));
+    } else {
+      throw Exception('Failed to create task: ${response.body}'); // #48: Detailliertere Fehlermeldung
     }
   }
 
-  Future<void> updateTask(Task task) async {
+  // #48 Projects und Tasks verfeinern: updateTask gibt den aktualisierten Task zurück.
+  // Dies ist wichtig, damit das Frontend Änderungen, einschliesslich persistierter Subtasks mit IDs, erhält.
+  Future<Task> updateTask(Task task) async {
     final response = await http.put(
       Uri.parse('$_baseUrl/${task.id}'),
       headers: {
@@ -66,8 +73,11 @@ class TaskService {
       body: jsonEncode(task.toJson()),
     );
 
-    if (response.statusCode != 200) {
-      throw Exception('Failed to update task');
+    if (response.statusCode == 200) {
+      // #48: Den aktualisierten Task aus der Antwort deserialisieren und zurückgeben.
+      return Task.fromJson(jsonDecode(response.body));
+    } else {
+      throw Exception('Failed to update task: ${response.body}'); // #48: Detailliertere Fehlermeldung
     }
   }
 

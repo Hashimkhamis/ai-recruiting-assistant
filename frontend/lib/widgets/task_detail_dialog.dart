@@ -35,7 +35,7 @@ class _TaskDetailDialogState extends State<TaskDetailDialog> {
     _descriptionController = TextEditingController(text: widget.task.description);
     _dueDate = widget.task.dueDate;
     _status = widget.task.status;
-    _subtasks = widget.task.subtasks;
+    _subtasks = widget.task.subtasks ?? [];
 
     // TaskService mit Token initialisieren
     _taskService = TaskService(widget.token);
@@ -137,10 +137,12 @@ class _TaskDetailDialogState extends State<TaskDetailDialog> {
                 value: _status,
                 decoration: const InputDecoration(labelText: "Status"),
                 items: const [
+                  DropdownMenuItem(value: 'IDEA_STORAGE', child: Text('Ideenspeicher')),
                   DropdownMenuItem(value: 'TODO', child: Text('To Do')),
                   DropdownMenuItem(value: 'IN_PROGRESS', child: Text('In Bearbeitung')),
                   DropdownMenuItem(value: 'REVIEW', child: Text('Review')),
                   DropdownMenuItem(value: 'CLOSED', child: Text('Abgeschlossen')),
+                  DropdownMenuItem(value: 'ARCHIVED', child: Text('Archiviert')),
                 ],
                 onChanged: (val) => setState(() => _status = val!),
               ),
@@ -184,10 +186,12 @@ class _TaskDetailDialogState extends State<TaskDetailDialog> {
                   subtitle: DropdownButtonFormField<String>(
                     value: sub.status,
                     items: const [
+                      DropdownMenuItem(value: 'IDEA_STORAGE', child: Text('Ideenspeicher')),
                       DropdownMenuItem(value: 'TODO', child: Text('To Do')),
                       DropdownMenuItem(value: 'IN_PROGRESS', child: Text('In Bearbeitung')),
                       DropdownMenuItem(value: 'REVIEW', child: Text('Review')),
                       DropdownMenuItem(value: 'CLOSED', child: Text('Abgeschlossen')),
+                      DropdownMenuItem(value: 'ARCHIVED', child: Text('Archiviert')),
                     ],
                     onChanged: (val) => setState(() => sub.status = val ?? 'TODO'),
                     decoration: const InputDecoration(labelText: "Status"),

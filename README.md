@@ -135,3 +135,55 @@ If you have run out of energy or time for your project, put a note at the top of
 
 ## Git Befehle
 git pull origin develop
+
+# Projektstruktur und Ausführung
+
+## Ordnerstruktur
+
+```
+Projektplanerapp/
+│
+├── backend/      # Java/Spring Boot Backend
+│   ├── build.gradle
+│   ├── settings.gradle
+│   ├── gradle/
+│   ├── build/
+│   ├── lib/
+│   ├── src/
+│   └── .gradle/
+│
+├── frontend/     # Flutter Frontend
+│   ├── lib/
+│   ├── test/
+│   ├── android/
+│   ├── ios/
+│   ├── web/
+│   └── ...
+│
+├── .gitlab/
+├── .idea/
+├── .gitignore
+├── README.md
+└── ...
+```
+
+## Backend (Spring Boot) ausführen
+
+```sh
+cd backend
+./gradlew bootRun         # oder ./gradlew build für Build
+```
+
+## Frontend (Flutter) ausführen
+
+```sh
+cd frontend
+flutter run               # App starten
+flutter test              # Tests ausführen
+```
+
+## Hinweise
+
+- **Gradle-, Build- und .gradle-Ordner** liegen jetzt im jeweiligen Projektordner.
+- **Alle Befehle** werden im jeweiligen Unterordner (`backend` oder `frontend`) ausgeführt.
+- Das Hauptverzeichnis dient nur als Container für beide Projekte.

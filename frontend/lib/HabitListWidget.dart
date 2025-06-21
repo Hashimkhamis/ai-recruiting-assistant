@@ -1,19 +1,21 @@
 import 'package:flutter/material.dart';
 import 'models/habit.dart';
-import 'api_service.dart';
+import 'services/habit_service.dart';
 
 class HabitListWidget extends StatelessWidget {
-  const HabitListWidget({super.key});
+  final HabitService habitService;
+
+  const HabitListWidget({super.key, required this.habitService});
 
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<List<Habit>>(
-      future: fetchHabits(),
+      future: habitService.fetchHabits(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
         } else if (snapshot.hasError) {
-          return Center(child: Text('Fehler: ${snapshot.error}'));
+          return Center(child: Text('Fehler: ${snapshot.error}'));
         } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
           return const Center(child: Text('Keine Habits gefunden'));
         } else {
@@ -25,7 +27,7 @@ class HabitListWidget extends StatelessWidget {
               return ListTile(
                 title: Text(habit.title),
                 subtitle: Text(habit.description),
-                trailing: Text('XP: ${habit.xp}, Streak: ${habit.streak}'),
+                trailing: Text('XP: ${habit.xp}, Streak: ${habit.streak}'),
               );
             },
           );

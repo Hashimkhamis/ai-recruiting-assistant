@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.example.projektplaner.JwtUtilTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2025-06-17T17:20:49.378Z" hostname="Hashims-MacBook.local" time="0.021">
-  <properties/>
-  <testcase name="generateToken_containsEmail()" classname="com.example.projektplaner.JwtUtilTest" time="0.021"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

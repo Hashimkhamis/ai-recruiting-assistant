@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.example.projektplaner.UserDetailsServiceTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2025-06-17T17:20:50.248Z" hostname="Hashims-MacBook.local" time="0.109">
-  <properties/>
-  <testcase name="loadUserByUsernameNotFound()" classname="com.example.projektplaner.UserDetailsServiceTest" time="0.108"/>
-  <testcase name="loadUserByUsernameFound()" classname="com.example.projektplaner.UserDetailsServiceTest" time="0.001"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

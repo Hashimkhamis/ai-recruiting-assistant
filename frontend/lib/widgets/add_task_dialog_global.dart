@@ -19,8 +19,8 @@ class _AddTaskDialogGlobalState extends State<AddTaskDialogGlobal> {
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
   DateTime? _dueDate;
-  String _priority = 'LOW';
-  String _status = 'TODO';
+  String _priority = 'UNWICHTIG'; // #48 Projects und Tasks verfeinern: Initialwert für die Priorität, passend zu den neuen Dropdown-Items.
+  String _status = 'TODO'; // #48 Projects und Tasks verfeinern: Initialwert für den Status.
   Project? _selectedProject;
   late Future<List<Project>> _projects;
 
@@ -29,6 +29,30 @@ class _AddTaskDialogGlobalState extends State<AddTaskDialogGlobal> {
     super.initState();
     // Hier den token aus dem Widget weitergeben
     _projects = ProjectService(widget.token).fetchProjects();
+  }
+
+  // #48 Projects und Tasks verfeinern: Mapping-Funktion für alte Prioritätswerte auf die neuen Dropdown-Labels.
+  // Stellt sicher, dass auch Tasks, die mit alten Prioritätswerten (LOW/MEDIUM/HIGH) aus dem Backend kommen,
+  // korrekt im Frontend angezeigt und ausgewählt werden können.
+  String mapPriority(String? value) {
+    switch (value) {
+      case 'LOW':
+        return 'UNWICHTIG';
+      case 'MEDIUM':
+        return 'NICHT_DRINGEND';
+      case 'HIGH':
+        return 'WICHTIG';
+      case 'DRINGEND':
+        return 'DRINGEND';
+      case 'WICHTIG':
+        return 'WICHTIG';
+      case 'UNWICHTIG':
+        return 'UNWICHTIG';
+      case 'NICHT_DRINGEND':
+        return 'NICHT_DRINGEND';
+      default:
+        return 'WICHTIG'; // Default-Wert, falls unbekannter Wert auftaucht
+    }
   }
 
   @override
@@ -69,27 +93,32 @@ class _AddTaskDialogGlobalState extends State<AddTaskDialogGlobal> {
                     decoration: const InputDecoration(labelText: 'Beschreibung'),
                     validator: (value) => value!.isEmpty ? 'Beschreibung erforderlich' : null,
                   ),
+                  // #48 Projects und Tasks verfeinern: Dropdown für die Priorität mit den neuen definierten Werten (Wichtig, Dringend, Unwichtig, Nicht Dringend).
+                  // Der Initialwert wird auf 'UNWICHTIG' gesetzt, um Konsistenz zu gewährleisten.
                   DropdownButtonFormField<String>(
                     value: _priority,
                     decoration: const InputDecoration(labelText: 'Priorität'),
                     items: const [
-                      DropdownMenuItem(value: 'LOW', child: Text('Niedrig')),
-                      DropdownMenuItem(value: 'MEDIUM', child: Text('Mittel')),
-                      DropdownMenuItem(value: 'HIGH', child: Text('Hoch')),
+                      DropdownMenuItem(value: 'WICHTIG', child: Text('Wichtig')),
+                      DropdownMenuItem(value: 'DRINGEND', child: Text('Dringend')),
+                      DropdownMenuItem(value: 'UNWICHTIG', child: Text('Unwichtig')),
+                      DropdownMenuItem(value: 'NICHT_DRINGEND', child: Text('Nicht Dringend')),
                     ],
-                    onChanged: (val) => setState(() => _priority = val!),
-                  ),
+                    onChanged: (val) => setState(() => _priority = val!)),
+                  // #48 Projects und Tasks verfeinern: Dropdown für den Status mit allen Backend-Enum-Werten und deren deutschen Labels.
+                  // Dies stellt das konsistente Mapping zwischen Frontend und Backend sicher.
                   DropdownButtonFormField<String>(
                     value: _status,
                     decoration: const InputDecoration(labelText: 'Status'),
                     items: const [
+                      DropdownMenuItem(value: 'IDEA_STORAGE', child: Text('Ideenspeicher')),
                       DropdownMenuItem(value: 'TODO', child: Text('To Do')),
                       DropdownMenuItem(value: 'IN_PROGRESS', child: Text('In Bearbeitung')),
                       DropdownMenuItem(value: 'REVIEW', child: Text('Review')),
                       DropdownMenuItem(value: 'CLOSED', child: Text('Abgeschlossen')),
+                      DropdownMenuItem(value: 'ARCHIVED', child: Text('Archiviert')),
                     ],
-                    onChanged: (val) => setState(() => _status = val!),
-                  ),
+                    onChanged: (val) => setState(() => _status = val!)),
                   const SizedBox(height: 10),
                   Row(
                     children: [
