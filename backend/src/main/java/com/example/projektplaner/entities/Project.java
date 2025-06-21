@@ -12,7 +12,7 @@ import lombok.Data;
  * Die Klasse repräsentiert ein Projekt, das Aufgaben, Benutzer (über Member) und einen zugehörigen Bericht enthalten kann.
  * Projekte werden von Benutzern erstellt und verwaltet. Die Mitgliedschaften werden über die Member-Entität gesteuert.
  *
- * @author Justin
+ * @author Justin, Hashim
  * @version Juni 2025
  */
 @Data

@@ -58,6 +58,6 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody RegisterRequest request) {
         authService.register(request);
-        return ResponseEntity.ok("Registrierung erfolgreich");
+        return ResponseEntity.ok("Registration successful");
     }
 }
