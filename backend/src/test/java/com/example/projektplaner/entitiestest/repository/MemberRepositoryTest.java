@@ -1,4 +1,4 @@
-package com.example.projektplaner;
+package com.example.projektplaner.entitiestest.repository;
 
 import com.example.projektplaner.entities.*;
 import com.example.projektplaner.repository.MemberRepository;
@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @ActiveProfiles("test")
-public class MemberRepositoryTest {
+public class    MemberRepositoryTest {
 
     @Autowired
     private MemberRepository memberRepository;

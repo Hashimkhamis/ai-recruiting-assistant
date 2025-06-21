@@ -1,5 +1,7 @@
 package com.example.projektplaner.dto;
 
+import jakarta.validation.constraints.NotBlank;
+
 /**
  * Data Transfer Object (DTO) für die Darstellung eines Users im System.
  * Ursprünglich als MemberDto benannt und im Rahmen der Umstrukturierung angepasst.
@@ -9,8 +11,11 @@ package com.example.projektplaner.dto;
  */
 public class UserDto {
     private Long id;
+    @NotBlank(message = "Vorname darf nicht leer sein")
     private String vorname;
+    @NotBlank(message = "Nachname darf nicht leer sein")
     private String nachname;
+    @NotBlank(message = "E-Mail darf nicht leer sein")
     private String email;
 
     // Getter und Setter

@@ -4,12 +4,16 @@ import java.time.LocalDate;
 import java.util.List;
 import com.example.projektplaner.dto.SubtaskDto;
 import com.example.projektplaner.entities.Project;
+import jakarta.validation.constraints.NotBlank;
 
 public class TaskDto {
     private Long id;
+    @NotBlank(message = "Titel darf nicht leer sein")
     private String title;
+    @NotBlank(message = "Beschreibung darf nicht leer sein")
     private String description;
     private String priority;
+    @NotBlank(message = "Status darf nicht leer sein")
     private String status;
     private LocalDate dueDate;
     private ProjectDto project;

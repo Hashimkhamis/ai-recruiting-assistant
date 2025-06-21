@@ -1,4 +1,4 @@
-package com.example.projektplaner;
+package com.example.projektplaner.configtest;
 
 import com.example.projektplaner.security.JwtUtil;
 import io.jsonwebtoken.Claims;

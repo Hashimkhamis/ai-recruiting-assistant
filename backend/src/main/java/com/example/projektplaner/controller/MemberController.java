@@ -5,6 +5,9 @@ import com.example.projektplaner.service.MemberService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
+import jakarta.validation.Valid;
 
 /**
  * REST-Controller zur Verwaltung von Projekt-Mitgliedschaften (inklusive Owner).
@@ -43,8 +46,12 @@ public class MemberController {
      * @return MemberDto mit den Daten des Mitglieds
      */
     @GetMapping("/{id}")
-    public MemberDto getMemberById(@PathVariable Long id) {
-        return memberService.getMemberById(id);
+    public ResponseEntity<MemberDto> getMemberById(@PathVariable Long id) {
+        MemberDto member = memberService.getMemberById(id);
+        if (member == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+        return ResponseEntity.ok(member);
     }
 
     /**
@@ -54,8 +61,9 @@ public class MemberController {
      * @return das neu erstellte MemberDto
      */
     @PostMapping
-    public MemberDto createMember(@RequestBody MemberDto memberDto) {
-        return memberService.createMember(memberDto);
+    public ResponseEntity<MemberDto> createMember(@Valid @RequestBody MemberDto memberDto) {
+        MemberDto created = memberService.createMember(memberDto);
+        return ResponseEntity.ok(created);
     }
 
     /**
@@ -64,7 +72,15 @@ public class MemberController {
      * @param id Member-ID
      */
     @DeleteMapping("/{id}")
-    public void deleteMember(@PathVariable Long id) {
-        memberService.deleteMember(id);
+    public ResponseEntity<Void> deleteMember(@PathVariable Long id) {
+        try {
+            memberService.deleteMember(id);
+            return ResponseEntity.ok().build();
+        } catch (RuntimeException e) {
+            if ("Member nicht gefunden".equals(e.getMessage())) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+            }
+            throw e;
+        }
     }
 }

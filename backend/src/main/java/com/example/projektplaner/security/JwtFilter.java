@@ -1,6 +1,5 @@
 package com.example.projektplaner.security;
 
-import com.example.projektplaner.security.JwtUtil;
 import com.example.projektplaner.service.UserDetailsServiceImpl;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
@@ -90,5 +89,15 @@ public class JwtFilter extends OncePerRequestFilter {
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    /**
+     * Öffentliche Hilfsmethode für Testzwecke, um die geschützte Methode aufzurufen.
+     * Nicht produktiv verwenden.
+     */
+    public void testableDoFilterInternal(HttpServletRequest request,
+                                         HttpServletResponse response,
+                                         FilterChain filterChain) throws ServletException, IOException {
+        doFilterInternal(request, response, filterChain);
     }
 }

@@ -1,5 +1,8 @@
 package com.example.projektplaner.dto;
 
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
+
 /**
  * Data Transfer Object zur Darstellung der Mitgliedschaft eines Users in einem Projekt.
  * Enthält die ID, Benutzerdaten, Projekt-ID und Rolle.
@@ -11,11 +14,14 @@ package com.example.projektplaner.dto;
  */
 public class MemberDto {
     private Long id;
+    @NotNull(message = "UserId darf nicht null sein")
     private Long userId;
+    @NotNull(message = "ProjectId darf nicht null sein")
     private Long projectId;
     private String vorname;
     private String nachname;
     private String email;
+    @NotBlank(message = "Rolle darf nicht leer sein")
     private String role; // z. B. "OWNER" oder "MEMBER"
 
     // Getter und Setter

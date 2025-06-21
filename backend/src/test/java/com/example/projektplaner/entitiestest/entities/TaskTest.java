@@ -1,13 +1,11 @@
-package com.example.projektplaner;
+package com.example.projektplaner.entitiestest.entities;
 
 import com.example.projektplaner.entities.*;
 import org.junit.jupiter.api.Test;
-import org.springframework.cglib.core.Local;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.time.LocalDate;
-import java.util.List;
 
 // Ticket #28 Tests schreiben für alle Entities
 public class TaskTest {

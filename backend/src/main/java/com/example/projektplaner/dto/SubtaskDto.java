@@ -1,9 +1,14 @@
 package com.example.projektplaner.dto;
 
+import jakarta.validation.constraints.NotBlank;
+
 public class SubtaskDto {
     private Long id;
+    @NotBlank(message = "Titel darf nicht leer sein")
     private String title;
+    @NotBlank(message = "Beschreibung darf nicht leer sein")
     private String description;
+    @NotBlank(message = "Status darf nicht leer sein")
     private String status;
     // Getter und Setter
     public Long getId() { return id; }

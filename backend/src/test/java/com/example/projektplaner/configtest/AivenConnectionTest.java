@@ -1,4 +1,4 @@
-package com.example.projektplaner;
+package com.example.projektplaner.configtest;
 
 import java.sql.Connection;
 import java.sql.DriverManager;

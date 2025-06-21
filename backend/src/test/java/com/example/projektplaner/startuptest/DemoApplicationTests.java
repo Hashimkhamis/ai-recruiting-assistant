@@ -1,4 +1,4 @@
-package com.example.projektplaner;
+package com.example.projektplaner.startuptest;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

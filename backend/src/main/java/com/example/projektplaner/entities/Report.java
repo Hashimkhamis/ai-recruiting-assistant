@@ -1,8 +1,6 @@
 package com.example.projektplaner.entities;
 
 import java.util.Date;
-import java.util.List;
-import java.time.LocalDateTime;
 
 import jakarta.persistence.*;
 import lombok.Data;
@@ -37,7 +35,7 @@ public class Report {
     @Temporal(TemporalType.TIMESTAMP)
     private Date usedPoint;
 
-    private LocalDateTime createdAt;
+    private Date createdAt;
 
     /**
      * Konstruktor zum Erstellen eines neuen Berichts.
@@ -52,7 +50,7 @@ public class Report {
         this.title = title;
         this.reportString = reportString;
         this.createdAtDate = createdAtDate;
-        this.createdAt = LocalDateTime.now();
+        this.createdAt = new Date();
     }
 
     /**
@@ -66,7 +64,7 @@ public class Report {
         this.reportString = null;
         this.createdAtDate = null;
         this.usedPoint = null;
-        this.createdAt = LocalDateTime.now();
+        this.createdAt = new Date();
     }
 
     /**

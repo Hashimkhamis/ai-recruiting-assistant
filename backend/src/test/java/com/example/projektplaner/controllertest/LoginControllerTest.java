@@ -1,6 +1,7 @@
-package com.example.projektplaner;
+package com.example.projektplaner.controllertest;
 
 import com.example.projektplaner.dto.LoginRequest;
+import com.example.projektplaner.dto.RegisterRequest;
 import com.example.projektplaner.entities.User;
 import com.example.projektplaner.repository.UserRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -13,6 +14,7 @@ import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -82,5 +84,62 @@ public class LoginControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().is4xxClientError());
+    }
+
+    @Test
+    void testRegisterNewUser() throws Exception {
+        RegisterRequest request = new RegisterRequest();
+        request.setVorname("Max");
+        request.setNachname("Mustermann");
+        request.setEmail("newuser@example.com");
+        request.setPassword("newpassword");
+
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk());
+        // Optional: Prüfe, ob der User in der DB ist
+        assertTrue(userRepository.findByEmail("newuser@example.com").isPresent());
+    }
+
+    /**
+     * Testet, dass die Registrierung mit einer bereits existierenden E-Mail einen 409-Status (Conflict) zurückgibt.
+     */
+    @Test
+    void testRegisterDuplicateEmail() throws Exception {
+        RegisterRequest request = new RegisterRequest();
+        request.setVorname("Test");
+        request.setNachname("User");
+        request.setEmail("test@example.com"); // existiert bereits durch setup()
+        request.setPassword("password123");
+
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isConflict()); // 409 Conflict erwartet
+    }
+
+    /**
+     * Testet, dass die Registrierung mit ungültigen Daten (fehlende Pflichtfelder) einen 400-Status zurückgibt.
+     */
+    @Test
+    void testRegisterInvalidData() throws Exception {
+        RegisterRequest request = new RegisterRequest();
+        // kein Vorname, Nachname, Email, Passwort
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
+    }
+
+    /**
+     * Testet, dass die Registrierung mit leerem JSON-Request einen 400-Status zurückgibt.
+     */
+    @Test
+    void testRegisterEmptyRequest() throws Exception {
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
     }
 }

@@ -1,4 +1,4 @@
-package com.example.projektplaner;
+package com.example.projektplaner.entitiestest.entities;
 
 import com.example.projektplaner.entities.*;
 import com.example.projektplaner.repository.ProjectRepository;

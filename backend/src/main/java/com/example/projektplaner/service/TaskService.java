@@ -26,7 +26,7 @@ public class TaskService {
     private final ProjectRepository projectRepository;
 
     @Autowired
-    private SubtaskRepository subtaskRepository;
+    public SubtaskRepository subtaskRepository;
 
     @Autowired
     public TaskService(TaskRepository taskRepository, ProjectRepository projectRepository) {

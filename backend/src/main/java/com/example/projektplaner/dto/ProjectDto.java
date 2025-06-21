@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.List;
 import com.example.projektplaner.dto.TaskDto;
 import com.example.projektplaner.dto.MemberDto;
+import jakarta.validation.constraints.NotBlank;
 
 /**
  * Data Transfer Object für die Project-Entität.
@@ -13,7 +14,9 @@ import com.example.projektplaner.dto.MemberDto;
  */
 public class ProjectDto {
     private Long id;
+    @NotBlank(message = "Titel darf nicht leer sein")
     private String title;
+    @NotBlank(message = "Beschreibung darf nicht leer sein")
     private String description;
     private String status;
     private LocalDate startDate;
