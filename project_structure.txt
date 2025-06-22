@@ -1,0 +1,191 @@
+.
+|-- README.md
+|-- build
+|   |-- classes
+|   |   `-- java
+|   |       |-- main
+|   |       |   |-- Entities
+|   |       |   `-- com
+|   |       |       `-- example
+|   |       |           `-- projektplaner
+|   |       |               |-- controller
+|   |       |               |-- dto
+|   |       |               |-- entities
+|   |       |               |-- repository
+|   |       |               `-- service
+|   |       `-- test
+|   |           |-- EntitiesTest
+|   |           `-- com
+|   |               `-- example
+|   |                   `-- projektplaner
+|   |-- generated
+|   |   `-- sources
+|   |       |-- annotationProcessor
+|   |       |   `-- java
+|   |       |       |-- main
+|   |       |       `-- test
+|   |       `-- headers
+|   |           `-- java
+|   |               |-- main
+|   |               `-- test
+|   |-- reports
+|   |   `-- tests
+|   |       `-- test
+|   |           |-- classes
+|   |           |   |-- EntitiesTest.MemberTest.html
+|   |           |   |-- OwnerTest.html
+|   |           |   |-- SubtaskTest.html
+|   |           |   |-- com.example.projektplaner.DemoApplicationTests.html
+|   |           |   |-- com.example.projektplaner.HabitRepositoryTest.html
+|   |           |   |-- com.example.projektplaner.MemberRepositoryTest.html
+|   |           |   |-- com.example.projektplaner.OwnerRepositoryTest.html
+|   |           |   |-- com.example.projektplaner.ProjectRepositoryTest.html
+|   |           |   |-- com.example.projektplaner.ProjectTest.html
+|   |           |   |-- com.example.projektplaner.ReportRepositoryTest.html
+|   |           |   |-- com.example.projektplaner.SubtaskRepositoryTest.html
+|   |           |   |-- com.example.projektplaner.TaskRepositoryTest.html
+|   |           |   `-- com.example.projektplaner.TaskTest.html
+|   |           |-- css
+|   |           |   |-- base-style.css
+|   |           |   `-- style.css
+|   |           |-- index.html
+|   |           |-- js
+|   |           |   `-- report.js
+|   |           `-- packages
+|   |               |-- EntitiesTest.html
+|   |               |-- com.example.projektplaner.html
+|   |               `-- default-package.html
+|   |-- resolvedMainClassName
+|   |-- resources
+|   |   `-- main
+|   |       `-- application.properties
+|   |-- test-results
+|   |   `-- test
+|   |       |-- TEST-EntitiesTest.MemberTest.xml
+|   |       |-- TEST-OwnerTest.xml
+|   |       |-- TEST-SubtaskTest.xml
+|   |       |-- TEST-com.example.projektplaner.DemoApplicationTests.xml
+|   |       |-- TEST-com.example.projektplaner.HabitRepositoryTest.xml
+|   |       |-- TEST-com.example.projektplaner.MemberRepositoryTest.xml
+|   |       |-- TEST-com.example.projektplaner.OwnerRepositoryTest.xml
+|   |       |-- TEST-com.example.projektplaner.ProjectRepositoryTest.xml
+|   |       |-- TEST-com.example.projektplaner.ProjectTest.xml
+|   |       |-- TEST-com.example.projektplaner.ReportRepositoryTest.xml
+|   |       |-- TEST-com.example.projektplaner.SubtaskRepositoryTest.xml
+|   |       |-- TEST-com.example.projektplaner.TaskRepositoryTest.xml
+|   |       |-- TEST-com.example.projektplaner.TaskTest.xml
+|   |       `-- binary
+|   |           |-- output.bin
+|   |           |-- output.bin.idx
+|   |           `-- results.bin
+|   `-- tmp
+|       |-- compileJava
+|       |   |-- compileTransaction
+|       |   |   |-- backup-dir
+|       |   |   `-- stash-dir
+|       |   |       |-- Member.class.uniqueId1
+|       |   |       |-- MemberRepository.class.uniqueId2
+|       |   |       |-- Owner.class.uniqueId5
+|       |   |       |-- OwnerRepository.class.uniqueId9
+|       |   |       |-- Project.class.uniqueId6
+|       |   |       |-- ProjectRepository.class.uniqueId3
+|       |   |       |-- ProjectService.class.uniqueId12
+|       |   |       |-- Report.class.uniqueId8
+|       |   |       |-- ReportController.class.uniqueId11
+|       |   |       |-- ReportRepository.class.uniqueId10
+|       |   |       |-- ReportService.class.uniqueId0
+|       |   |       |-- Subtask.class.uniqueId14
+|       |   |       |-- SubtaskRepository.class.uniqueId13
+|       |   |       |-- Task.class.uniqueId7
+|       |   |       `-- TaskRepository.class.uniqueId4
+|       |   `-- previous-compilation-data.bin
+|       |-- compileTestJava
+|       |   `-- previous-compilation-data.bin
+|       `-- test
+|-- build.gradle
+|-- deps.txt
+|-- gradle
+|   `-- wrapper
+|       |-- gradle-wrapper.jar
+|       `-- gradle-wrapper.properties
+|-- gradlew
+|-- gradlew.bat
+|-- lib
+|   `-- lombok-1.18.34.jar
+|-- pom.xml
+|-- project_structure.txt
+|-- settings.gradle
+`-- src
+    |-- main
+    |   |-- java
+    |   |   `-- com
+    |   |       `-- example
+    |   |           `-- projektplaner
+    |   |               |-- DemoApplication.java
+    |   |               |-- controller
+    |   |               |   |-- HabitController.java
+    |   |               |   |-- MemberController.java
+    |   |               |   |-- OwnerController.java
+    |   |               |   |-- ProjectController.java
+    |   |               |   |-- ReportController.java
+    |   |               |   |-- SubtaskController.java
+    |   |               |   `-- TaskController.java
+    |   |               |-- dto
+    |   |               |   |-- HabitDto.java
+    |   |               |   |-- MemberDto.java
+    |   |               |   |-- OwnerDto.java
+    |   |               |   |-- ProjectDto.java
+    |   |               |   |-- ReportDto.java
+    |   |               |   |-- SubtaskDto.java
+    |   |               |   `-- TaskDto.java
+    |   |               |-- entities
+    |   |               |   |-- Habit.java
+    |   |               |   |-- Member.java
+    |   |               |   |-- Owner.java
+    |   |               |   |-- Priority.java
+    |   |               |   |-- Project.java
+    |   |               |   |-- Report.java
+    |   |               |   |-- Role.java
+    |   |               |   |-- Status.java
+    |   |               |   |-- Subtask.java
+    |   |               |   `-- Task.java
+    |   |               |-- repository
+    |   |               |   |-- HabitRepository.java
+    |   |               |   |-- MemberRepository.java
+    |   |               |   |-- OwnerRepository.java
+    |   |               |   |-- ProjectRepository.java
+    |   |               |   |-- ReportRepository.java
+    |   |               |   |-- SubtaskRepository.java
+    |   |               |   `-- TaskRepository.java
+    |   |               `-- service
+    |   |                   |-- HabitService.java
+    |   |                   |-- MemberService.java
+    |   |                   |-- OwnerService.java
+    |   |                   |-- ProjectService.java
+    |   |                   |-- ReportService.java
+    |   |                   |-- SubtaskService.java
+    |   |                   `-- TaskService.java
+    |   `-- resources
+    |       `-- application.properties
+    `-- test
+        `-- java
+            `-- com
+                `-- example
+                    `-- projektplaner
+                        |-- DemoApplicationTests.java
+                        |-- HabitRepositoryTest.java
+                        |-- MemberRepositoryTest.java
+                        |-- MemberTest.java
+                        |-- OracleConnectionTest.java
+                        |-- OwnerRepositoryTest.java
+                        |-- OwnerTest.java
+                        |-- ProjectRepositoryTest.java
+                        |-- ProjectTest.java
+                        |-- ReportRepositoryTest.java
+                        |-- ReportTest.java
+                        |-- SubtaskRepositoryTest.java
+                        |-- SubtaskTest.java
+                        |-- TaskRepositoryTest.java
+                        `-- TaskTest.java
+
+68 directories, 121 files

@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import '../../models/task.dart';
 import '../../services/task_service.dart';
 import '../../widgets/add_task_dialog_global.dart';
-import '../core/components/status_chip.dart';
-import 'package:lucide_icons/lucide_icons.dart';
-import '../../widgets/task_detail_dialog.dart';
+import '../../widgets/inline_task_editor.dart';
+import '../../widgets/task_row_display.dart';
 import '../core/components/ui_constants.dart';
 
 class TaskView extends StatefulWidget {
@@ -21,6 +20,7 @@ class _TaskViewState extends State<TaskView> {
   List<Task> _tasks = [];
   bool _isLoading = true;
   int? _hoveredIndex;
+  int? _editingTaskId;
 
   @override
   void initState() {
@@ -48,7 +48,7 @@ class _TaskViewState extends State<TaskView> {
   Future<void> _openAddTaskDialog() async {
     final created = await showDialog<Task>(
       context: context,
-      builder: (_) => AddTaskDialogGlobal(token: widget.token),  // korrigiert: named parameter
+      builder: (_) => AddTaskDialogGlobal(token: widget.token),
     );
 
     if (created != null) {
@@ -56,18 +56,30 @@ class _TaskViewState extends State<TaskView> {
     }
   }
 
-  Future<void> _showTaskDetails(Task task) async {
-    final result = await showDialog<bool>(
-      context: context,
-      builder: (_) => TaskDetailDialog(
-        task: task,
-        token: widget.token,  // korrigiert: named parameter
+  void _startEditing(int taskId) {
+    setState(() {
+      _editingTaskId = taskId;
+    });
+  }
+
+  void _stopEditing() {
+    setState(() {
+      _editingTaskId = null;
+    });
+  }
+
+  void _onTaskSaved() {
+    _stopEditing();
+    _loadTasks();
+  }
+
+  void _onTaskError(String errorMessage) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(errorMessage),
+        backgroundColor: Colors.red,
       ),
     );
-
-    if (result == true) {
-      await _loadTasks();
-    }
   }
 
   @override
@@ -96,70 +108,25 @@ class _TaskViewState extends State<TaskView> {
         itemBuilder: (context, index) {
           final task = _tasks[index];
           final isHovered = _hoveredIndex == index;
+          final isEditing = _editingTaskId == task.id;
+
+          if (isEditing) {
+            return InlineTaskEditor(
+              task: task,
+              token: widget.token,
+              onSave: _onTaskSaved,
+              onCancel: _stopEditing,
+              onError: _onTaskError,
+            );
+          }
+
           return MouseRegion(
-            cursor: SystemMouseCursors.click,
             onEnter: (_) => setState(() => _hoveredIndex = index),
             onExit: (_) => setState(() => _hoveredIndex = null),
-            child: GestureDetector(
-              onTap: () => _showTaskDetails(task),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 150),
-                margin: const EdgeInsets.only(bottom: 16),
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: isHovered ? Colors.grey.shade100 : Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black12,
-                      blurRadius: 6,
-                      offset: const Offset(0, 2),
-                    )
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            task.title,
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                        StatusChip(status: task.status),
-                        const SizedBox(width: 8),
-                        const Icon(LucideIcons.chevronRight, size: 18, color: Colors.black54),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: Colors.blue.shade50,
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Text(
-                            task.project.title,
-                            style: const TextStyle(fontSize: 12, color: Colors.blue),
-                          ),
-                        ),
-                        const Spacer(),
-                        Text(
-                          'Due: ${task.dueDate.toLocal().toString().split(' ')[0]}',
-                          style: const TextStyle(fontSize: 12, color: Colors.black54),
-                        )
-                      ],
-                    )
-                  ],
-                ),
-              ),
+            child: TaskRowDisplay(
+              task: task,
+              isHovered: isHovered,
+              onTap: () => _startEditing(task.id!),
             ),
           );
         },

@@ -18,7 +18,7 @@ class TaskService {
     );
 
     if (response.statusCode == 200) {
-      final List<dynamic> data = jsonDecode(response.body);
+      final List<dynamic> data = jsonDecode(utf8.decode(response.bodyBytes));
       return data.map((json) => Task.fromJson(json)).toList();
     } else {
       throw Exception('Failed to load tasks');
@@ -35,7 +35,7 @@ class TaskService {
     );
 
     if (response.statusCode == 200) {
-      return Task.fromJson(jsonDecode(response.body));
+      return Task.fromJson(jsonDecode(utf8.decode(response.bodyBytes)));
     } else {
       throw Exception('Failed to load task');
     }
@@ -55,7 +55,7 @@ class TaskService {
 
     if (response.statusCode == 201 || response.statusCode == 200) {
       // #48: Den erstellten Task aus der Antwort deserialisieren und zurückgeben.
-      return Task.fromJson(jsonDecode(response.body));
+      return Task.fromJson(jsonDecode(utf8.decode(response.bodyBytes)));
     } else {
       throw Exception('Failed to create task: ${response.body}'); // #48: Detailliertere Fehlermeldung
     }
@@ -75,7 +75,7 @@ class TaskService {
 
     if (response.statusCode == 200) {
       // #48: Den aktualisierten Task aus der Antwort deserialisieren und zurückgeben.
-      return Task.fromJson(jsonDecode(response.body));
+      return Task.fromJson(jsonDecode(utf8.decode(response.bodyBytes)));
     } else {
       throw Exception('Failed to update task: ${response.body}'); // #48: Detailliertere Fehlermeldung
     }
