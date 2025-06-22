@@ -8,6 +8,7 @@ import '../../services/project_service.dart';
 // Views
 import '../../views/dashboard_view.dart';
 import '../../views/habit_view.dart';
+import '../../views/habit_detail_view.dart';
 import '../../views/task_view.dart';
 import '../../views/project_view.dart';
 import '../../views/project_detail_view.dart';
@@ -150,6 +151,23 @@ class AppRouter {
           onItemTapped: (index) => _onItemTapped(context, index),
           child: HabitView(token: token!),
         ),
+      ),
+      GoRoute(
+        path: '/habits/:id',
+        builder: (context, state) {
+          final id = int.tryParse(state.pathParameters['id'] ?? '');
+          if (id == null) {
+            return const Scaffold(
+              body: Center(child: Text('Ungültige Habit-ID')),
+            );
+          }
+          return MainLayout(
+            selectedIndex: 3,
+            currentPath: state.uri.toString(),
+            onItemTapped: (index) => _onItemTapped(context, index),
+            child: HabitDetailView(habitId: id, token: token!),
+          );
+        },
       ),
       GoRoute(
         path: '/calendar',
