@@ -195,6 +195,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
 
                   Center(
                     child: ElevatedButton(
+                      key: const Key('signup_button'),
                       onPressed: () {
                         debugPrint('Sign Up Button gedrückt');
                         _submit();

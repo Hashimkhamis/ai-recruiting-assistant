@@ -26,6 +26,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -50,6 +51,9 @@ public class HabitControllerTest {
     private ObjectMapper objectMapper;
 
     private HabitDto sampleHabit;
+
+    private final String username = "testuser";
+    private final java.security.Principal principal = () -> username;
 
     /**
      * Initialisiert ein Beispiel-Habit-Objekt vor jedem Testlauf.
@@ -84,9 +88,9 @@ public class HabitControllerTest {
     @Test
     @DisplayName("GET /api/habits gibt Liste mit einem Habit zurück")
     void testGetAllHabits() throws Exception {
-        when(habitService.getAllHabits()).thenReturn(List.of(sampleHabit));
+        when(habitService.getAllHabitsForUser(username)).thenReturn(List.of(sampleHabit));
 
-        mockMvc.perform(get("/api/habits"))
+        mockMvc.perform(get("/api/habits").principal(principal))
                 .andExpect(status().isOk())
                 // Prüfe, dass ein Array mit genau einem Element zurückkommt
                 .andExpect(jsonPath("$", Matchers.hasSize(1)))
@@ -102,9 +106,9 @@ public class HabitControllerTest {
     @Test
     @DisplayName("GET /api/habits/{id} gibt spezifisches HabitDto zurück")
     void testGetHabitById() throws Exception {
-        when(habitService.getHabitById(1L)).thenReturn(sampleHabit);
+        when(habitService.getHabitById(1L, username)).thenReturn(sampleHabit);
 
-        mockMvc.perform(get("/api/habits/1"))
+        mockMvc.perform(get("/api/habits/1").principal(principal))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Test Habit"))
                 .andExpect(jsonPath("$.streak").value(5))
@@ -117,8 +121,8 @@ public class HabitControllerTest {
     @Test
     @DisplayName("GET /api/habits/{id} gibt 404 bei nicht existierender ID zurück")
     void testGetHabitById_notFound() throws Exception {
-        when(habitService.getHabitById(999L)).thenReturn(null);
-        mockMvc.perform(get("/api/habits/999"))
+        when(habitService.getHabitById(999L, username)).thenThrow(new RuntimeException("Habit nicht gefunden"));
+        mockMvc.perform(get("/api/habits/999").principal(principal))
                 .andExpect(status().isNotFound());
     }
 
@@ -129,13 +133,13 @@ public class HabitControllerTest {
     @Test
     @DisplayName("POST /api/habits erstellt neues Habit und gibt es zurück")
     void testCreateHabit() throws Exception {
-        when(habitService.createHabit(any(HabitDto.class))).thenReturn(sampleHabit);
+        when(habitService.createHabit(any(HabitDto.class), eq(username))).thenReturn(sampleHabit);
 
         mockMvc.perform(post("/api/habits")
+                        .principal(principal)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(sampleHabit)))
-                // Wenn der Controller 201 zurückgibt, hier auf isCreated() ändern
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.title").value("Test Habit"))
                 .andExpect(jsonPath("$.streak").value(5))
                 .andExpect(jsonPath("$.xp").value(10));
@@ -147,8 +151,9 @@ public class HabitControllerTest {
     @Test
     @DisplayName("POST /api/habits gibt 400 bei ungültigen Daten zurück")
     void testCreateHabit_invalidData() throws Exception {
-        HabitDto invalidHabit = new HabitDto(); // kein Titel, keine Beschreibung
+        HabitDto invalidHabit = new HabitDto();
         mockMvc.perform(post("/api/habits")
+                        .principal(principal)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(invalidHabit)))
                 .andExpect(status().isBadRequest());
@@ -161,9 +166,9 @@ public class HabitControllerTest {
     @Test
     @DisplayName("DELETE /api/habits/{id} löscht Habit ohne Fehler")
     void testDeleteHabit() throws Exception {
-        doNothing().when(habitService).deleteHabit(1L);
+        doNothing().when(habitService).deleteHabit(1L, username);
 
-        mockMvc.perform(delete("/api/habits/1"))
+        mockMvc.perform(delete("/api/habits/1").principal(principal))
                 .andExpect(status().isOk());
     }
 
@@ -173,8 +178,8 @@ public class HabitControllerTest {
     @Test
     @DisplayName("DELETE /api/habits/{id} gibt 404 bei nicht existierender ID zurück")
     void testDeleteHabit_notFound() throws Exception {
-        doThrow(new RuntimeException("Habit nicht gefunden")).when(habitService).deleteHabit(999L);
-        mockMvc.perform(delete("/api/habits/999"))
+        doThrow(new RuntimeException("Habit nicht gefunden")).when(habitService).deleteHabit(999L, username);
+        mockMvc.perform(delete("/api/habits/999").principal(principal))
                 .andExpect(status().isNotFound());
     }
 }

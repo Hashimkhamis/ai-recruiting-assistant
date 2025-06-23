@@ -11,8 +11,9 @@ class ProjectView extends StatefulWidget {
   final String token;
   // Callback is now optional
   final void Function(bool)? showFab;
+  final ProjectService? projectService;
 
-  const ProjectView({super.key, required this.token, this.showFab});
+  const ProjectView({super.key, required this.token, this.showFab, this.projectService});
 
   @override
   State<ProjectView> createState() => _ProjectViewState();
@@ -25,7 +26,7 @@ class _ProjectViewState extends State<ProjectView> {
   @override
   void initState() {
     super.initState();
-    _projectService = ProjectService(widget.token);
+    _projectService = widget.projectService ?? ProjectService(widget.token);
     _loadProjects();
     // Show FAB when entering the view, if the callback is provided
     if (widget.showFab != null) {
