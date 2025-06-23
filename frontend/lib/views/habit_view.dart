@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/config/responsive_config.dart';
 import '../models/habit.dart';
 import '../services/habit_service.dart';
 import '../widgets/habit_card.dart';
@@ -54,20 +55,17 @@ class _HabitViewState extends State<HabitView> {
         const Text('Habits',
             style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
         const Spacer(),
-        AppSearchBar(controller: _searchController),
-        const SizedBox(width: 16),
-        ElevatedButton.icon(
+        Expanded(
+          child: AppSearchBar(controller: _searchController),
+        ),
+        const SizedBox(width: 8),
+        IconButton(
+          icon: const Icon(Icons.add),
           onPressed: _showAddHabitDialog,
-          icon: const Icon(Icons.add, size: 18),
-          label: const Text('New Habit'),
-          style: ElevatedButton.styleFrom(
+          tooltip: 'New Habit',
+          style: IconButton.styleFrom(
             backgroundColor: const Color(0xFF6A5AE0),
             foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            minimumSize: const Size(0, 40),
           ),
         ),
       ],
@@ -164,23 +162,41 @@ class _HabitViewState extends State<HabitView> {
         break;
     }
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: _buildHabitSection('Daily Habits', dailyHabitsToShow, dailyProgress, _showAddHabitDialog),
-        ),
-        const SizedBox(width: 24),
-        Expanded(
-          child: _buildHabitSection('Weekly Habits', weeklyHabitsToShow, weeklyProgress, _showAddHabitDialog),
-        ),
-      ],
-    );
+    return LayoutBuilder(builder: (context, constraints) {
+      if (ResponsiveConfig.isMobile(context)) {
+        return SingleChildScrollView(
+          child: Column(
+            children: [
+              if (dailyHabitsToShow.isNotEmpty || _filter != 'Weekly')
+                _buildHabitSection('Daily Habits', dailyHabitsToShow, dailyProgress, _showAddHabitDialog),
+              if (dailyHabitsToShow.isNotEmpty && weeklyHabitsToShow.isNotEmpty)
+                const SizedBox(height: 24),
+              if (weeklyHabitsToShow.isNotEmpty || _filter != 'Daily')
+                _buildHabitSection('Weekly Habits', weeklyHabitsToShow, weeklyProgress, _showAddHabitDialog),
+            ],
+          ),
+        );
+      } else {
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: _buildHabitSection('Daily Habits', dailyHabitsToShow, dailyProgress, _showAddHabitDialog),
+            ),
+            const SizedBox(width: 24),
+            Expanded(
+              child: _buildHabitSection('Weekly Habits', weeklyHabitsToShow, weeklyProgress, _showAddHabitDialog),
+            ),
+          ],
+        );
+      }
+    });
   }
 
   Widget _buildHabitSection(String title, List<Habit> habits, double progress, VoidCallback onAddHabit) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
         Row(
           children: [
@@ -202,7 +218,7 @@ class _HabitViewState extends State<HabitView> {
           borderRadius: BorderRadius.circular(3),
         ),
         const SizedBox(height: 16),
-        Expanded(
+        Flexible(
           child: habits.isEmpty
               ? Center(
                   child: Column(
@@ -232,6 +248,8 @@ class _HabitViewState extends State<HabitView> {
                   ),
                 )
               : ListView.separated(
+                  shrinkWrap: true,
+                  physics: const AlwaysScrollableScrollPhysics(),
                   itemCount: habits.length,
                   itemBuilder: (context, index) {
                     final habit = habits[index];
@@ -256,54 +274,34 @@ class _HabitViewState extends State<HabitView> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildHeader(),
-          const SizedBox(height: 24),
-          _buildTabs(),
-          const SizedBox(height: 24),
-          Expanded(
-            child: FutureBuilder<List<Habit>>(
-              future: _habitsFuture,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
-                } else if (snapshot.hasError) {
-                  return Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text('Error: ${snapshot.error}'),
-                        const SizedBox(height: 16),
-                        ElevatedButton(
-                          onPressed: () {
-                            setState(() {
-                              _habitsFuture = HabitService(widget.token).fetchHabits();
-                            });
-                          },
-                          child: const Text('Retry'),
-                        ),
-                      ],
-                    ),
-                  );
-                } else {
-                  final habits = snapshot.data ?? [];
-                  print('Loaded ${habits.length} habits');
-                  
-                  if (habits.isEmpty) {
-                    // Show progress tracker sections even with no habits
-                    return _buildHabitList(habits);
-                  } else {
-                    return _buildHabitList(habits);
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: Padding(
+        padding: const EdgeInsets.all(24.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildHeader(),
+            const SizedBox(height: 24),
+            _buildTabs(),
+            const SizedBox(height: 24),
+            Expanded(
+              child: FutureBuilder<List<Habit>>(
+                future: _habitsFuture,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                  } else if (snapshot.hasError) {
+                    return Center(child: Text('Error: ${snapshot.error}'));
+                  } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                    return const Center(child: Text('No habits found.'));
                   }
-                }
-              },
+                  return _buildHabitList(snapshot.data!);
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

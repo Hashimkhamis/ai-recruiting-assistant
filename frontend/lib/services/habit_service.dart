@@ -2,14 +2,13 @@ import 'package:flutter/foundation.dart'; // kIsWeb
 import 'dart:convert'; // für jsonDecode
 import 'package:http/http.dart' as http; // für http.get
 import '/models/habit.dart';
+import '/core/config/api_config.dart';
 
 class HabitService {
   final String token;
   HabitService(this.token);
 
-  static final String baseUrl = kIsWeb
-      ? 'http://localhost:8080/api/habits'
-      : 'http://10.0.2.2:8080/api/habits'; // für Android Emulator oder Device
+  static String get baseUrl => ApiConfig.habitBaseUrl;
 
   Map<String, String> get _headers => {
     'Content-Type': 'application/json',

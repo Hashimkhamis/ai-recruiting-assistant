@@ -3,6 +3,7 @@ import 'package:flutter/gestures.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:go_router/go_router.dart';
+import '/core/config/api_config.dart';
 
 class CreateAccountScreen extends StatefulWidget {
   const CreateAccountScreen({Key? key}) : super(key: key);
@@ -34,7 +35,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
     debugPrint('Sign Up Button gedrückt');
     if (!_formKey.currentState!.validate()) return;
 
-    final url = Uri.parse('http://localhost:8080/api/auth/register');
+    final url = Uri.parse(ApiConfig.authBaseUrl + '/register');
 
     final response = await http.post(
       url,

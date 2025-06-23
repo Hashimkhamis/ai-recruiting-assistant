@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'router/app_router.dart';
+import 'core/config/app_config.dart';
 
 void main() {
   runApp(MyApp());
@@ -56,6 +57,13 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
+    // App-Konfiguration beim ersten Build initialisieren
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!AppConfig.isInitialized) {
+        AppConfig.initialize(context);
+      }
+    });
+
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       routerConfig: appRouter.router,

@@ -11,6 +11,7 @@ import '../../widgets/upcoming_task_list.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:intl/intl.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import '../core/config/responsive_config.dart';
 
 class DashboardView extends StatefulWidget {
   final String token;
@@ -34,6 +35,54 @@ class _DashboardViewState extends State<DashboardView> {
         _tasks = TaskService(widget.token).fetchTasks();
       });
     });
+  }
+
+  Widget _buildKpiSection(BuildContext context, List<Task> tasks, List<Project> projects) {
+    final completedTasks = tasks.where((t) => t.isCompleted).length;
+    final completionRate = tasks.isNotEmpty
+        ? (completedTasks / tasks.length * 100).toStringAsFixed(0)
+        : '0';
+
+    final kpiCards = [
+      KpiCard(
+        title: 'Offene Tasks',
+        value: '${tasks.length - completedTasks}',
+        icon: Icons.task_alt,
+        color: Colors.orange,
+      ),
+      KpiCard(
+        title: 'Projektabschlussrate',
+        value: '$completionRate%',
+        icon: Icons.bar_chart,
+        color: Colors.green,
+      ),
+      KpiCard(
+        title: 'Projektanzahl',
+        value: '${projects.length}',
+        icon: Icons.folder_open,
+        color: Colors.blue,
+      ),
+    ];
+
+    if (ResponsiveConfig.isMobile(context)) {
+      return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: kpiCards
+              .map((card) => Padding(
+                    padding: const EdgeInsets.only(right: UIConstants.defaultPadding),
+                    child: card,
+                  ))
+              .toList(),
+        ),
+      );
+    } else {
+      return Wrap(
+        spacing: UIConstants.defaultPadding,
+        runSpacing: UIConstants.defaultPadding,
+        children: kpiCards,
+      );
+    }
   }
 
   @override
@@ -76,12 +125,7 @@ class _DashboardViewState extends State<DashboardView> {
 
                         final highPriorityTasks =
                         tasks.where((t) => t.priority == 'HIGH').toList();
-                        final completedTasks =
-                            tasks.where((t) => t.isCompleted).length;
-                        final completionRate = tasks.isNotEmpty
-                            ? (completedTasks / tasks.length * 100).toStringAsFixed(0)
-                            : '0';
-
+                        
                         final now = DateTime.now();
 
                         final upcomingTasks = tasks
@@ -94,29 +138,7 @@ class _DashboardViewState extends State<DashboardView> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  KpiCard(
-                                    title: 'Offene Tasks',
-                                    value: '${tasks.length - completedTasks}',
-                                    icon: Icons.task_alt,
-                                    color: Colors.orange,
-                                  ),
-                                  KpiCard(
-                                    title: 'Projektabschlussrate',
-                                    value: '$completionRate%',
-                                    icon: Icons.bar_chart,
-                                    color: Colors.green,
-                                  ),
-                                  KpiCard(
-                                    title: 'Projektanzahl',
-                                    value: '${projects.length}',
-                                    icon: Icons.folder_open,
-                                    color: Colors.blue,
-                                  ),
-                                ],
-                              ),
+                              _buildKpiSection(context, tasks, projects),
                               const SizedBox(height: UIConstants.spacing * 2),
                               const Text(
                                 'Wichtige Aufgaben',

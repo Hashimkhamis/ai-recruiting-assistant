@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:frontend/main.dart';
+import '../app/app.dart';
+import '/core/config/api_config.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({Key? key}) : super(key: key);
@@ -24,7 +26,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final passwordController = TextEditingController();
 
   Future<void> login() async {
-    final url = Uri.parse('http://localhost:8080/api/auth/login');
+    final url = Uri.parse(ApiConfig.authBaseUrl + '/login');
 
     final response = await http.post(
       url,
@@ -43,7 +45,10 @@ class _LoginScreenState extends State<LoginScreen> {
       final appState = MyApp.of(context);
       await appState?.updateToken(token);
 
-      context.go('/dashboard'); // Navigation
+      // Navigation nach erfolgreichem Login
+      if (mounted) {
+        context.go('/dashboard');
+      }
     } else {
       print('Login fehlgeschlagen: ${response.body}');
       if (!mounted) return;
@@ -168,7 +173,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     text: TextSpan(
                       children: [
                         const TextSpan(
-                          text: "Don’t have an account? ",
+                          text: "Don't have an account? ",
                           style: TextStyle(color: Colors.white),
                         ),
                         WidgetSpan(
