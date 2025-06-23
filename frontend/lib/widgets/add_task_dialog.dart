@@ -3,6 +3,8 @@ import 'package:frontend/core/components/ui_constants.dart';
 import '../models/task.dart';
 import '../models/project.dart';
 import '../services/task_service.dart';
+import 'package:jwt_decoder/jwt_decoder.dart';
+import '../models/member.dart';
 
 class AddTaskDialog extends StatefulWidget {
   final Project project;
@@ -146,6 +148,21 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
                 return;
               }
 
+              //Member? ownerMember;
+              //try {
+              //  final Map<String, dynamic> decodedToken = JwtDecoder.decode(widget.token); // Token hier übergeben
+              //  final dynamic userIdOrEmail = decodedToken['userId'] ?? decodedToken['sub'];
+              //  ownerMember = widget.project.members.firstWhere(
+              //    (m) =>
+              //      (userIdOrEmail is int && m.userId == userIdOrEmail) ||
+              //      (userIdOrEmail is String && m.email == userIdOrEmail),
+              //  );
+              //} catch (_) {
+              //  ScaffoldMessenger.of(context).showSnackBar(
+              //    const SnackBar(content: Text('Du bist kein Mitglied dieses Projekts!')),
+              //  );
+              //  return;
+              //}
               final task = Task(
                 title: _titleController.text.trim(),
                 description: _descriptionController.text.trim(),
@@ -153,6 +170,7 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
                 priority: _priority,
                 dueDate: _dueDate!,
                 project: widget.project,
+                //owner: ownerMember,
               );
 
               try {

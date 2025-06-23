@@ -6,6 +6,8 @@ import com.example.projektplaner.dto.SubtaskDto;
 import com.example.projektplaner.entities.Project;
 import jakarta.validation.constraints.NotBlank;
 
+
+
 public class TaskDto {
     private Long id;
     @NotBlank(message = "Titel darf nicht leer sein")
@@ -18,6 +20,8 @@ public class TaskDto {
     private LocalDate dueDate;
     private ProjectDto project;
     private List<SubtaskDto> subtasks;
+    private MemberDto owner;
+    private List<MemberDto> assignees;
     // Getter und Setter
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -35,4 +39,8 @@ public class TaskDto {
     public void setPriority(String priority) { this.priority = priority; }
     public ProjectDto getProject() { return project; }
     public void setProject(ProjectDto project) { this.project = project; }
+    public MemberDto getOwner() { return owner; }
+    public void setOwner(MemberDto owner) { this.owner = owner; }
+    public List<MemberDto> getAssignees() { return assignees; }
+    public void setAssignees(List<MemberDto> assignees) { this.assignees = assignees; }
 } 

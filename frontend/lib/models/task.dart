@@ -1,5 +1,6 @@
 import 'package:frontend/models/project.dart';
 import 'subtask.dart';
+import 'package:frontend/models/member.dart';
 
 class Task {
   final int? id;
@@ -10,6 +11,8 @@ class Task {
   final DateTime dueDate;
   final Project project;
   final List<Subtask> subtasks;
+  final Member? owner;
+  final List<Member> assignees;
 
   Task({
     this.id,
@@ -20,9 +23,15 @@ class Task {
     required this.dueDate,
     required this.project,
     this.subtasks = const [],
+    this.owner,
+    this.assignees = const [],
   });
 
   factory Task.fromJson(Map<String, dynamic> json) {
+    List<Member> assigneesList = [];
+    if (json['assignees'] is List) {
+      assigneesList = (json['assignees'] as List<dynamic>).map((e) => Member.fromJson(e)).toList();
+    }
     return Task(
       id: json['id'],
       title: json['title'] ?? '',
@@ -42,6 +51,8 @@ class Task {
       subtasks: (json['subtasks'] as List<dynamic>?)
           ?.map((e) => Subtask.fromJson(e))
           .toList() ?? [],
+      owner: (json['owner'] != null && json['owner'] is Map<String, dynamic>) ? Member.fromJson(json['owner']) : null,
+      assignees: assigneesList,
     );
   }
 
@@ -54,6 +65,8 @@ class Task {
       'dueDate': dueDate.toIso8601String(),
       'project': project.toJson(),
       'subtasks': subtasks.map((t) => t.toJson()).toList(),
+      'owner': owner?.toJson(),
+      'assignees': assignees.map((a) => a.toJson()).toList(),
     };
 
     if (id != null) {
@@ -74,6 +87,8 @@ class Task {
     DateTime? dueDate,
     Project? project,
     List<Subtask>? subtasks,
+    Member? owner,
+    List<Member>? assignees,
   }) {
     return Task(
       id: id ?? this.id,
@@ -84,6 +99,8 @@ class Task {
       dueDate: dueDate ?? this.dueDate,
       project: project ?? this.project,
       subtasks: subtasks ?? this.subtasks,
+      owner: owner ?? this.owner,
+      assignees: assignees ?? this.assignees,
     );
   }
 }

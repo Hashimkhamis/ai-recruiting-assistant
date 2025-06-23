@@ -43,22 +43,38 @@ public class Task {
     // OneToMany-Bindung zu Subtasks. Die Initialisierung der Liste verhindert NullPointerExceptions beim Zugriff auf Unteraufgaben.
     // Dadurch können einer Task beliebig viele Subtasks zugeordnet werden, was die Strukturierung und Bearbeitung komplexer Aufgaben erleichtert.
     @OneToMany(mappedBy = "task", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Subtask> subtasks = new ArrayList<>();
+    private List<Subtask> subtasks;
+
+    @ManyToOne//(optional = true)     -> einfügen, sobald in Projekte members gespeichert werden.
+    @JoinColumn(name = "owner_id")
+    private Member owner;
+
+    @ManyToMany
+    @JoinTable(
+        name = "task_assignees",
+        joinColumns = @JoinColumn(name = "task_id"),
+        inverseJoinColumns = @JoinColumn(name = "member_id")
+    )
+    private List<Member> assignees;
 
     // Ticket #14 Projekt-, Task- und Subtask-Logik (CRUD):
     // Standard-Konstruktor für JPA und Framework-Kompatibilität.
-    public Task() {}
+    public Task() {
+        this.subtasks = new ArrayList<>();
+    }
 
     // Ticket #14 Projekt-, Task- und Subtask-Logik (CRUD):
     // Konstruktor mit Parametern, um eine Task mit allen relevanten Attributen zu initialisieren.
     // Die Subtask-Liste wird ebenfalls initialisiert, um spätere NullPointerExceptions zu vermeiden.
-    public Task(String title, String description, LocalDate dueDate, String priority, Status status, Project project) {
+    public Task(String title, String description, LocalDate dueDate, String priority, Status status, Project project, Member owner, List<Member> assignees) {
         this.title = title;
         this.description = description;
         this.dueDate = dueDate;
         this.priority = priority;
         this.status = status;
         this.project = project;
+        this.owner = owner;
+        this.assignees = assignees = new ArrayList<>();
         this.subtasks = new ArrayList<>();
     }
 

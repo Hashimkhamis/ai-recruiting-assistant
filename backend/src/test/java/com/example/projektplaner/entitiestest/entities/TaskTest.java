@@ -6,15 +6,25 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 
 // Ticket #28 Tests schreiben für alle Entities
 public class TaskTest {
 
+    private final Project project = new Project("Testprojekt", "Beschreibung", LocalDate.now(), LocalDate.now());
+    private final User ownerUser = new User("Max", "Mustermann", "max@test.de", "pw");
+    private final Member owner = new Member(ownerUser, project, Role.OWNER);
+
+    public TaskTest() {
+        ownerUser.setVorname("Max");
+        ownerUser.setNachname("Mustermann");
+        ownerUser.setEmail("max@test.de");
+    }
+
     // Ticket #28 Tests schreiben für alle Entities
     @Test
     void testKonstruktorUndGetter() {
-        Project project = new Project("Testprojekt", "Beschreibung", LocalDate.now(), LocalDate.now());
-        Task task = new Task("Titel", "Beschreibung", LocalDate.of(2025,6,1),"HIGH",Status.TODO, project);
+        Task task = new Task("Titel", "Beschreibung", LocalDate.of(2025,6,1),"HIGH",Status.TODO, project, owner, new ArrayList<>());
         // null, weil ID automatisch generiert wird, wenn die Task in DB gespeichert wird.
         assertNull(task.getId());
         assertEquals("Titel", task.getTitle());
@@ -27,24 +37,24 @@ public class TaskTest {
     // Ticket #28 Tests schreiben für alle Entities
     @Test
     void testSetter() {
-        Task task = new Task();
+        Task task = new Task("Titel", "Beschreibung", LocalDate.of(2025,6,1),"HIGH",Status.TODO, project, owner, new ArrayList<>());
         task.setId(2L);
         task.setTitle("Neuer Titel");
         task.setDescription("Neue Beschreibung");
         task.setStatus(Status.IN_PROGRESS);
-        Project project = new Project("Projekt2", "Desc", LocalDate.now(), LocalDate.now());
-        task.setProject(project);
+        Project project2 = new Project("Projekt2", "Desc", LocalDate.now(), LocalDate.now());
+        task.setProject(project2);
         assertEquals(2L, task.getId());
         assertEquals("Neuer Titel", task.getTitle());
         assertEquals("Neue Beschreibung", task.getDescription());
         assertEquals(Status.IN_PROGRESS, task.getStatus());
-        assertEquals(project, task.getProject());
+        assertEquals(project2, task.getProject());
     }
 
     // Ticket #28 Tests schreiben für alle Entities
     @Test
     void testSubtaskAssoziation() {
-        Task task = new Task();
+        Task task = new Task("Titel", "Beschreibung", LocalDate.of(2025,6,1),"HIGH",Status.TODO, project, owner, new ArrayList<>());
         Subtask sub1 = new Subtask("Sub1", "Desc1", Status.TODO, task);
         Subtask sub2 = new Subtask("Sub2", "Desc2", Status.TODO, task);
         task.getSubtasks().add(sub1);

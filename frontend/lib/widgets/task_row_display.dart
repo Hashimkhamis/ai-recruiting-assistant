@@ -86,6 +86,24 @@ class TaskRowDisplay extends StatelessWidget {
                     ),
                   ),
                   const Spacer(),
+                  if (task.owner != null) ...[
+                    Icon(Icons.person, size: 16, color: Colors.black54),
+                    const SizedBox(width: 4),
+                    Text(
+                      task.owner!.fullName,
+                      style: const TextStyle(fontSize: 12, color: Colors.black54),
+                    ),
+                    const SizedBox(width: 12),
+                  ],
+                  if (task.assignees.isNotEmpty) ...[
+                    Icon(Icons.group, size: 16, color: Colors.black54),
+                    const SizedBox(width: 4),
+                    Text(
+                      '${task.assignees.length} Bearbeiter',
+                      style: const TextStyle(fontSize: 12, color: Colors.black54),
+                    ),
+                    const SizedBox(width: 12),
+                  ],
                   Text(
                     'Due: ${task.dueDate.toLocal().toString().split(' ')[0]}',
                     style: const TextStyle(fontSize: 12, color: Colors.black54),

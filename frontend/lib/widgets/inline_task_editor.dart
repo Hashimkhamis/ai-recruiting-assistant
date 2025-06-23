@@ -138,7 +138,24 @@ class _InlineTaskEditorState extends State<InlineTaskEditor> {
               ),
               onFieldSubmitted: (_) => _saveTask(),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
+            if (widget.task.owner != null)
+              Row(
+                children: [
+                  const Icon(Icons.person, size: 16, color: Colors.black54),
+                  const SizedBox(width: 4),
+                  Text('Owner: ${widget.task.owner!.fullName}', style: TextStyle(fontSize: 12, color: Colors.black54)),
+                ],
+              ),
+            if (widget.task.assignees.isNotEmpty)
+              Row(
+                children: [
+                  const Icon(Icons.group, size: 16, color: Colors.black54),
+                  const SizedBox(width: 4),
+                  Text('Bearbeiter: ${widget.task.assignees.map((a) => a.fullName).join(", ")}', style: TextStyle(fontSize: 12, color: Colors.black54)),
+                ],
+              ),
+            const SizedBox(height: 8),
             
             // Beschreibung
             TextFormField(

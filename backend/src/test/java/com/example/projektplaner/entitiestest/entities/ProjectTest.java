@@ -10,6 +10,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -55,8 +56,13 @@ public class ProjectTest {
     @Transactional
     void testTaskAssoziation() {
         Project project = new Project();
-        Task task1 = new Task("Task1", "Desc1", LocalDate.of(2025, 6, 1), "HIGH", Status.TODO, project);
-        Task task2 = new Task("Task2", "Desc2", LocalDate.of(2025, 6, 1), "HIGH", Status.TODO, project);
+        User ownerUser = new User("Max", "Mustermann", "max@test.de", "pw");
+        ownerUser.setVorname("Max");
+        ownerUser.setNachname("Mustermann");
+        ownerUser.setEmail("max@test.de");
+        Member owner = new Member(ownerUser, project, Role.OWNER);
+        Task task1 = new Task("Task1", "Desc1", LocalDate.of(2025, 6, 1), "HIGH", Status.TODO, project, owner, new ArrayList<>());
+        Task task2 = new Task("Task2", "Desc2", LocalDate.of(2025, 6, 1), "HIGH", Status.TODO, project, owner, new ArrayList<>());
         project.getTasks().add(task1);
         project.getTasks().add(task2);
         assertEquals(2, project.getTasks().size());

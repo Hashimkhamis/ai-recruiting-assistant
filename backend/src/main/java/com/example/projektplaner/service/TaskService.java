@@ -3,12 +3,15 @@ package com.example.projektplaner.service;
 import com.example.projektplaner.dto.ProjectDto;
 import com.example.projektplaner.dto.SubtaskDto;
 import com.example.projektplaner.dto.TaskDto;
+import com.example.projektplaner.dto.MemberDto;
 import com.example.projektplaner.entities.Status;
 import com.example.projektplaner.entities.Subtask;
 import com.example.projektplaner.entities.Task;
+import com.example.projektplaner.entities.Member;
 import com.example.projektplaner.repository.ProjectRepository;
 import com.example.projektplaner.repository.SubtaskRepository;
 import com.example.projektplaner.repository.TaskRepository;
+import com.example.projektplaner.repository.MemberRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -24,14 +27,16 @@ public class TaskService {
 
     private final TaskRepository taskRepository;
     private final ProjectRepository projectRepository;
+    private final MemberRepository memberRepository;
 
     @Autowired
     public SubtaskRepository subtaskRepository;
 
     @Autowired
-    public TaskService(TaskRepository taskRepository, ProjectRepository projectRepository) {
+    public TaskService(TaskRepository taskRepository, ProjectRepository projectRepository, MemberRepository memberRepository) {
         this.taskRepository = taskRepository;
         this.projectRepository = projectRepository;
+        this.memberRepository = memberRepository;
     }
 
     public List<TaskDto> getAllTasks() {
@@ -72,6 +77,15 @@ public class TaskService {
         existing.setStatus(Status.valueOf(dto.getStatus()));
         existing.setDueDate(dto.getDueDate());
         existing.setProject(projectRepository.findById(dto.getProject().getId()).orElseThrow());
+        if (dto.getOwner() != null) {
+            existing.setOwner(memberRepository.findById(dto.getOwner().getId()).orElse(null));
+        }
+        if (dto.getAssignees() != null) {
+            existing.setAssignees(dto.getAssignees().stream()
+                .map(a -> memberRepository.findById(a.getId()).orElse(null))
+                .filter(m -> m != null)
+                .toList());
+        }
 
         if (dto.getSubtasks() != null) {
             List<Subtask> updatedSubtasks = dto.getSubtasks().stream()
@@ -112,10 +126,14 @@ public class TaskService {
         dto.setProject(projectDto);
 
         dto.setSubtasks(task.getSubtasks().stream().map(this::convertSubtaskToDto).toList());
-
+        if (task.getOwner() != null) {
+            dto.setOwner(mapToMemberDto(task.getOwner()));
+        }
+        if (task.getAssignees() != null) {
+            dto.setAssignees(task.getAssignees().stream().map(this::mapToMemberDto).toList());
+        }
         return dto;
     }
-
 
     private Task convertToEntity(TaskDto dto) {
         Task task = new Task();
@@ -129,6 +147,15 @@ public class TaskService {
         task.setStatus(Status.valueOf(dto.getStatus()));
         task.setDueDate(dto.getDueDate());
         task.setProject(projectRepository.findById(dto.getProject().getId()).orElseThrow());
+        if (dto.getOwner() != null) {
+            task.setOwner(memberRepository.findById(dto.getOwner().getId()).orElse(null));
+        }
+        if (dto.getAssignees() != null) {
+            task.setAssignees(dto.getAssignees().stream()
+                .map(a -> memberRepository.findById(a.getId()).orElse(null))
+                .filter(m -> m != null)
+                .toList());
+        }
 
         if (dto.getSubtasks() != null) {
             List<Subtask> subtasks = dto.getSubtasks().stream()
@@ -159,5 +186,17 @@ public class TaskService {
         subtask.setStatus(Status.valueOf(dto.getStatus()));
         subtask.setTask(task);
         return subtask;
+    }
+
+    private MemberDto mapToMemberDto(Member member) {
+        MemberDto dto = new MemberDto();
+        dto.setId(member.getId());
+        dto.setProjectId(member.getProject().getId());
+        dto.setUserId(member.getUser().getId());
+        dto.setVorname(member.getUser().getVorname());
+        dto.setNachname(member.getUser().getNachname());
+        dto.setEmail(member.getUser().getEmail());
+        dto.setRole(member.getRole().name());
+        return dto;
     }
 }

@@ -41,7 +41,10 @@ public class    MemberRepositoryTest {
     @Transactional
     @Rollback(false)
     public void testCreateMember() {
-        User user = new User("Sabine", "Keller", "sabine.keller@example.com", "password");
+        User user = new User("Max", "Mustermann", "max@test.de", "pw");
+        user.setVorname("Max");
+        user.setNachname("Mustermann");
+        user.setEmail("max@test.de");
         userRepository.save(user);
 
         Project project = new Project("Projekt A", "Beschreibung", LocalDate.now(), LocalDate.now());

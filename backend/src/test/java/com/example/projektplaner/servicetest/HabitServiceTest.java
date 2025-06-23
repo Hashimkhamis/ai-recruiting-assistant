@@ -43,6 +43,16 @@ class HabitServiceTest {
         Habit habit = new Habit();
         habit.setId(1L);
         habit.setTitle("Test");
+        com.example.projektplaner.entities.User user = new com.example.projektplaner.entities.User("Max", "Mustermann", "max@test.de", "pw");
+        user.setVorname("Max");
+        user.setNachname("Mustermann");
+        user.setEmail("max@test.de");
+        com.example.projektplaner.entities.Project project = new com.example.projektplaner.entities.Project();
+        project.setId(100L);
+        project.setTitle("Testprojekt");
+        com.example.projektplaner.entities.Member member = new com.example.projektplaner.entities.Member(user, project, com.example.projektplaner.entities.Role.OWNER);
+        habit.setMember(member);
+        habit.setCompletions(new java.util.ArrayList<>());
         when(habitRepository.findAll()).thenReturn(List.of(habit));
         List<HabitDto> result = habitService.getAllHabitsForUser(username);
         assertEquals(1, result.size());
@@ -68,6 +78,16 @@ class HabitServiceTest {
         Habit habit = new Habit();
         habit.setId(2L);
         habit.setTitle("H2");
+        com.example.projektplaner.entities.User user = new com.example.projektplaner.entities.User("Max", "Mustermann", "max@test.de", "pw");
+        user.setVorname("Max");
+        user.setNachname("Mustermann");
+        user.setEmail("max@test.de");
+        com.example.projektplaner.entities.Project project = new com.example.projektplaner.entities.Project();
+        project.setId(100L);
+        project.setTitle("Testprojekt");
+        com.example.projektplaner.entities.Member member = new com.example.projektplaner.entities.Member(user, project, com.example.projektplaner.entities.Role.OWNER);
+        habit.setMember(member);
+        habit.setCompletions(new java.util.ArrayList<>());
         when(habitRepository.findById(2L)).thenReturn(Optional.of(habit));
         HabitDto dto = habitService.getHabitById(2L, username);
         assertNotNull(dto);
@@ -93,6 +113,16 @@ class HabitServiceTest {
         Habit saved = new Habit();
         saved.setId(5L);
         saved.setTitle("Neu");
+        com.example.projektplaner.entities.User user = new com.example.projektplaner.entities.User("Max", "Mustermann", "max@test.de", "pw");
+        user.setVorname("Max");
+        user.setNachname("Mustermann");
+        user.setEmail("max@test.de");
+        com.example.projektplaner.entities.Project project = new com.example.projektplaner.entities.Project();
+        project.setId(100L);
+        project.setTitle("Testprojekt");
+        com.example.projektplaner.entities.Member member = new com.example.projektplaner.entities.Member(user, project, com.example.projektplaner.entities.Role.OWNER);
+        saved.setMember(member);
+        saved.setCompletions(new java.util.ArrayList<>());
         when(habitRepository.save(any(Habit.class))).thenReturn(saved);
         HabitDto result = habitService.createHabit(dto, username);
         assertEquals(5L, result.getId());
@@ -124,6 +154,7 @@ class HabitServiceTest {
     void completeHabit_addsCompletion() {
         Habit habit = new Habit();
         habit.setId(10L);
+        habit.setCompletions(new java.util.ArrayList<>());
         when(habitRepository.findById(10L)).thenReturn(Optional.of(habit));
         when(habitRepository.save(any(Habit.class))).thenReturn(habit);
 
@@ -144,6 +175,7 @@ class HabitServiceTest {
         Habit habit = new Habit();
         habit.setId(11L);
         habit.setFrequency("daily");
+        habit.setCompletions(new java.util.ArrayList<>());
         when(habitRepository.findById(11L)).thenReturn(Optional.of(habit));
         when(habitRepository.save(any(Habit.class))).thenReturn(habit);
         LocalDate date = LocalDate.of(2024, 6, 1);
@@ -168,6 +200,7 @@ class HabitServiceTest {
         Habit habit = new Habit();
         habit.setId(13L);
         habit.setFrequency("daily");
+        habit.setCompletions(new java.util.ArrayList<>());
         LocalDate date = LocalDate.of(2024, 6, 3);
         habit.getCompletions().add(new com.example.projektplaner.entities.HabitCompletion(habit, date));
         when(habitRepository.findById(13L)).thenReturn(Optional.of(habit));
@@ -183,6 +216,7 @@ class HabitServiceTest {
     void removeHabitCompletionForDate_removesCompletion() {
         Habit habit = new Habit();
         habit.setId(14L);
+        habit.setCompletions(new java.util.ArrayList<>());
         LocalDate date = LocalDate.of(2024, 6, 4);
         habit.getCompletions().add(new com.example.projektplaner.entities.HabitCompletion(habit, date));
         when(habitRepository.findById(14L)).thenReturn(Optional.of(habit));
