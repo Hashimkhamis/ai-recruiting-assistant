@@ -30,6 +30,7 @@ public class HabitService {
         // For now, return all habits since we can't filter by member
         // This is a temporary workaround until the database structure is updated
         return habitRepository.findAll().stream()
+                .peek(h -> h.recalculateStreak())
                 .map(this::convertToDto)
                 .collect(Collectors.toList());
     }
@@ -38,6 +39,7 @@ public class HabitService {
     public HabitDto getHabitById(Long id, String username) {
         Habit habit = habitRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Habit not found"));
+        habit.recalculateStreak();
         return convertToDto(habit);
     }
 
@@ -46,6 +48,8 @@ public class HabitService {
         // Create habit without member relationship for now
         Habit habit = convertToEntity(dto);
         Habit savedHabit = habitRepository.save(habit);
+        savedHabit.recalculateStreak();
+        habitRepository.save(savedHabit);
         return convertToDto(savedHabit);
     }
 
@@ -63,6 +67,8 @@ public class HabitService {
         
         HabitCompletion completion = new HabitCompletion(habit, LocalDate.now());
         habit.getCompletions().add(completion);
+        habitRepository.save(habit);
+        habit.recalculateStreak();
         habitRepository.save(habit);
     }
 
@@ -86,6 +92,8 @@ public class HabitService {
             HabitCompletion completion = new HabitCompletion(habit, date);
             habit.getCompletions().add(completion);
             habitRepository.save(habit);
+            habit.recalculateStreak();
+            habitRepository.save(habit);
         }
     }
 
@@ -97,14 +105,40 @@ public class HabitService {
         // Find and remove the completion for the specific date
         habit.getCompletions().removeIf(completion -> completion.getCompletionDate().equals(date));
         habitRepository.save(habit);
+        habit.recalculateStreak();
+        habitRepository.save(habit);
+    }
+
+    @Transactional
+    public HabitDto updateHabit(Long id, HabitDto dto, String username) {
+        Habit habit = habitRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Habit not found"));
+        // Optionally: check if habit.getMember().getUser().getEmail().equals(username)
+        boolean frequencyChanged = !habit.getFrequency().equalsIgnoreCase(dto.getFrequency());
+        habit.setTitle(dto.getTitle());
+        habit.setDescription(dto.getDescription());
+        habit.setFrequency(dto.getFrequency());
+        if (frequencyChanged) {
+            if ("weekly".equalsIgnoreCase(dto.getFrequency())) {
+                // Keep only completions that are Mondays
+                habit.getCompletions().removeIf(c -> c.getCompletionDate().getDayOfWeek().getValue() != 1);
+            }
+            // If changing to daily, keep all completions (no action needed)
+        }
+        habit.recalculateStreak();
+        Habit updatedHabit = habitRepository.save(habit);
+        return convertToDto(updatedHabit);
     }
 
     private HabitDto convertToDto(Habit habit) {
+        habit.recalculateStreak(); // Ensure up-to-date
+        System.out.println("[DEBUG] Mapping streak to DTO: " + habit.getStreak() + " for habit " + habit.getTitle());
         HabitDto dto = new HabitDto();
         dto.setId(habit.getId());
         dto.setTitle(habit.getTitle());
         dto.setDescription(habit.getDescription());
         dto.setFrequency(habit.getFrequency());
+        dto.setStreak(habit.getStreak());
         dto.setCompletionDates(habit.getCompletions().stream()
                 .map(HabitCompletion::getCompletionDate)
                 .collect(Collectors.toList()));

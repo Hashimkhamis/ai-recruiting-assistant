@@ -129,8 +129,13 @@ class _HabitViewState extends State<HabitView> {
   }
 
   Widget _buildHabitList(List<Habit> habits) {
-    final dailyHabits = habits.where((h) => h.frequency.toLowerCase() == 'daily').toList();
-    final weeklyHabits = habits.where((h) => h.frequency.toLowerCase() == 'weekly').toList();
+    // Filter habits by search query (name only, case-insensitive)
+    final filteredHabits = _searchQuery.isEmpty
+        ? habits
+        : habits.where((h) => h.title.toLowerCase().contains(_searchQuery.toLowerCase())).toList();
+
+    final dailyHabits = filteredHabits.where((h) => h.frequency.toLowerCase() == 'daily').toList();
+    final weeklyHabits = filteredHabits.where((h) => h.frequency.toLowerCase() == 'weekly').toList();
 
     final int dailyCompletedCount =
         dailyHabits.where((h) => _isCompletedToday(h)).length;
