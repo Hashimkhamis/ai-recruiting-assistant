@@ -17,7 +17,6 @@ class RightSidebar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: 300,
-      height: double.infinity,
       color: UIConstants.backgroundSidebar,
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(16),

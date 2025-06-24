@@ -18,6 +18,7 @@ public class HabitCompletion {
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "habit_id")
+    @lombok.ToString.Exclude
     private Habit habit;
 
     @Column(nullable = false)

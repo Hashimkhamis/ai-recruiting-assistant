@@ -87,7 +87,38 @@ public class TaskService {
 
         existing.setTitle(dto.getTitle());
         existing.setDescription(dto.getDescription());
-        existing.setPriority(dto.getPriorityObject());
+        
+        // MERGED: Enhanced priority handling supporting both TaskPriority and Priority enum
+        if (dto.getPriorityObject() != null) {
+            // Use TaskPriority object if available (your system)
+            existing.setPriority(dto.getPriorityObject());
+        } else if (dto.getPriority() != null) {
+            // Convert Priority enum string to TaskPriority (their system)
+            try {
+                switch (dto.getPriority().toUpperCase()) {
+                    case "DRINGEND_WICHTIG":
+                        existing.setPriority(new com.example.projektplaner.entities.TaskPriority(true, true));
+                        break;
+                    case "DRINGEND_NICHT_WICHTIG":
+                        existing.setPriority(new com.example.projektplaner.entities.TaskPriority(true, false));
+                        break;
+                    case "NICHT_DRINGEND_WICHTIG":
+                        existing.setPriority(new com.example.projektplaner.entities.TaskPriority(false, true));
+                        break;
+                    case "NICHT_DRINGEND_NICHT_WICHTIG":
+                        existing.setPriority(new com.example.projektplaner.entities.TaskPriority(false, false));
+                        break;
+                    default:
+                        existing.setPriority(new com.example.projektplaner.entities.TaskPriority(false, false));
+                }
+            } catch (Exception e) {
+                existing.setPriority(new com.example.projektplaner.entities.TaskPriority(false, false));
+            }
+        } else {
+            // Default priority
+            existing.setPriority(new com.example.projektplaner.entities.TaskPriority(false, false));
+        }
+        
         existing.setStatus(Status.valueOf(dto.getStatus()));
         existing.setDueDate(dto.getDueDate());
         
@@ -102,13 +133,16 @@ public class TaskService {
         if (dto.getOwner() != null) {
             existing.setOwner(memberRepository.findById(dto.getOwner().getId()).orElse(null));
         }
+        // Änderung Leif 24.06., Grund: Listen-Fix für modifizierbare Listen (Assignees)
         if (dto.getAssignees() != null) {
-            existing.setAssignees(dto.getAssignees().stream()
-                .map(a -> memberRepository.findById(a.getId()).orElse(null))
-                .filter(m -> m != null)
-                .toList());
+            existing.setAssignees(new java.util.ArrayList<>(
+                dto.getAssignees().stream()
+                    .map(a -> memberRepository.findById(a.getId()).orElse(null))
+                    .filter(m -> m != null)
+                    .toList()
+            ));
         }
-
+        // Änderung Leif 24.06., Grund: Listen-Fix für modifizierbare Listen (Subtasks)
         if (dto.getSubtasks() != null) {
             List<Subtask> updatedSubtasks = dto.getSubtasks().stream()
                     .map(subtaskDto -> {
@@ -123,8 +157,7 @@ public class TaskService {
                         subtask.setTask(existing);
                         return subtask;
                     }).toList();
-
-            existing.setSubtasks(updatedSubtasks);
+            existing.setSubtasks(new java.util.ArrayList<>(updatedSubtasks));
         }
 
         Task saved = taskRepository.save(existing);
@@ -136,7 +169,10 @@ public class TaskService {
         dto.setId(task.getId());
         dto.setTitle(task.getTitle());
         dto.setDescription(task.getDescription());
-        dto.setPriority(task.getPriority());
+        // MERGED: Handle both TaskPriority and Priority enum in DTO conversion
+        if (task.getPriority() != null) {
+            dto.setPriority(task.getPriority()); // Use TaskPriority setter
+        }
         dto.setStatus(task.getStatus().name());
         dto.setDueDate(task.getDueDate());
 
@@ -206,10 +242,17 @@ public class TaskService {
         if (dto.getId() != null && dto.getId() != 0) {
             task.setId(dto.getId());
         }
-
         task.setTitle(dto.getTitle());
         task.setDescription(dto.getDescription());
-        task.setPriority(dto.getPriorityObject());
+        
+        // MERGED: Handle priority setting for new tasks
+        if (dto.getPriorityObject() != null) {
+            task.setPriority(dto.getPriorityObject());
+        } else {
+            // Default priority for new tasks
+            task.setPriority(new com.example.projektplaner.entities.TaskPriority(false, false));
+        }
+        
         task.setStatus(Status.valueOf(dto.getStatus()));
         task.setDueDate(dto.getDueDate());
         
@@ -230,14 +273,12 @@ public class TaskService {
                 .filter(m -> m != null)
                 .toList());
         }
-
         if (dto.getSubtasks() != null) {
             List<Subtask> subtasks = dto.getSubtasks().stream()
                     .map(stDto -> convertDtoToSubtask(stDto, task))
                     .collect(Collectors.toList());
             task.setSubtasks(subtasks);
         }
-
         return task;
     }
 

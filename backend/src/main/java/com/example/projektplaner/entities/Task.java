@@ -23,7 +23,12 @@ import java.util.HashSet;
  * - Enhanced status calculation based on dependencies
  * - Simplified role-based access (OWNER/MEMBER)
  *
- * @author Justin, Hashim  
+ * PRIORITY SYSTEM: Enhanced Eisenhower Matrix
+ * - Uses TaskPriority class for flexibility (urgent/important booleans)
+ * - Supports Priority enum for compatibility and German labels
+ * - Automatic conversion between both systems
+ *
+ * @author Justin, Hashim, Team  
  * @version Juni 2025
  */
 @Data
@@ -40,8 +45,9 @@ public class Task {
     private LocalDate dueDate;
     
     /**
-     * NEW: Eisenhower Matrix priority system
-     * Replaces simple string priority with urgent/important boolean combinations
+     * Enhanced Eisenhower Matrix priority system
+     * Uses flexible TaskPriority class with urgent/important boolean combinations
+     * Supports conversion to/from Priority enum for compatibility
      */
     @Embedded
     private TaskPriority priority;
@@ -153,12 +159,12 @@ public class Task {
         this.comments = new ArrayList<>();
     }
 
-    // Friends' constructor with member system - preserved
-    public Task(String title, String description, LocalDate dueDate, String priorityString, Status status, Project project, Member owner, List<Member> assignees) {
+    // Friends' constructor with member system and Priority enum - preserved and enhanced
+    public Task(String title, String description, LocalDate dueDate, Priority priority, Status status, Project project, Member owner, List<Member> assignees) {
         this.title = title;
         this.description = description;
         this.dueDate = dueDate;
-        this.priority = convertStringToPriority(priorityString);
+        this.priority = new TaskPriority(priority); // Convert Priority enum to TaskPriority
         this.status = status;
         this.project = project;
         this.owner = owner;
@@ -190,20 +196,39 @@ public class Task {
      * Helper method to convert old string priorities to new TaskPriority
      */
     private TaskPriority convertStringToPriority(String priorityString) {
-        if (priorityString == null) {
+        if (priorityString == null || priorityString.trim().isEmpty()) {
             return new TaskPriority();
         }
         
-        switch (priorityString.toUpperCase()) {
-            case "HIGH":
-                return new TaskPriority(true, true); // urgent + important
-            case "MEDIUM":
-                return new TaskPriority(false, true); // important only
-            case "LOW":
-                return new TaskPriority(false, false); // neither
-            default:
-                return new TaskPriority();
+        String lower = priorityString.toLowerCase().trim();
+        
+        // Try to match common priority strings
+        if (lower.contains("urgent") && lower.contains("important")) {
+            return new TaskPriority(true, true);
+        } else if (lower.contains("urgent")) {
+            return new TaskPriority(true, false);
+        } else if (lower.contains("important")) {
+            return new TaskPriority(false, true);
+        } else if (lower.contains("low") || lower.contains("none")) {
+            return new TaskPriority(false, false);
         }
+        
+        // Default fallback
+        return new TaskPriority();
+    }
+    
+    /**
+     * Convenience method to get Priority enum from TaskPriority
+     */
+    public Priority getPriorityEnum() {
+        return this.priority != null ? this.priority.toPriorityEnum() : Priority.NICHT_DRINGEND_NICHT_WICHTIG;
+    }
+    
+    /**
+     * Convenience method to set priority using Priority enum
+     */
+    public void setPriorityEnum(Priority priority) {
+        this.priority = new TaskPriority(priority);
     }
 
     /**

@@ -6,6 +6,7 @@ import lombok.Data;
 /**
  * Task priority based on Eisenhower Matrix with urgent/important dimensions.
  * Validates that combinations are logically valid (not both urgent and not urgent).
+ * Now includes conversion support for Priority enum compatibility.
  * 
  * Valid combinations:
  * - urgent=true, important=true (Do First)
@@ -43,7 +44,51 @@ public class TaskPriority {
     }
     
     /**
-     * Get display name for the priority combination
+     * Constructor from Priority enum
+     */
+    public TaskPriority(Priority priority) {
+        if (priority != null) {
+            switch (priority) {
+                case DRINGEND_WICHTIG:
+                    this.urgent = true;
+                    this.important = true;
+                    break;
+                case DRINGEND_NICHT_WICHTIG:
+                    this.urgent = true;
+                    this.important = false;
+                    break;
+                case NICHT_DRINGEND_WICHTIG:
+                    this.urgent = false;
+                    this.important = true;
+                    break;
+                case NICHT_DRINGEND_NICHT_WICHTIG:
+                    this.urgent = false;
+                    this.important = false;
+                    break;
+            }
+        } else {
+            this.urgent = false;
+            this.important = false;
+        }
+    }
+    
+    /**
+     * Convert to Priority enum
+     */
+    public Priority toPriorityEnum() {
+        if (urgent && important) {
+            return Priority.DRINGEND_WICHTIG;
+        } else if (urgent && !important) {
+            return Priority.DRINGEND_NICHT_WICHTIG;
+        } else if (!urgent && important) {
+            return Priority.NICHT_DRINGEND_WICHTIG;
+        } else {
+            return Priority.NICHT_DRINGEND_NICHT_WICHTIG;
+        }
+    }
+    
+    /**
+     * Get display name for the priority combination (German)
      */
     public String getDisplayName() {
         if (urgent && important) {
@@ -54,6 +99,21 @@ public class TaskPriority {
             return "Wichtig";  
         } else {
             return "Nicht dringend & Nicht wichtig";
+        }
+    }
+    
+    /**
+     * Get English display name for exception messages
+     */
+    public String getDisplayNameEnglish() {
+        if (urgent && important) {
+            return "Urgent & Important";
+        } else if (urgent && !important) {
+            return "Urgent";
+        } else if (!urgent && important) {
+            return "Important";  
+        } else {
+            return "Not urgent & Not important";
         }
     }
     

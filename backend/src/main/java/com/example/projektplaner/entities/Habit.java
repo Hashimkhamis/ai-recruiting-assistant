@@ -37,7 +37,8 @@ public class Habit {
     @JoinColumn(name = "member_id", nullable = true)
     private Member member; // Member, der das Habit besitzt
 
-    @OneToMany(mappedBy = "habit", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "habit", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @lombok.ToString.Exclude
     private List<HabitCompletion> completions;
 
     private String title; // Name des Habits (z.B. "Joggen")
@@ -150,6 +151,49 @@ public class Habit {
      */
     public boolean hasValidTitle() {
         return title != null && !title.trim().isEmpty();
+    }
+
+    /**
+     * Recalculates the streak based on completions and frequency.
+     * For daily: counts consecutive days up to today.
+     * For weekly: counts consecutive weeks (Mondays) up to this week.
+     */
+    public void recalculateStreak() {
+        if (completions == null || completions.isEmpty()) {
+            this.streak = 0;
+            return;
+        }
+        if ("weekly".equalsIgnoreCase(this.frequency)) {
+            java.util.Set<LocalDate> mondays = completions.stream()
+                .map(HabitCompletion::getCompletionDate)
+                .filter(date -> date.getDayOfWeek() == java.time.DayOfWeek.MONDAY)
+                .collect(java.util.stream.Collectors.toSet());
+            int streak = 0;
+            LocalDate today = LocalDate.now();
+            LocalDate lastCompletedMonday = mondays.stream()
+                .filter(monday -> !monday.isAfter(today))
+                .max(LocalDate::compareTo)
+                .orElse(null);
+            if (lastCompletedMonday != null) {
+                LocalDate currentMonday = lastCompletedMonday;
+                while (mondays.contains(currentMonday)) {
+                    streak++;
+                    currentMonday = currentMonday.minusWeeks(1);
+                }
+            }
+            this.streak = streak;
+        } else {
+            // Daily streak: consecutive days up to today
+            java.util.Set<LocalDate> days = completions.stream()
+                .map(HabitCompletion::getCompletionDate)
+                .collect(java.util.stream.Collectors.toSet());
+            int streak = 0;
+            LocalDate today = LocalDate.now();
+            while (days.contains(today.minusDays(streak))) {
+                streak++;
+            }
+            this.streak = streak;
+        }
     }
 
 }

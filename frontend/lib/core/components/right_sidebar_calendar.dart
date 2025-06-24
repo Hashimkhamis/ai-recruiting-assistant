@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import '../../models/project.dart';
 
 typedef IntSetCallback = void Function(Set<int>);
@@ -35,73 +36,383 @@ class RightSidebarCalendar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('Einstellungen', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
-        const SizedBox(height: 16),
+    return Container(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Mini Calendar
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: SfDateRangePicker(
+                headerHeight: 40,
+                headerStyle: const DateRangePickerHeaderStyle(
+                  backgroundColor: Colors.transparent,
+                  textAlign: TextAlign.center,
+                  textStyle: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
+                  ),
+                ),
+                monthViewSettings: DateRangePickerMonthViewSettings(
+                  dayFormat: 'EEE',
+                  viewHeaderStyle: DateRangePickerViewHeaderStyle(
+                    backgroundColor: Colors.grey.shade50,
+                    textStyle: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.grey.shade700,
+                    ),
+                  ),
+                ),
+                selectionMode: DateRangePickerSelectionMode.single,
+                selectionColor: Colors.blue,
+                todayHighlightColor: Colors.blue,
+                view: DateRangePickerView.month,
+                showNavigationArrow: true,
+              ),
+            ),
+          ),
 
-        // --- Projekt-Filter ---
-        const Text('Projekte anzeigen', style: TextStyle(fontWeight: FontWeight.bold)),
-        ...projects.map((p) {
-          final id = p.id!;
-          return CheckboxListTile(
-            value: selectedProjectIds.contains(id),
-            title: Text(p.title),
-            secondary: Container(width: 12, height: 12, decoration: BoxDecoration(color: p.color, shape: BoxShape.circle)),
-            dense: true,
-            controlAffinity: ListTileControlAffinity.leading,
-            onChanged: (v) {
-              final newSet = Set<int>.from(selectedProjectIds);
-              if (v == true) newSet.add(id); else newSet.remove(id);
-              onProjectFilterChanged(newSet);
-            },
-          );
-        }).toList(),
-        const Divider(),
+          const SizedBox(height: 24),
 
-        // --- Status-Filter ---
-        const Text('Status filtern', style: TextStyle(fontWeight: FontWeight.bold)),
-        ...allStatuses.map((s) {
-          return CheckboxListTile(
-            value: selectedStatuses.contains(s),
-            title: Text(s),
-            dense: true,
-            controlAffinity: ListTileControlAffinity.leading,
-            onChanged: (v) {
-              final newSet = Set<String>.from(selectedStatuses);
-              if (v == true) newSet.add(s); else newSet.remove(s);
-              onStatusFilterChanged(newSet);
-            },
-          );
-        }).toList(),
-        const Divider(),
+          // My Calendars Section
+          _SectionHeader(
+            title: 'My Calendars',
+            onAddPressed: () {},
+          ),
+          const SizedBox(height: 12),
 
-        // --- Prioritäts-Filter ---
-        const Text('Priorität filtern', style: TextStyle(fontWeight: FontWeight.bold)),
-        ...allPriorities.map((p) {
-          return CheckboxListTile(
-            value: selectedPriorities.contains(p),
-            title: Text(p),
-            dense: true,
-            controlAffinity: ListTileControlAffinity.leading,
-            onChanged: (v) {
-              final newSet = Set<String>.from(selectedPriorities);
-              if (v == true) newSet.add(p); else newSet.remove(p);
-              onPriorityFilterChanged(newSet);
-            },
-          );
-        }).toList(),
-        const Divider(),
+          // Project Calendars
+          ...projects.map((project) {
+            final id = project.id!;
+            final isSelected = selectedProjectIds.contains(id);
 
-        // --- Google-Kalender ---
-        SwitchListTile(
-          value: showGoogle,
-          title: const Text('Google-Termine anzeigen'),
-          dense: true,
-          onChanged: onShowGoogleChanged,
+            return _CalendarItem(
+              title: project.title,
+              color: project.color,
+              isSelected: isSelected,
+              onToggle: () {
+                final newSet = Set<int>.from(selectedProjectIds);
+                if (isSelected) {
+                  newSet.remove(id);
+                } else {
+                  newSet.add(id);
+                }
+                onProjectFilterChanged(newSet);
+              },
+            );
+          }).toList(),
+
+          // Google Calendar Toggle
+          if (showGoogle)
+            _CalendarItem(
+              title: 'Google Calendar',
+              color: const Color(0xFF4285F4),
+              isSelected: showGoogle,
+              onToggle: () => onShowGoogleChanged(!showGoogle),
+              icon: Icons.cloud,
+            ),
+
+          const SizedBox(height: 24),
+
+          // Categories Section
+          _SectionHeader(title: 'Categories'),
+          const SizedBox(height: 12),
+
+          // Status Categories
+          _CategorySection(
+            items: allStatuses.map((status) => _CategoryItem(
+              label: _formatStatusLabel(status),
+              color: _getStatusColor(status),
+              isSelected: selectedStatuses.contains(status),
+              onToggle: () {
+                final newSet = Set<String>.from(selectedStatuses);
+                if (selectedStatuses.contains(status)) {
+                  newSet.remove(status);
+                } else {
+                  newSet.add(status);
+                }
+                onStatusFilterChanged(newSet);
+              },
+            )).toList(),
+          ),
+
+          const SizedBox(height: 16),
+
+          // Priority Categories
+          _CategorySection(
+            items: allPriorities.map((priority) => _CategoryItem(
+              label: _formatPriorityLabel(priority),
+              color: _getPriorityColor(priority),
+              isSelected: selectedPriorities.contains(priority),
+              onToggle: () {
+                final newSet = Set<String>.from(selectedPriorities);
+                if (selectedPriorities.contains(priority)) {
+                  newSet.remove(priority);
+                } else {
+                  newSet.add(priority);
+                }
+                onPriorityFilterChanged(newSet);
+              },
+            )).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _formatStatusLabel(String status) {
+    switch (status) {
+      case 'TODO':
+        return 'To Do';
+      case 'IN_PROGRESS':
+        return 'In Progress';
+      case 'DONE':
+        return 'Done';
+      default:
+        return status;
+    }
+  }
+
+  String _formatPriorityLabel(String priority) {
+    switch (priority) {
+      case 'LOW':
+        return 'Low';
+      case 'MEDIUM':
+        return 'Medium';
+      case 'HIGH':
+        return 'High';
+      default:
+        return priority;
+    }
+  }
+
+  Color _getStatusColor(String status) {
+    switch (status) {
+      case 'TODO':
+        return Colors.orange;
+      case 'IN_PROGRESS':
+        return Colors.blue;
+      case 'DONE':
+        return Colors.green;
+      default:
+        return Colors.grey;
+    }
+  }
+
+  Color _getPriorityColor(String priority) {
+    switch (priority) {
+      case 'LOW':
+        return Colors.grey;
+      case 'MEDIUM':
+        return Colors.amber;
+      case 'HIGH':
+        return Colors.red;
+      default:
+        return Colors.grey;
+    }
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  final String title;
+  final VoidCallback? onAddPressed;
+
+  const _SectionHeader({
+    required this.title,
+    this.onAddPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: Colors.black87,
+          ),
         ),
-      ]),
+        if (onAddPressed != null)
+          IconButton(
+            icon: const Icon(Icons.add, size: 20),
+            onPressed: onAddPressed,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
+            color: Colors.grey.shade600,
+          ),
+      ],
+    );
+  }
+}
+
+class _CalendarItem extends StatelessWidget {
+  final String title;
+  final Color color;
+  final bool isSelected;
+  final VoidCallback onToggle;
+  final IconData? icon;
+
+  const _CalendarItem({
+    required this.title,
+    required this.color,
+    required this.isSelected,
+    required this.onToggle,
+    this.icon,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onToggle,
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+        child: Row(
+          children: [
+            Checkbox(
+              value: isSelected,
+              onChanged: (_) => onToggle(),
+              activeColor: color,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(4),
+              ),
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            const SizedBox(width: 8),
+            if (icon != null) ...[
+              Icon(icon, size: 16, color: color),
+              const SizedBox(width: 8),
+            ] else ...[
+              Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: color,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 12),
+            ],
+            Expanded(
+              child: Text(
+                title,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: isSelected ? Colors.black87 : Colors.grey.shade600,
+                  fontWeight: isSelected ? FontWeight.w500 : FontWeight.normal,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CategorySection extends StatelessWidget {
+  final List<_CategoryItem> items;
+
+  const _CategorySection({required this.items});
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: items.map((item) => _CategoryChip(
+        label: item.label,
+        color: item.color,
+        isSelected: item.isSelected,
+        onToggle: item.onToggle,
+      )).toList(),
+    );
+  }
+}
+
+class _CategoryItem {
+  final String label;
+  final Color color;
+  final bool isSelected;
+  final VoidCallback onToggle;
+
+  _CategoryItem({
+    required this.label,
+    required this.color,
+    required this.isSelected,
+    required this.onToggle,
+  });
+}
+
+class _CategoryChip extends StatelessWidget {
+  final String label;
+  final Color color;
+  final bool isSelected;
+  final VoidCallback onToggle;
+
+  const _CategoryChip({
+    required this.label,
+    required this.color,
+    required this.isSelected,
+    required this.onToggle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onToggle,
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: isSelected ? color.withOpacity(0.2) : Colors.grey.shade100,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isSelected ? color : Colors.grey.shade300,
+            width: 1,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(
+                color: color,
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                color: isSelected ? color : Colors.grey.shade700,
+                fontWeight: isSelected ? FontWeight.w500 : FontWeight.normal,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

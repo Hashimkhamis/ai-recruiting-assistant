@@ -24,7 +24,7 @@ public class TaskTest {
     // Ticket #28 Tests schreiben für alle Entities
     @Test
     void testKonstruktorUndGetter() {
-        Task task = new Task("Titel", "Beschreibung", LocalDate.of(2025,6,1),"HIGH",Status.TODO, project, owner, new ArrayList<>());
+        Task task = new Task("Titel", "Beschreibung", LocalDate.of(2025,6,1), Priority.DRINGEND_WICHTIG, Status.TODO, project, owner, new ArrayList<>());
         // null, weil ID automatisch generiert wird, wenn die Task in DB gespeichert wird.
         assertNull(task.getId());
         assertEquals("Titel", task.getTitle());
@@ -37,7 +37,7 @@ public class TaskTest {
     // Ticket #28 Tests schreiben für alle Entities
     @Test
     void testSetter() {
-        Task task = new Task("Titel", "Beschreibung", LocalDate.of(2025,6,1),"HIGH",Status.TODO, project, owner, new ArrayList<>());
+        Task task = new Task("Titel", "Beschreibung", LocalDate.of(2025,6,1), Priority.DRINGEND_WICHTIG, Status.TODO, project, owner, new ArrayList<>());
         task.setId(2L);
         task.setTitle("Neuer Titel");
         task.setDescription("Neue Beschreibung");
@@ -54,10 +54,16 @@ public class TaskTest {
     // Ticket #28 Tests schreiben für alle Entities
     @Test
     void testSubtaskAssoziation() {
+<<<<<<< HEAD
         Task task = new Task("Titel", "Beschreibung", LocalDate.of(2025,6,1),"HIGH",Status.TODO, project, owner, new ArrayList<>());
         // Updated constructor: title, description, owner (User), task
         Subtask sub1 = new Subtask("Sub1", "Desc1", ownerUser, task);
         Subtask sub2 = new Subtask("Sub2", "Desc2", ownerUser, task);
+=======
+        Task task = new Task("Titel", "Beschreibung", LocalDate.of(2025,6,1), Priority.DRINGEND_WICHTIG, Status.TODO, project, owner, new ArrayList<>());
+        Subtask sub1 = new Subtask("Sub1", "Desc1", Status.TODO, task);
+        Subtask sub2 = new Subtask("Sub2", "Desc2", Status.TODO, task);
+>>>>>>> origin/lrbranch1habits
         task.getSubtasks().add(sub1);
         task.getSubtasks().add(sub2);
         assertEquals(2, task.getSubtasks().size());

@@ -16,11 +16,16 @@ public class SubtaskTest {
         ownerUser.setNachname("Mustermann");
         ownerUser.setEmail("max@test.de");
         Member owner = new Member(ownerUser, project, Role.OWNER);
+<<<<<<< HEAD
         Task task = new Task("Task für Subtask", "Beschreibung", java.time.LocalDate.now(), "HIGH", Status.TODO, project, owner, new java.util.ArrayList<>());
         
         // Updated constructor: title, description, owner (User), task
         Subtask subtask = new Subtask("Sub1", "Beschreibung", ownerUser, task);
         
+=======
+        Task task = new Task("Task für Subtask", "Beschreibung", java.time.LocalDate.now(), Priority.DRINGEND_WICHTIG, Status.TODO, project, owner, new java.util.ArrayList<>());
+        Subtask subtask = new Subtask("Sub1", "Beschreibung", Status.TODO, task);
+>>>>>>> origin/lrbranch1habits
         assertNull(subtask.getId());
         assertEquals("Sub1", subtask.getTitle());
         assertEquals("Beschreibung", subtask.getDescription());

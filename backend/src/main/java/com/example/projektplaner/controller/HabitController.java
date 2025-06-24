@@ -93,4 +93,14 @@ public class HabitController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
         }
     }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<HabitDto> updateHabit(@PathVariable Long id, @Valid @RequestBody HabitDto habitDto, Principal principal) {
+        try {
+            HabitDto updated = habitService.updateHabit(id, habitDto, principal.getName());
+            return ResponseEntity.ok(updated);
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+    }
 } 

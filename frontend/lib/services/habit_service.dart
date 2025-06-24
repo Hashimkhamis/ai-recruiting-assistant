@@ -106,4 +106,18 @@ class HabitService {
       throw Exception('Failed to remove habit completion for date. Status code: ${response.statusCode}, Body: ${response.body}');
     }
   }
+
+  Future<Habit> updateHabit(int id, Map<String, dynamic> habitData) async {
+    final url = '$baseUrl/$id';
+    final response = await http.put(
+      Uri.parse(url),
+      headers: _headers,
+      body: jsonEncode(habitData),
+    );
+    if (response.statusCode == 200) {
+      return Habit.fromJson(jsonDecode(response.body));
+    } else {
+      throw Exception('Failed to update habit. Status code: ${response.statusCode}, Body: ${response.body}');
+    }
+  }
 }

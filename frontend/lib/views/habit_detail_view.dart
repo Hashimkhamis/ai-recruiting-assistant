@@ -99,12 +99,30 @@ class _HabitDetailViewState extends State<HabitDetailView> {
     return streak;
   }
 
-  double _calculateCompletionRate(List<DateTime> dates) {
-    if (dates.isEmpty) return 0.0;
-    final firstCompletion = dates.reduce((a,b) => a.isBefore(b) ? a : b);
-    final daysSinceStart = DateTime.now().difference(firstCompletion).inDays + 1;
-    if (daysSinceStart <= 0) return 0.0;
-    return dates.length / daysSinceStart;
+  double _calculateMonthlyCompletionRate(List<DateTime> dates, DateTime month, String frequency) {
+    final year = month.year;
+    final monthNum = month.month;
+    if (frequency.toLowerCase() == 'weekly') {
+      // Find all Mondays in this month
+      int mondaysInMonth = 0;
+      DateTime firstDay = DateTime(year, monthNum, 1);
+      DateTime lastDay = DateTime(year, monthNum + 1, 0);
+      for (DateTime d = firstDay;
+          !d.isAfter(lastDay);
+          d = d.add(const Duration(days: 1))) {
+        if (d.weekday == DateTime.monday) mondaysInMonth++;
+      }
+      if (mondaysInMonth == 0) return 0.0;
+      final completedMondays = dates.where((d) =>
+        d.year == year && d.month == monthNum && d.weekday == DateTime.monday).length;
+      return completedMondays / mondaysInMonth;
+    } else {
+      // Daily: percent of days in month completed
+      int daysInMonth = DateUtils.getDaysInMonth(year, monthNum);
+      if (daysInMonth == 0) return 0.0;
+      final completedDays = dates.where((d) => d.year == year && d.month == monthNum).map((d) => d.day).toSet().length;
+      return completedDays / daysInMonth;
+    }
   }
 
   String _calculateBestDay(List<DateTime> dates) {
@@ -159,8 +177,8 @@ class _HabitDetailViewState extends State<HabitDetailView> {
     }
 
     final habit = _habit!;
-    final streak = _calculateStreak(habit.completionDates);
-    final completionRate = _calculateCompletionRate(habit.completionDates);
+    final streak = habit.streak;
+    final completionRate = _calculateMonthlyCompletionRate(habit.completionDates, _calendarMonth, habit.frequency);
     final bestDay = _calculateBestDay(habit.completionDates);
 
     return SingleChildScrollView(
@@ -185,7 +203,22 @@ class _HabitDetailViewState extends State<HabitDetailView> {
                 backgroundColor: Colors.greenAccent,
               ),
               const Spacer(),
-              OutlinedButton(onPressed: () {}, child: const Text('Edit')),
+              OutlinedButton(
+                onPressed: () async {
+                  if (_habit == null) return;
+                  final updated = await showDialog<bool>(
+                    context: context,
+                    builder: (context) => EditHabitDialog(
+                      token: widget.token,
+                      habit: _habit!,
+                    ),
+                  );
+                  if (updated == true) {
+                    _fetchHabitData();
+                  }
+                },
+                child: const Text('Edit'),
+              ),
               const SizedBox(width: 8),
               ElevatedButton(
                 onPressed: () => _deleteHabit(context, habit.id),
@@ -197,7 +230,7 @@ class _HabitDetailViewState extends State<HabitDetailView> {
           const SizedBox(height: 24),
           
           // Completion Rate
-          Text('${(completionRate * 100).toStringAsFixed(0)}% Completion rate', style: const TextStyle(fontWeight: FontWeight.bold)),
+          Text('${(completionRate * 100).toStringAsFixed(0)}% Completion rate (for ${DateFormat.yMMM().format(_calendarMonth)})', style: const TextStyle(fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
           LinearProgressIndicator(
             value: completionRate,
@@ -247,7 +280,7 @@ class _HabitDetailViewState extends State<HabitDetailView> {
             habitId: habit.id,
             token: widget.token,
             frequency: habit.frequency,
-            onCompletionChanged: (date) => _refreshHabit(date),
+            onCompletionChanged: (date) => _fetchHabitData(),
           ),
         ],
       ),
@@ -287,6 +320,109 @@ class _HabitDetailViewState extends State<HabitDetailView> {
           );
         }
       }
+    }
+  }
+}
+
+class EditHabitDialog extends StatefulWidget {
+  final String token;
+  final Habit habit;
+  const EditHabitDialog({super.key, required this.token, required this.habit});
+
+  @override
+  State<EditHabitDialog> createState() => _EditHabitDialogState();
+}
+
+class _EditHabitDialogState extends State<EditHabitDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late String _title;
+  late String _description;
+  late String _frequency;
+  bool _isLoading = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _title = widget.habit.title;
+    _description = widget.habit.description;
+    _frequency = widget.habit.frequency[0].toUpperCase() + widget.habit.frequency.substring(1).toLowerCase();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Edit Habit'),
+      content: Form(
+        key: _formKey,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                initialValue: _title,
+                decoration: const InputDecoration(labelText: 'Name'),
+                validator: (value) => value == null || value.isEmpty ? 'Please enter a name' : null,
+                onSaved: (value) => _title = value ?? '',
+              ),
+              TextFormField(
+                initialValue: _description,
+                decoration: const InputDecoration(labelText: 'Description'),
+                validator: (value) => value == null || value.isEmpty ? 'Please enter a description' : null,
+                onSaved: (value) => _description = value ?? '',
+              ),
+              DropdownButtonFormField<String>(
+                value: _frequency,
+                decoration: const InputDecoration(labelText: 'Frequency'),
+                items: const [
+                  DropdownMenuItem(value: 'Daily', child: Text('Daily')),
+                  DropdownMenuItem(value: 'Weekly', child: Text('Weekly')),
+                ],
+                onChanged: (value) => setState(() => _frequency = value ?? 'Daily'),
+              ),
+              if (_error != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8.0),
+                  child: Text(_error!, style: const TextStyle(color: Colors.red)),
+                ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _isLoading ? null : () => Navigator.of(context).pop(false),
+          child: const Text('Cancel'),
+        ),
+        ElevatedButton(
+          onPressed: _isLoading ? null : _submit,
+          child: _isLoading ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Save'),
+        ),
+      ],
+    );
+  }
+
+  void _submit() async {
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+    _formKey.currentState!.save();
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+    try {
+      await HabitService(widget.token).updateHabit(widget.habit.id, {
+        'title': _title,
+        'description': _description,
+        'frequency': _frequency.toLowerCase(),
+      });
+      if (mounted) Navigator.of(context).pop(true);
+    } catch (e) {
+      setState(() {
+        _isLoading = false;
+        _error = 'Failed to update habit';
+      });
     }
   }
 } 

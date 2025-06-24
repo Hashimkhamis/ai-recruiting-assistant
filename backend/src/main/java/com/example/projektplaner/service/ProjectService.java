@@ -134,7 +134,7 @@ public class ProjectService {
         dto.setTitle(task.getTitle());
         dto.setDescription(task.getDescription());
         dto.setDueDate(task.getDueDate());
-        dto.setPriority(task.getPriority());
+        dto.setPriority(task.getPriority() != null ? task.getPriority().name() : "NICHT_DRINGEND_NICHT_WICHTIG");
         dto.setStatus(task.getStatus().name());
         return dto;
     }

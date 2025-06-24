@@ -6,6 +6,7 @@ import '../models/habit.dart';
 import '../services/habit_service.dart';
 import '../widgets/habit_card.dart';
 import '../core/components/app_search_bar.dart';
+import '../widgets/modern_habit_dialog.dart';
 
 class HabitView extends StatefulWidget {
   final String token;
@@ -40,11 +41,11 @@ class _HabitViewState extends State<HabitView> {
   }
 
   void _showAddHabitDialog() async {
-    final result = await showDialog<bool>(
+    final result = await showModernHabitDialog(
       context: context,
-      builder: (context) => AddHabitDialog(token: widget.token),
+      token: widget.token,
     );
-    if (result == true) {
+    if (result != null) {
       setState(() {
         _habitsFuture = HabitService(widget.token).fetchHabits();
       });
@@ -120,6 +121,179 @@ class _HabitViewState extends State<HabitView> {
     }
 
     return filtered;
+  }
+
+  Future<void> _onToggleHabit(Habit habit, bool isCompleted) async {
+    if (isCompleted) {
+      try {
+        await HabitService(widget.token).completeHabit(habit.id);
+        setState(() {
+          _habitsFuture = HabitService(widget.token).fetchHabits();
+        });
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Error completing habit: $e')),
+          );
+        }
+      }
+    }
+  }
+
+  Widget _buildHabitList(List<Habit> habits) {
+    // Apply filters
+    final filteredHabits = _filterHabits(habits);
+
+    final dailyHabits = filteredHabits.where((h) => h.frequency.toLowerCase() == 'daily').toList();
+    final weeklyHabits = filteredHabits.where((h) => h.frequency.toLowerCase() == 'weekly').toList();
+
+    final int dailyCompletedCount =
+        dailyHabits.where((h) => _isCompletedToday(h)).length;
+    final double dailyProgress =
+        dailyHabits.isEmpty ? 0.0 : dailyCompletedCount / dailyHabits.length;
+
+    final int weeklyCompletedCount =
+        weeklyHabits.where((h) => _isCompletedToday(h)).length;
+    final double weeklyProgress = weeklyHabits.isEmpty
+        ? 0.0
+        : weeklyCompletedCount / weeklyHabits.length;
+
+    List<Habit> dailyHabitsToShow;
+    List<Habit> weeklyHabitsToShow;
+
+    switch (_filter) {
+      case 'Daily':
+        dailyHabitsToShow = dailyHabits;
+        weeklyHabitsToShow = <Habit>[];
+        break;
+      case 'Weekly':
+        dailyHabitsToShow = <Habit>[];
+        weeklyHabitsToShow = weeklyHabits;
+        break;
+      case 'All':
+      default:
+        dailyHabitsToShow = dailyHabits;
+        weeklyHabitsToShow = weeklyHabits;
+        break;
+    }
+
+    return CustomScrollView(
+      slivers: [
+        if (dailyHabitsToShow.isNotEmpty) ...[
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Row(
+                children: [
+                  Text(
+                    'Daily Habits',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const Spacer(),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      '${(dailyProgress * 100).round()}% Complete',
+                      style: TextStyle(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SliverList(
+            delegate: SliverChildBuilderDelegate(
+              (context, index) {
+                final habit = dailyHabitsToShow[index];
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  child: HabitCard(
+                    habit: habit,
+                    onToggle: _onToggleHabit,
+                  ),
+                );
+              },
+              childCount: dailyHabitsToShow.length,
+            ),
+          ),
+        ],
+        if (weeklyHabitsToShow.isNotEmpty) ...[
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Row(
+                children: [
+                  Text(
+                    'Weekly Habits',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const Spacer(),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      '${(weeklyProgress * 100).round()}% Complete',
+                      style: TextStyle(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SliverList(
+            delegate: SliverChildBuilderDelegate(
+              (context, index) {
+                final habit = weeklyHabitsToShow[index];
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  child: HabitCard(
+                    habit: habit,
+                    onToggle: _onToggleHabit,
+                  ),
+                );
+              },
+              childCount: weeklyHabitsToShow.length,
+            ),
+          ),
+        ],
+        if (dailyHabitsToShow.isEmpty && weeklyHabitsToShow.isEmpty)
+          SliverFillRemaining(
+            child: _buildEmptyState(),
+          ),
+      ],
+    );
+  }
+
+  bool _isCompletedToday(Habit habit) {
+    if (habit.completionDates == null) return false;
+    final today = DateTime.now();
+    return habit.completionDates!.any((date) =>
+        date.year == today.year &&
+        date.month == today.month &&
+        date.day == today.day);
   }
 
   Widget _buildEmptyState() {
@@ -239,25 +413,7 @@ class _HabitViewState extends State<HabitView> {
               if (habits.isEmpty) {
                 return _buildEmptyState();
               }
-              return ListView.builder(
-                padding: const EdgeInsets.all(16),
-                itemCount: habits.length,
-                itemBuilder: (context, index) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: HabitCard(
-                      habit: habits[index],
-                      isCompleted: false, // TODO: Implement completion check
-                      onToggle: (bool? value) {
-                        // TODO: Implement habit completion toggle
-                        setState(() {
-                          _habitsFuture = HabitService(widget.token).fetchHabits();
-                        });
-                      },
-                    ),
-                  );
-                },
-              );
+              return _buildHabitList(habits);
             },
           ),
         ),
@@ -289,27 +445,7 @@ class _HabitViewState extends State<HabitView> {
                 if (habits.isEmpty) {
                   return _buildEmptyState();
                 }
-                return GridView.builder(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 3,
-                    crossAxisSpacing: 16,
-                    mainAxisSpacing: 16,
-                    childAspectRatio: 1.2,
-                  ),
-                  itemCount: habits.length,
-                  itemBuilder: (context, index) {
-                    return HabitCard(
-                      habit: habits[index],
-                      isCompleted: false, // TODO: Implement completion check
-                      onToggle: (bool? value) {
-                        // TODO: Implement habit completion toggle
-                        setState(() {
-                          _habitsFuture = HabitService(widget.token).fetchHabits();
-                        });
-                      },
-                    );
-                  },
-                );
+                return _buildHabitList(habits);
               },
             ),
           ),

@@ -61,8 +61,8 @@ public class ProjectTest {
         ownerUser.setNachname("Mustermann");
         ownerUser.setEmail("max@test.de");
         Member owner = new Member(ownerUser, project, Role.OWNER);
-        Task task1 = new Task("Task1", "Desc1", LocalDate.of(2025, 6, 1), "HIGH", Status.TODO, project, owner, new ArrayList<>());
-        Task task2 = new Task("Task2", "Desc2", LocalDate.of(2025, 6, 1), "HIGH", Status.TODO, project, owner, new ArrayList<>());
+        Task task1 = new Task("Task1", "Desc1", LocalDate.of(2025, 6, 1), Priority.DRINGEND_WICHTIG, Status.TODO, project, owner, new ArrayList<>());
+        Task task2 = new Task("Task2", "Desc2", LocalDate.of(2025, 6, 1), Priority.DRINGEND_WICHTIG, Status.TODO, project, owner, new ArrayList<>());
         project.getTasks().add(task1);
         project.getTasks().add(task2);
         assertEquals(2, project.getTasks().size());
