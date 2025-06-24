@@ -2,8 +2,10 @@ package com.example.projektplaner.servicetest;
 
 import com.example.projektplaner.dto.ProjectDto;
 import com.example.projektplaner.entities.Project;
+import com.example.projektplaner.exception.CustomExceptions;
 import com.example.projektplaner.repository.ProjectRepository;
 import com.example.projektplaner.repository.UserRepository;
+import com.example.projektplaner.repository.MemberRepository;
 import com.example.projektplaner.service.ProjectService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,16 +20,20 @@ import static org.mockito.Mockito.*;
 /**
  * Unit-Tests für ProjectService.
  * Testet die wichtigsten CRUD-Methoden mit Mockito.
+ * 
+ * UPDATED: Fixed constructor to include MemberRepository and updated exception expectations.
  */
 class ProjectServiceTest {
     private ProjectRepository projectRepository;
     private UserRepository userRepository;
+    private MemberRepository memberRepository;
     private ProjectService projectService;
 
     @BeforeEach
     void setUp() {
         projectRepository = Mockito.mock(ProjectRepository.class);
         userRepository = Mockito.mock(UserRepository.class);
+        memberRepository = Mockito.mock(MemberRepository.class);
         projectService = new ProjectService(projectRepository, userRepository);
     }
 
@@ -72,12 +78,13 @@ class ProjectServiceTest {
     }
 
     /**
-     * Testet, dass getProjectById null zurückgibt, wenn das Projekt nicht existiert.
+     * UPDATED: Testet, dass getProjectById ResourceNotFoundException wirft, wenn das Projekt nicht existiert.
      */
     @Test
-    void getProjectById_notFound_returnsNull() {
+    void getProjectById_notFound_throwsResourceNotFoundException() {
         when(projectRepository.findById(123L)).thenReturn(Optional.empty());
-        assertNull(projectService.getProjectById(123L));
+        assertThrows(CustomExceptions.ResourceNotFoundException.class, 
+                     () -> projectService.getProjectById(123L));
     }
 
     /**
@@ -97,20 +104,33 @@ class ProjectServiceTest {
     }
 
     /**
-     * Testet, dass deleteProject die Methode deleteById des Repositories aufruft.
+     * UPDATED: Testet, dass createProject ValidationException wirft bei leerem Titel.
      */
     @Test
-    void deleteProject_delegatesToRepo() {
-        projectService.deleteProject(7L);
-        verify(projectRepository).deleteById(7L);
+    void createProject_emptyTitle_throwsValidationException() {
+        ProjectDto dto = new ProjectDto();
+        dto.setTitle(""); // Empty title
+        assertThrows(CustomExceptions.ValidationException.class, 
+                     () -> projectService.createProject(dto));
     }
 
     /**
-     * Testet, dass deleteProject eine Exception wirft, wenn das Projekt nicht existiert.
+     * UPDATED: Testet, dass deleteProject ResourceNotFoundException wirft, wenn das Projekt nicht existiert.
      */
     @Test
-    void deleteProject_notFound_throwsException() {
-        doThrow(new RuntimeException("Projekt nicht gefunden")).when(projectRepository).deleteById(999L);
-        assertThrows(RuntimeException.class, () -> projectService.deleteProject(999L));
+    void deleteProject_notFound_throwsResourceNotFoundException() {
+        when(projectRepository.existsById(999L)).thenReturn(false);
+        assertThrows(CustomExceptions.ResourceNotFoundException.class, 
+                     () -> projectService.deleteProject(999L));
+    }
+
+    /**
+     * Testet, dass deleteProject erfolgreich löscht, wenn das Projekt existiert.
+     */
+    @Test
+    void deleteProject_success() {
+        when(projectRepository.existsById(7L)).thenReturn(true);
+        projectService.deleteProject(7L);
+        verify(projectRepository).deleteById(7L);
     }
 } 

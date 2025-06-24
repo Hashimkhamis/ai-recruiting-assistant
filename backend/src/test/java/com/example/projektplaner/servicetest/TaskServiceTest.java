@@ -3,9 +3,11 @@ package com.example.projektplaner.servicetest;
 import com.example.projektplaner.dto.TaskDto;
 import com.example.projektplaner.entities.Task;
 import com.example.projektplaner.entities.Status;
+import com.example.projektplaner.exception.CustomExceptions;
 import com.example.projektplaner.repository.ProjectRepository;
 import com.example.projektplaner.repository.SubtaskRepository;
 import com.example.projektplaner.repository.TaskRepository;
+import com.example.projektplaner.repository.UserRepository;
 import com.example.projektplaner.service.TaskService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,11 +21,12 @@ import static org.mockito.Mockito.*;
 
 /**
  * Unit-Tests für TaskService.
- * Testet die wichtigsten CRUD-Methoden mit Mockito.
+ * UPDATED: Fixed constructor to include UserRepository and updated exception expectations.
  */
 class TaskServiceTest {
     private TaskRepository taskRepository;
     private ProjectRepository projectRepository;
+    private UserRepository userRepository;
     private SubtaskRepository subtaskRepository;
     private TaskService taskService;
 
@@ -31,8 +34,9 @@ class TaskServiceTest {
     void setUp() {
         taskRepository = Mockito.mock(TaskRepository.class);
         projectRepository = Mockito.mock(ProjectRepository.class);
+        userRepository = Mockito.mock(UserRepository.class);
         subtaskRepository = Mockito.mock(SubtaskRepository.class);
-        taskService = new TaskService(taskRepository, projectRepository);
+        taskService = new TaskService(taskRepository, projectRepository, userRepository);
         taskService.subtaskRepository = subtaskRepository; // Feld ist public
     }
 
@@ -87,7 +91,7 @@ class TaskServiceTest {
     }
 
     /**
-     * Testet, dass getTaskById null zurückgibt, wenn die Task nicht existiert.
+     * UPDATED: Testet, dass getTaskById null zurückgibt, wenn die Task nicht existiert.
      */
     @Test
     void getTaskById_notFound_returnsNull() {
@@ -102,6 +106,7 @@ class TaskServiceTest {
     void createTask_savesAndReturnsDto() {
         TaskDto dto = new TaskDto();
         dto.setTitle("Neu");
+        dto.setDescription("Test description");
         dto.setStatus("TODO"); // Status setzen
         com.example.projektplaner.dto.ProjectDto projectDto = new com.example.projektplaner.dto.ProjectDto();
         projectDto.setId(100L);
@@ -123,6 +128,17 @@ class TaskServiceTest {
     }
 
     /**
+     * UPDATED: Testet, dass createTask ValidationException wirft bei leerem Titel.
+     */
+    @Test
+    void createTask_emptyTitle_throwsValidationException() {
+        TaskDto dto = new TaskDto();
+        dto.setTitle(""); // Empty title
+        assertThrows(CustomExceptions.ValidationException.class, 
+                     () -> taskService.createTask(dto));
+    }
+
+    /**
      * Testet, dass deleteTask die Methode delete des Repositories aufruft,
      * wenn die Task existiert.
      */
@@ -137,11 +153,12 @@ class TaskServiceTest {
     }
 
     /**
-     * Testet, dass deleteTask eine Exception wirft, wenn die Task nicht existiert.
+     * UPDATED: Testet, dass deleteTask ResourceNotFoundException wirft, wenn die Task nicht existiert.
      */
     @Test
-    void deleteTask_notFound_throwsException() {
+    void deleteTask_notFound_throwsResourceNotFoundException() {
         when(taskRepository.findById(999L)).thenReturn(Optional.empty());
-        assertThrows(RuntimeException.class, () -> taskService.deleteTask(999L));
+        assertThrows(CustomExceptions.ResourceNotFoundException.class, 
+                     () -> taskService.deleteTask(999L));
     }
 } 

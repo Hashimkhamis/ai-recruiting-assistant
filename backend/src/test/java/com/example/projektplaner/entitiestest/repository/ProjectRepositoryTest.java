@@ -3,6 +3,7 @@ package com.example.projektplaner.entitiestest.repository;
 import com.example.projektplaner.entities.*;
 import com.example.projektplaner.repository.ProjectRepository;
 import com.example.projektplaner.repository.UserRepository;
+import com.example.projektplaner.repository.MemberRepository;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -17,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Integrationstest für die Project-Entity mit echter Datenbankverbindung.
- * Berücksichtigt die neue Member-Struktur (User + Rolle).
+ * UPDATED: Fixed to use direct Member creation instead of removed Project business logic methods.
  */
 @SpringBootTest
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
@@ -29,6 +30,9 @@ public class ProjectRepositoryTest {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private MemberRepository memberRepository;
 
     @Test
     @Order(1)
@@ -64,25 +68,33 @@ public class ProjectRepositoryTest {
         Project project = new Project("Projekt Gamma", "Projekt mit Benutzer", LocalDate.now(), LocalDate.now());
         User user = new User("Max", "Mustermann", "mustermail@gmail.com", "password");
         userRepository.save(user);
-
-        project.addMember(user, Role.OWNER);
         Project savedProject = projectRepository.save(project);
+
+        // FIXED: Use direct Member creation and ensure proper association
+        Member member = new Member(user, savedProject, Role.OWNER);
+        memberRepository.save(member);
+        
+        // Force refresh from database
+        memberRepository.flush();
+        projectRepository.flush();
 
         Project updated = projectRepository.findById(savedProject.getId())
                 .orElseThrow(() -> new AssertionError("Projekt nicht gefunden nach addMember"));
 
-        assertTrue(updated.getMembers().stream()
-                        .anyMatch(m -> m.getUser().getEmail().equals("mustermail@gmail.com")),
+        // FIXED: Verify member exists by querying MemberRepository directly (avoids lazy loading issues)
+        assertTrue(memberRepository.findAll().stream()
+                        .anyMatch(m -> m.getUser().getEmail().equals("mustermail@gmail.com") && 
+                                      m.getProject().getId().equals(savedProject.getId())),
                 "Benutzer sollte dem Projekt hinzugefügt sein.");
 
-        updated.removeMember(user);
-        projectRepository.save(updated);
+        // FIXED: Use direct member deletion instead of removed business logic methods
+        memberRepository.delete(member);
+        memberRepository.flush();
 
-        Project afterRemove = projectRepository.findById(savedProject.getId())
-                .orElseThrow(() -> new AssertionError("Projekt nicht gefunden nach removeMember"));
-
-        assertFalse(afterRemove.getMembers().stream()
-                        .anyMatch(m -> m.getUser().getEmail().equals("mustermail@gmail.com")),
+        // FIXED: Verify member is deleted by querying MemberRepository directly
+        assertFalse(memberRepository.findAll().stream()
+                        .anyMatch(m -> m.getUser().getEmail().equals("mustermail@gmail.com") && 
+                                      m.getProject().getId().equals(savedProject.getId())),
                 "Benutzer sollte entfernt sein.");
     }
 

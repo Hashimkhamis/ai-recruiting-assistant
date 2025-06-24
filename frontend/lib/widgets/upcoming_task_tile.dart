@@ -10,7 +10,7 @@ class UpcomingTaskTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dateString = DateFormat('dd.MM.yyyy').format(task.dueDate);
+    final dateString = DateFormat('dd.MM.yyyy').format(task.dueDate ?? DateTime.now());
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
@@ -24,7 +24,7 @@ class UpcomingTaskTile extends StatelessWidget {
           task.title,
           style: const TextStyle(fontWeight: FontWeight.w600),
         ),
-        subtitle: Text('Projekt: ${task.project.title}'),
+        subtitle: Text('Projekt: ${task.project?.title ?? 'Personal'}'),
         trailing: Text(
           dateString,
           style: const TextStyle(color: Colors.grey),

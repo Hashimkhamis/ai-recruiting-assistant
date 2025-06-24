@@ -2,6 +2,7 @@ package com.example.projektplaner.controllertest;
 
 import com.example.projektplaner.controller.TaskController;
 import com.example.projektplaner.dto.TaskDto;
+import com.example.projektplaner.exception.CustomExceptions.ResourceNotFoundException;
 import com.example.projektplaner.service.TaskService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
@@ -165,7 +166,7 @@ public class TaskControllerTest {
     @Test
     @DisplayName("DELETE /api/tasks/{id} gibt 404 bei nicht existierender ID zurück")
     void testDeleteTask_notFound() throws Exception {
-        doThrow(new RuntimeException("Task nicht gefunden")).when(taskService).deleteTask(999L);
+        doThrow(new ResourceNotFoundException("Task mit ID 999 nicht gefunden")).when(taskService).deleteTask(999L);
         mockMvc.perform(delete("/api/tasks/999"))
                 .andExpect(status().isNotFound());
     }

@@ -75,7 +75,7 @@ class _DashboardViewState extends State<DashboardView> {
                         final tasks = taskSnapshot.data ?? [];
 
                         final highPriorityTasks =
-                        tasks.where((t) => t.priority == 'HIGH').toList();
+                        tasks.where((t) => t.priority?.toLegacyString() == 'HIGH').toList();
                         final completedTasks =
                             tasks.where((t) => t.isCompleted).length;
                         final completionRate = tasks.isNotEmpty
@@ -86,8 +86,9 @@ class _DashboardViewState extends State<DashboardView> {
 
                         final upcomingTasks = tasks
                             .where((t) =>
-                        t.dueDate.isAfter(now) &&
-                            t.dueDate.isBefore(now.add(const Duration(days: 7))))
+                        t.dueDate != null &&
+                        t.dueDate!.isAfter(now) &&
+                            t.dueDate!.isBefore(now.add(const Duration(days: 7))))
                             .toList();
 
                         return SingleChildScrollView(

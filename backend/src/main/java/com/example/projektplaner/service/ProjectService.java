@@ -10,6 +10,7 @@ import com.example.projektplaner.entities.User;
 import com.example.projektplaner.entities.Role;
 import com.example.projektplaner.repository.ProjectRepository;
 import com.example.projektplaner.repository.UserRepository;
+import com.example.projektplaner.exception.CustomExceptions.*;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -38,10 +39,16 @@ public class ProjectService {
 
     public ProjectDto getProjectById(Long id) {
         Optional<Project> optionalProject = projectRepository.findById(id);
-        return optionalProject.map(this::convertToDto).orElse(null);
+        return optionalProject.map(this::convertToDto)
+                .orElseThrow(() -> new ResourceNotFoundException("Project not found with id: " + id));
     }
 
     public ProjectDto createProject(ProjectDto dto) {
+        // Validate input
+        if (dto.getTitle() == null || dto.getTitle().trim().isEmpty()) {
+            throw new ValidationException("Project title cannot be empty");
+        }
+        
         Project project = convertToEntity(dto);
         Project savedProject = projectRepository.save(project);
         return convertToDto(savedProject);
@@ -52,24 +59,37 @@ public class ProjectService {
         Optional<User> userOpt = userRepository.findById(userId);
         if (projectOpt.isPresent() && userOpt.isPresent()) {
             Project project = projectOpt.get();
-            project.addMember(userOpt.get(), role);
-            Project updated = projectRepository.save(project);
-            return convertToDto(updated);
+            User user = userOpt.get();
+            
+            // Check if user is already a member
+            boolean alreadyMember = project.getMembers().stream()
+                    .anyMatch(member -> member.getUser().getId().equals(userId));
+            
+            if (!alreadyMember) {
+                Member member = new Member(user, project, role);
+                project.getMembers().add(member);
+                Project updated = projectRepository.save(project);
+                return convertToDto(updated);
+            }
         }
         return null;
     }
 
     public void removeUser(Long projectId, Long userId) {
         Optional<Project> projectOpt = projectRepository.findById(projectId);
-        Optional<User> userOpt = userRepository.findById(userId);
-        if (projectOpt.isPresent() && userOpt.isPresent()) {
+        if (projectOpt.isPresent()) {
             Project project = projectOpt.get();
-            project.removeMember(userOpt.get());
+            
+            // Remove member from project
+            project.getMembers().removeIf(member -> member.getUser().getId().equals(userId));
             projectRepository.save(project);
         }
     }
 
     public void deleteProject(Long id) {
+        if (!projectRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Project not found with id: " + id);
+        }
         projectRepository.deleteById(id);
     }
 

@@ -60,41 +60,9 @@ public class User {
         this.password = password;
     }
 
-    // für compiler noch da, muss bald mal gelöscht werden
-    public User(String vorname, String nachname, String email) {
-    }
-
-    /**
-     * Erstellt eine neue Aufgabe.
-     * (Die konkrete Implementierung erfolgt projektabhängig.)
-     */
-    public void createTask() {
-        // Logik für das Erstellen einer Task durch ein Benutzer
-    }
-
-    /**
-     * Löscht eine bestehende Aufgabe.
-     * (Die konkrete Implementierung erfolgt projektabhängig.)
-     *
-     * @param task Die zu löschende Aufgabe.
-     */
-    public void deleteTask(Task task) {
-        // Logik für das Löschen einer Task durch ein Benutzer (optional)
-    }
-//
-//    /**
-//     * Meldet den Benutzer am System an.
-//     */
-//    public void login() {
-//        // Logik für das Einloggen
-//    }
-//
-//    /**
-//     * Meldet den Benutzer vom System ab.
-//     */
-//    public void logout() {
-//        // Logik für das Ausloggen
-//    }
+    // REMOVED: Redundant constructor and business logic methods
+    // Task creation/deletion logic is properly implemented in TaskController and TaskService
+    // User entity should only contain user-specific data, not business operations
 
     /**
      * Ticket #29: Initiale Sicherheit der Entities (Vergleichbarkeit für Tests und JPA)

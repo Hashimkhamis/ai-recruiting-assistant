@@ -30,11 +30,10 @@ class _MyAppState extends State<MyApp> {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('auth_token');
     
-    // Only use token if it exists and isn't expired
-    // For now, we'll be conservative and not use stored tokens
-    // to avoid expired token issues
+    // Use stored token if it exists for refresh persistence
+    // TODO: Add token expiration validation in the future
     setState(() {
-      appRouter.updateToken(null);
+      appRouter.updateToken(token);
     });
   }
 

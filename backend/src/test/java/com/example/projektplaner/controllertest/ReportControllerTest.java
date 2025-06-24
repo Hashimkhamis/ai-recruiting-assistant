@@ -21,6 +21,7 @@ import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 
@@ -60,7 +61,7 @@ public class ReportControllerTest {
         sampleReport.setId(1L);
         sampleReport.setTitle("Test Report");
         sampleReport.setContent("Inhalt");
-        sampleReport.setCreatedAt(new Date());
+        sampleReport.setCreatedAt(LocalDateTime.now());
     }
 
     @TestConfiguration

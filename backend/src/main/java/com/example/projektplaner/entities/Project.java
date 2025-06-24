@@ -11,6 +11,11 @@ import lombok.Data;
 /**
  * Die Klasse repräsentiert ein Projekt, das Aufgaben, Benutzer (über Member) und einen zugehörigen Bericht enthalten kann.
  * Projekte werden von Benutzern erstellt und verwaltet. Die Mitgliedschaften werden über die Member-Entität gesteuert.
+ * 
+ * ARCHITECTURAL CLEANUP: Removed business logic methods (addMember, removeMember) from entity.
+ * These operations are now properly handled by ProjectService to maintain separation of concerns.
+ * 
+ * NEW: Added ProjectStage enum field for project status management.
  *
  * @author Justin, Hashim
  * @version Juni 2025
@@ -33,6 +38,14 @@ public class Project {
     @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate endDate;
 
+    /**
+     * NEW: Project stage using fixed enum values
+     * Replaces any previous status field with structured stage management
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "stage")
+    private ProjectStage stage;
+
     @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Task> tasks;
 
@@ -47,35 +60,29 @@ public class Project {
         this.description = description;
         this.startDate = startDate;
         this.endDate = endDate;
+        this.stage = ProjectStage.ACTIVE; // Default to ACTIVE
         this.tasks = new ArrayList<>();
         this.members = new ArrayList<>();
     }
 
     public Project() {
         // Leerer Konstruktor für JPA
+        this.stage = ProjectStage.ACTIVE; // Default to ACTIVE
         this.tasks = new ArrayList<>();
         this.members = new ArrayList<>();
     }
 
     /**
-     * Fügt einem Projekt einen Benutzer mit definierter Rolle hinzu.
-     *
-     * @param user Der Benutzer, der hinzugefügt werden soll.
-     * @param role Die Rolle des Benutzers im Projekt.
+     * ARCHITECTURAL CLEANUP: Business logic methods removed from entity.
+     * 
+     * Member management is now properly handled by ProjectService or MemberService.
+     * This maintains clean separation of concerns:
+     * - Entity: Data model only
+     * - Service: Business logic and validation
+     * 
+     * For member operations, use:
+     * - ProjectService.addUser(projectId, userId, role)
+     * - ProjectService.removeUser(projectId, userId)
+     * - MemberService.createMember(...)
      */
-    public void addMember(User user, Role role) { // Role muss weg
-        Member member = new Member(user, this, role);
-        if (!members.contains(member)) {
-            members.add(member);
-        }
-    }
-
-    /**
-     * Entfernt ein Mitglied anhand des Benutzers aus dem Projekt.
-     *
-     * @param user Der Benutzer, dessen Mitgliedschaft entfernt werden soll.
-     */
-    public void removeMember(User user) {
-        members.removeIf(member -> member.getUser().equals(user));
-    }
 }

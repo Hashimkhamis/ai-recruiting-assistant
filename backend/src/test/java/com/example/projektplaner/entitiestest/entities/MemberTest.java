@@ -70,11 +70,14 @@ public class MemberTest {
         Project project = new Project("Testprojekt", "Beschreibung", LocalDate.now(), LocalDate.now());
         projectRepository.save(project);
 
-        project.addMember(user, Role.MEMBER);
+        // FIXED: Use direct Member creation instead of removed business logic methods
+        Member member = new Member(user, project, Role.MEMBER);
+        project.getMembers().add(member);
+        
         assertEquals(1, project.getMembers().size());
         assertEquals(user, project.getMembers().get(0).getUser());
 
-        project.removeMember(user);
+        project.getMembers().remove(member);
         assertTrue(project.getMembers().isEmpty());
     }
 
@@ -106,5 +109,74 @@ public class MemberTest {
         assertEquals(evil, member.getUser().getVorname());
         assertEquals(evil, member.getUser().getNachname());
         assertEquals(evil, member.getUser().getEmail());
+    }
+
+    @Test
+    void testMemberCreation() {
+        User user = new User("Max", "Mustermann", "max@example.com", "password");
+        Project project = new Project("Test Project", "Test Description", LocalDate.now(), LocalDate.now().plusDays(30));
+        
+        Member member = new Member(user, project, Role.MEMBER);
+        
+        assertEquals(user, member.getUser());
+        assertEquals(project, member.getProject());
+        assertEquals(Role.MEMBER, member.getRole());
+    }
+
+    @Test
+    void testMemberRoleChange() {
+        User user = new User("Anna", "Schmidt", "anna@example.com", "password");
+        Project project = new Project("Test Project", "Test Description", LocalDate.now(), LocalDate.now().plusDays(30));
+        
+        Member member = new Member(user, project, Role.MEMBER);
+        assertEquals(Role.MEMBER, member.getRole());
+        
+        member.setRole(Role.OWNER);
+        assertEquals(Role.OWNER, member.getRole());
+    }
+
+    @Test
+    void testMemberEquality() {
+        User user1 = new User("John", "Doe", "john@example.com", "password");
+        User user2 = new User("Jane", "Doe", "jane@example.com", "password");
+        Project project = new Project("Test Project", "Test Description", LocalDate.now(), LocalDate.now().plusDays(30));
+        
+        Member member1 = new Member(user1, project, Role.MEMBER);
+        Member member2 = new Member(user1, project, Role.OWNER); // Same user, different role
+        Member member3 = new Member(user2, project, Role.MEMBER); // Different user
+        
+        member1.setId(1L);
+        member2.setId(1L);
+        member3.setId(2L);
+        
+        assertEquals(member1, member2); // Same ID should be equal
+        assertNotEquals(member1, member3); // Different ID should not be equal
+    }
+
+    @Test
+    void testMemberProjectAssociation() {
+        User user = new User("Test", "User", "test@example.com", "password");
+        Project project = new Project("Test Project", "Test Description", LocalDate.now(), LocalDate.now().plusDays(30));
+        
+        Member member = new Member(user, project, Role.MEMBER);
+        
+        // Direct member list manipulation for testing purposes only
+        project.getMembers().add(member);
+        
+        assertTrue(project.getMembers().contains(member));
+        assertEquals(1, project.getMembers().size());
+        
+        // Clean up
+        project.getMembers().remove(member);
+        assertEquals(0, project.getMembers().size());
+    }
+
+    @Test
+    void testDefaultConstructor() {
+        Member member = new Member();
+        assertNull(member.getUser());
+        assertNull(member.getProject());
+        assertNull(member.getRole());
+        assertNull(member.getId());
     }
 }

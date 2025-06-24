@@ -2,6 +2,7 @@ package com.example.projektplaner.service;
 
 import com.example.projektplaner.dto.RegisterRequest;
 import com.example.projektplaner.entities.User;
+import com.example.projektplaner.exception.CustomExceptions.EmailAlreadyExistsException;
 import com.example.projektplaner.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -39,7 +40,7 @@ public class AuthService {
      */
     public void register(RegisterRequest request) {
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("E-Mail ist bereits registriert");
+            throw new EmailAlreadyExistsException("E-Mail ist bereits registriert: " + request.getEmail());
         }
 
         User user = new User();

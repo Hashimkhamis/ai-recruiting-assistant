@@ -15,7 +15,6 @@ import '../../views/report_view.dart';
 import '../../views/settings_view.dart';
 import '../../views/calendar_view.dart';
 import '../../widgets/login.dart';
-import '../../widgets/signup.dart';
 
 class AppRouter {
   // ValueNotifier für den Token, damit GoRouter auf Änderungen reagieren kann
@@ -44,15 +43,14 @@ class AppRouter {
     redirect: (BuildContext context, GoRouterState state) {
       final isLoggedIn = token != null;
       final isLoggingIn = state.uri.path == '/login';
-      final isSigningUp = state.uri.path == '/signup';
 
-      // Wenn nicht eingeloggt und nicht auf Login/Signup: Zurück zum Login
-      if (!isLoggedIn && !isLoggingIn && !isSigningUp) {
+      // Wenn nicht eingeloggt und nicht auf Login: Zurück zum Login
+      if (!isLoggedIn && !isLoggingIn) {
         return '/login';
       }
 
-      // Wenn eingeloggt aber auf Login/Signup: Zum Dashboard
-      if (isLoggedIn && (isLoggingIn || isSigningUp)) {
+      // Wenn eingeloggt aber auf Login: Zum Dashboard
+      if (isLoggedIn && isLoggingIn) {
         return '/dashboard';
       }
 
@@ -66,13 +64,7 @@ class AppRouter {
         path: '/login',
         builder: (context, state) => const LoginScreen(),
       ),
-      GoRoute(
-        path: '/signup',
-        builder: (context, state) {
-          debugPrint("Opening signup screen");
-          return const CreateAccountScreen();
-        },
-      ),
+
       GoRoute(
         path: '/dashboard',
         builder: (context, state) => MainLayout(
@@ -139,7 +131,7 @@ class AppRouter {
           selectedIndex: 2,
           currentPath: state.uri.toString(),
           onItemTapped: (index) => _onItemTapped(context, index),
-          child: TaskView(token: token!),
+          child: TaskView(),
         ),
       ),
       GoRoute(

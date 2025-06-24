@@ -63,7 +63,8 @@ public class Member {
     }
 
     /**
-     * Zwei Member sind gleich, wenn User und Projekt gleich sind.
+     * FIXED: Zwei Member sind gleich, wenn ID gleich ist (falls vorhanden) oder User und Projekt gleich sind.
+     * Added null safety for proper equality checking.
      */
     @Override
     public boolean equals(Object o) {
@@ -72,14 +73,26 @@ public class Member {
 
         Member member = (Member) o;
 
-        if (!user.equals(member.user)) return false;
-        return project.equals(member.project);
+        // If both have IDs, compare by ID
+        if (id != null && member.id != null) {
+            return id.equals(member.id);
+        }
+
+        // Otherwise compare by user and project (with null safety)
+        if (user != null ? !user.equals(member.user) : member.user != null) return false;
+        return project != null ? project.equals(member.project) : member.project == null;
     }
 
     @Override
     public int hashCode() {
-        int result = user.hashCode();
-        result = 31 * result + project.hashCode();
+        // If ID exists, use it for hash
+        if (id != null) {
+            return id.hashCode();
+        }
+        
+        // Otherwise use user and project with null safety
+        int result = user != null ? user.hashCode() : 0;
+        result = 31 * result + (project != null ? project.hashCode() : 0);
         return result;
     }
 }

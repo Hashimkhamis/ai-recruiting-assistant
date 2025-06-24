@@ -23,8 +23,8 @@ class PriorityTaskCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final priorityColor = getPriorityColor(task.priority);
-    final formattedDate = DateFormat.yMMMMd('de_DE').format(task.dueDate);
+    final priorityColor = getPriorityColor(task.priority?.toLegacyString() ?? 'LOW');
+    final formattedDate = DateFormat.yMMMMd('de_DE').format(task.dueDate ?? DateTime.now());
 
     return Card(
       shape: RoundedRectangleBorder(
@@ -58,7 +58,7 @@ class PriorityTaskCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    '${task.priority[0].toUpperCase()}${task.priority.substring(1).toLowerCase()} Priority',
+                    '${task.priority?.displayName ?? 'Low'} Priority',
                     style: TextStyle(
                       color: priorityColor,
                       fontSize: 12,
@@ -70,7 +70,7 @@ class PriorityTaskCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Projekt: ${task.project.title}',
+              'Projekt: ${task.project?.title ?? 'Personal'}',
               style: TextStyle(color: Colors.grey.shade600),
             ),
             const SizedBox(height: 8),

@@ -2,8 +2,8 @@ package com.example.projektplaner.entities;
 
 import jakarta.persistence.*;
 import lombok.Data;
-import com.example.projektplaner.entities.Status;
-import com.example.projektplaner.entities.Task;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Ticket #14 Projekt-, Task- und Subtask-Logik (CRUD):
@@ -15,6 +15,17 @@ import com.example.projektplaner.entities.Task;
  * Die Klasse erbt NICHT mehr von Task, sondern ist über eine ManyToOne-Beziehung mit Task verbunden.
  * Dadurch wird die Datenbankstruktur vereinfacht und die Zuordnung von mehreren Subtasks zu einer Task ermöglicht.
  * Dies ist notwendig, um die One-To-Many-Beziehung zwischen Task und Subtask korrekt abzubilden und die Verwaltung von Unteraufgaben zu erleichtern.
+ *
+ * Enhanced Subtask entity following new requirements.
+ * 
+ * NEW FEATURES:
+ * - Owner field (read-only, initially the creator)
+ * - Log entries for chronological tracking
+ * - Done boolean for completion status with strikethrough display
+ * - Enhanced relationship management
+ * 
+ * @author Implementation Team  
+ * @version Juni 2025
  */
 @Data
 @Entity
@@ -25,44 +36,98 @@ public class Subtask {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false)
     private String title;
+    
+    @Column(columnDefinition = "TEXT")
     private String description;
 
-    @Enumerated(EnumType.STRING)
-    private Status status;
+    /**
+     * NEW: Owner of the subtask (read-only, initially the creator)
+     */
+    @ManyToOne
+    @JoinColumn(name = "owner_id")
+    private User owner;
 
-    // Ticket #14 Projekt-, Task- und Subtask-Logik (CRUD):
-    // Statt Vererbung erfolgt nun eine ManyToOne-Beziehung zur Task.
-    // Dies ermöglicht, dass mehrere Subtasks eindeutig einer Task zugeordnet werden können.
-    // Die Datenbankstruktur wird dadurch klarer und die Verwaltung von Unteraufgaben vereinfacht.
+    /**
+     * NEW: Simple boolean for completion status
+     * Replaces complex Status enum with simple done/not done
+     */
+    @Column(name = "is_done")
+    private Boolean done = false;
+
+    /**
+     * Parent task relationship
+     */
     @ManyToOne
     @JoinColumn(name = "task_id", nullable = false,
-            foreignKey = @ForeignKey(name = "fk_subtask_task", foreignKeyDefinition = "FOREIGN KEY (task_id) REFERENCES task(id) ON DELETE CASCADE"))
+            foreignKey = @ForeignKey(name = "fk_subtask_task", 
+                                    foreignKeyDefinition = "FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE CASCADE"))
     private Task task;
 
-    // Ticket #14 Projekt-, Task- und Subtask-Logik (CRUD):
-    // Standard-Konstruktor für JPA und Framework-Kompatibilität.
-    public Subtask() {}
+    /**
+     * NEW: Log entries for chronological tracking
+     * Stores timestamp + author + text for each update
+     */
+    @OneToMany(mappedBy = "subtask", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("timestamp ASC")
+    private List<SubtaskLogEntry> logs = new ArrayList<>();
 
-    // Ticket #14 Projekt-, Task- und Subtask-Logik (CRUD):
-    // Konstruktor mit Parametern, um eine Subtask mit allen relevanten Attributen zu initialisieren.
-    // Die Übergabe der zugehörigen Task stellt sicher, dass die Subtask korrekt zugeordnet wird.
-    public Subtask(String title, String description, Status status, Task task) {
-        this.title = title;
-        this.description = description;
-        this.status = status;
-        this.task = task;
+    /**
+     * Default constructor
+     */
+    public Subtask() {
+        this.done = false;
+        this.logs = new ArrayList<>();
     }
 
     /**
-     * Ticket #31 Restliche Methodenrümpfe füllen
-     * Aktualisiert den Status der Subtask.
-     * Die Methode ist jetzt mit sinnvoller Logik gefüllt und kann direkt verwendet werden.
+     * Constructor with required fields
      */
-    public void updateStatus(Status newStatus) {
-        this.status = newStatus;
+    public Subtask(String title, String description, User owner, Task task) {
+        this.title = title;
+        this.description = description;
+        this.owner = owner;
+        this.task = task;
+        this.done = false;
+        this.logs = new ArrayList<>();
     }
 
+    /**
+     * Add a log entry to this subtask
+     */
+    public void addLogEntry(String author, String text) {
+        SubtaskLogEntry entry = new SubtaskLogEntry(author, text, this);
+        this.logs.add(entry);
+    }
+
+    /**
+     * Mark subtask as done/undone
+     */
+    public void setDone(boolean done) {
+        this.done = done;
+    }
+
+    /**
+     * Check if subtask is completed
+     */
+    public boolean isDone() {
+        return done != null && done;
+    }
+
+    /**
+     * Get display title with strikethrough if done
+     */
+    public String getDisplayTitle() {
+        if (isDone()) {
+            return "~~" + title + "~~"; // Markdown strikethrough
+        }
+        return title;
+    }
+
+    /**
+     * Set the parent task
+     */
     public void setTask(Task task) {
         this.task = task;
     }

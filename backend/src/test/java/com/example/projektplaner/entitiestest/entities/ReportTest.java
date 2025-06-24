@@ -1,47 +1,62 @@
 package com.example.projektplaner.entitiestest.entities;
 
 import com.example.projektplaner.entities.Report;
+import com.example.projektplaner.entities.Project;
 import org.junit.jupiter.api.Test;
-import java.util.Date;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class ReportTest {
+/**
+ * Unit-Tests für die Report-Entity.
+ * UPDATED: Fixed to use new createdAt LocalDateTime field and correct constructor.
+ */
+class ReportTest {
 
     @Test
-    public void testKonstruktorUndGetter() {
+    void testSetterUndGetter() {
         Report report = new Report();
-        report.setId(null);
-        report.setUsedPoint(new Date());
-        assertNull(report.getId());
-        assertNotNull(report.getUsedPoint());
+        report.setTitle("Test Report");
+        report.setContent("Test Content");
+        report.setCreatedAt(LocalDateTime.now());
+
+        assertEquals("Test Report", report.getTitle());
+        assertEquals("Test Content", report.getContent());
+        assertNotNull(report.getCreatedAt());
     }
 
     @Test
-    public void testGenerate() {
-        Report report = new Report(1L, "Titel", null, new Date());
-        report.generate();
+    void testReportGeneration() {
+        Project project = new Project("Test Project", "Test Description", LocalDate.now(), LocalDate.now().plusDays(30));
+        
+        Report report = new Report("Titel", "Content", project);
+        report.generateReport(); // Call the void method
+        
         assertNotNull(report.getReportString());
-        assertTrue(report.getReportString().contains("generated"));
+        assertFalse(report.getReportString().isEmpty());
+        assertTrue(report.getReportString().contains("Test Project")); // Should contain project name
     }
 
     @Test
-    public void testSetterUndGetterAlleFelder() {
+    void testReportKonstruktor() {
+        Project project = new Project("Test Project", "Test Description", LocalDate.now(), LocalDate.now().plusDays(30));
+        
+        Report report = new Report("Test Report", "Test Content", project);
+        
+        assertEquals("Test Report", report.getTitle());
+        assertEquals("Test Content", report.getContent());
+        assertEquals(project, report.getProject());
+        assertNotNull(report.getCreatedAt(), "CreatedAt sollte automatisch gesetzt werden");
+    }
+
+    @Test
+    void testDateManagement() {
         Report report = new Report();
-        report.setId(42L);
-        report.setTitle("Titel");
-        report.setContent("Inhalt");
-        report.setReportString("Bericht");
-        Date now = new Date();
-        report.setCreatedAtDate(now);
-        report.setUsedPoint(now);
+        LocalDateTime now = LocalDateTime.now();
         report.setCreatedAt(now);
-        assertEquals(42L, report.getId());
-        assertEquals("Titel", report.getTitle());
-        assertEquals("Inhalt", report.getContent());
-        assertEquals("Bericht", report.getReportString());
-        assertEquals(now, report.getCreatedAtDate());
-        assertEquals(now, report.getUsedPoint());
+
         assertEquals(now, report.getCreatedAt());
     }
 }

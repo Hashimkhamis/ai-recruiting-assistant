@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
+import '../core/theme/app_colors.dart';
 
 class CalendarScreen extends StatefulWidget {
   final String token;
@@ -60,6 +61,36 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       _selectedDate = args.value;
                     });
                   },
+                  selectionColor: AppColors.primary,
+                  todayHighlightColor: AppColors.primary,
+                  headerStyle: DateRangePickerHeaderStyle(
+                    textStyle: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  monthViewSettings: DateRangePickerMonthViewSettings(
+                    viewHeaderStyle: DateRangePickerViewHeaderStyle(
+                      textStyle: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    dayFormat: 'EEE',
+                  ),
+                  monthCellStyle: DateRangePickerMonthCellStyle(
+                    textStyle: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 14,
+                    ),
+                    todayTextStyle: TextStyle(
+                      color: AppColors.primary,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
                 const Divider(),
                 const Align(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/task.dart';
+import '../models/task_priority.dart';
 import '../services/task_service.dart';
 
 class InlineTaskEditor extends StatefulWidget {
@@ -26,7 +27,7 @@ class InlineTaskEditor extends StatefulWidget {
 class _InlineTaskEditorState extends State<InlineTaskEditor> {
   late TextEditingController _titleController;
   late TextEditingController _descriptionController;
-  late DateTime _dueDate;
+  DateTime? _dueDate;
   late String _status;
   late String _priority;
   bool _isLoading = false;
@@ -40,7 +41,7 @@ class _InlineTaskEditorState extends State<InlineTaskEditor> {
     _descriptionController = TextEditingController(text: widget.task.description);
     _dueDate = widget.task.dueDate;
     _status = widget.task.status;
-    _priority = widget.task.priority;
+    _priority = widget.task.priority?.toLegacyString() ?? 'MEDIUM';
     _titleFocusNode = FocusNode();
     
     // Fokus auf das erste Eingabefeld setzen
@@ -74,7 +75,7 @@ class _InlineTaskEditorState extends State<InlineTaskEditor> {
         description: _descriptionController.text.trim(),
         dueDate: _dueDate,
         status: _status,
-        priority: _priority,
+        priority: TaskPriority.fromLegacyString(_priority),
       );
 
       final taskService = TaskService(widget.token);
@@ -206,7 +207,7 @@ class _InlineTaskEditorState extends State<InlineTaskEditor> {
                   onPressed: _isLoading ? null : () async {
                     final picked = await showDatePicker(
                       context: context,
-                      initialDate: _dueDate,
+                      initialDate: _dueDate ?? DateTime.now(),
                       firstDate: DateTime(2020),
                       lastDate: DateTime(2100),
                     );
@@ -215,7 +216,7 @@ class _InlineTaskEditorState extends State<InlineTaskEditor> {
                     }
                   },
                   icon: const Icon(Icons.calendar_today),
-                  label: Text(_dueDate.toLocal().toString().split(' ')[0]),
+                  label: Text(_dueDate?.toLocal().toString().split(' ')[0] ?? 'Kein Datum'),
                 ),
               ],
             ),

@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:frontend/core/components/ui_constants.dart';
+import '../core/components/standard_plus_button.dart';
 import '../../models/project.dart';
 import '../../models/task.dart';
 import '../../services/task_service.dart';
-import '../../widgets/add_task_dialog.dart';
+import '../../widgets/project_task_dialog.dart';
 import '../../widgets/inline_task_editor.dart';
 import '../../widgets/task_row_display.dart';
 
@@ -33,7 +34,7 @@ class _ProjectDetailViewState extends State<ProjectDetailView> {
   void _loadTasks() {
     setState(() {
       _tasks = _taskService.fetchTasks().then(
-            (all) => all.where((t) => t.project.id == widget.project.id).toList(),
+            (all) => all.where((t) => t.project?.id == widget.project.id).toList(),
       );
     });
   }
@@ -41,7 +42,7 @@ class _ProjectDetailViewState extends State<ProjectDetailView> {
   Future<void> _openAddTaskDialog() async {
     final created = await showDialog<Task>(
       context: context,
-      builder: (_) => AddTaskDialog(project: widget.project, token: widget.token),
+      builder: (_) => ProjectTaskDialog(project: widget.project, token: widget.token),
     );
 
     if (created != null) {
@@ -75,6 +76,77 @@ class _ProjectDetailViewState extends State<ProjectDetailView> {
     );
   }
 
+  Widget _buildEmptyState() {
+    return Container(
+      padding: EdgeInsets.all(40),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            width: 120,
+            height: 120,
+            decoration: BoxDecoration(
+              color: Colors.grey.shade100,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.assignment_outlined,
+              size: 60,
+              color: Colors.grey.shade400,
+            ),
+          ),
+          SizedBox(height: 24),
+          Text(
+            'No Tasks in ${widget.project.title}',
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: Colors.grey.shade700,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          SizedBox(height: 12),
+          Text(
+            'Ready to start adding tasks to this project?\nBreak down your project into manageable tasks.',
+            style: TextStyle(
+              fontSize: 16,
+              color: Colors.grey.shade600,
+              height: 1.5,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          SizedBox(height: 32),
+          ElevatedButton(
+            onPressed: _openAddTaskDialog,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Color(0xFF1976D2),
+              padding: EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              elevation: 2,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.add_task, color: Colors.white, size: 18),
+                SizedBox(width: 8),
+                Text(
+                  'Add First Task',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final project = widget.project;
@@ -90,17 +162,16 @@ class _ProjectDetailViewState extends State<ProjectDetailView> {
         padding: const EdgeInsets.all(16.0),
         child: ListView(
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text('Tasks', style: Theme.of(context).textTheme.titleMedium),
-                IconButton(
-                  icon: const Icon(Icons.add),
-                  tooltip: 'Task hinzufügen',
-                  onPressed: _openAddTaskDialog,
-                ),
-              ],
-            ),
+                          Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('Tasks', style: Theme.of(context).textTheme.titleMedium),
+                  StandardPlusIcon(
+                    onPressed: _openAddTaskDialog,
+                    tooltip: 'Task hinzufügen',
+                  ),
+                ],
+              ),
             const Divider(),
             FutureBuilder<List<Task>>(
               future: _tasks,
@@ -110,7 +181,7 @@ class _ProjectDetailViewState extends State<ProjectDetailView> {
                 } else if (snapshot.hasError) {
                   return Text('Fehler: ${snapshot.error}');
                 } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                  return const Text('Keine Tasks vorhanden.');
+                  return _buildEmptyState();
                 } else {
                   final tasks = snapshot.data!;
                   return ListView.builder(
@@ -138,7 +209,10 @@ class _ProjectDetailViewState extends State<ProjectDetailView> {
                         child: TaskRowDisplay(
                           task: task,
                           isHovered: isHovered,
+                          token: widget.token,
                           onTap: () => _startEditing(task.id!),
+                          onTaskUpdated: _loadTasks,
+                          onTaskDeleted: _loadTasks,
                         ),
                       );
                     },

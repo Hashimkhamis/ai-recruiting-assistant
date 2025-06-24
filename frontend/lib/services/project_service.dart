@@ -85,4 +85,9 @@ class ProjectService {
       throw Exception('Failed to fetch project with ID $id: ${response.statusCode} - ${response.body}');
     }
   }
+
+  // Alias method for getAllProjects - uses the same implementation as fetchProjects
+  Future<List<Project>> getAllProjects() async {
+    return fetchProjects();
+  }
 }

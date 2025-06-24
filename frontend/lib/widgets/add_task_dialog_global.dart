@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:frontend/core/components/ui_constants.dart';
 import '../models/task.dart';
 import '../models/project.dart';
+import '../models/task_priority.dart';
 import '../services/project_service.dart';
 import '../services/task_service.dart';
 
@@ -81,7 +82,7 @@ class _AddTaskDialogGlobalState extends State<AddTaskDialogGlobal> {
                     ))
                         .toList(),
                     onChanged: (val) => setState(() => _selectedProject = val),
-                    validator: (value) => value == null ? 'Projekt erforderlich' : null,
+                    // Project is now optional - personal tasks are allowed
                   ),
                   TextFormField(
                     controller: _titleController,
@@ -152,14 +153,23 @@ class _AddTaskDialogGlobalState extends State<AddTaskDialogGlobal> {
         TextButton(onPressed: () => Navigator.pop(context), child: const Text('Abbrechen')),
         ElevatedButton(
           onPressed: () async {
-            if (_formKey.currentState!.validate() && _dueDate != null && _selectedProject != null) {
+            if (_formKey.currentState!.validate() && _dueDate != null) {
+              // Create a default "Personal" project if none selected
+              final taskProject = _selectedProject ?? Project(
+                id: -1, // Special ID for personal tasks
+                title: 'Personal',
+                description: 'Personal tasks',
+                startDate: DateTime.now(),
+                endDate: DateTime.now().add(Duration(days: 365)),
+              );
+
               final task = Task(
                 title: _titleController.text,
                 description: _descriptionController.text,
                 status: _status,
-                priority: _priority,
+                priority: TaskPriority.fromLegacyString(_priority),
                 dueDate: _dueDate!,
-                project: _selectedProject!,
+                project: taskProject,
               );
 
               try {

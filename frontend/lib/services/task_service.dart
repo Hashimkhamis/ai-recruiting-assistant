@@ -95,6 +95,6 @@ class TaskService {
 
   Future<List<Task>> fetchHighPriorityTasks() async {
     final allTasks = await fetchTasks();
-    return allTasks.where((task) => task.priority.toLowerCase() == 'high').toList();
+    return allTasks.where((task) => task.priority?.toLegacyString().toLowerCase() == 'high').toList();
   }
 }

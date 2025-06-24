@@ -2,7 +2,9 @@ package com.example.projektplaner.servicetest;
 
 import com.example.projektplaner.dto.ReportDto;
 import com.example.projektplaner.entities.Report;
+import com.example.projektplaner.exception.CustomExceptions;
 import com.example.projektplaner.repository.ReportRepository;
+import com.example.projektplaner.repository.ProjectRepository;
 import com.example.projektplaner.service.ReportService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,15 +20,19 @@ import static org.mockito.Mockito.*;
 /**
  * Unit-Tests für ReportService.
  * Testet die wichtigsten CRUD-Methoden mit Mockito.
+ * 
+ * UPDATED: Fixed constructor to include ProjectRepository and updated exception expectations.
  */
 class ReportServiceTest {
     private ReportRepository reportRepository;
+    private ProjectRepository projectRepository;
     private ReportService reportService;
 
     @BeforeEach
     void setUp() {
         reportRepository = Mockito.mock(ReportRepository.class);
-        reportService = new ReportService(reportRepository);
+        projectRepository = Mockito.mock(ProjectRepository.class);
+        reportService = new ReportService(reportRepository, projectRepository);
     }
 
     /**
@@ -38,6 +44,7 @@ class ReportServiceTest {
         Report report = new Report();
         report.setId(1L);
         report.setTitle("R1");
+        report.setCreatedAt(LocalDateTime.now());
         when(reportRepository.findAll()).thenReturn(List.of(report));
         List<ReportDto> result = reportService.getAllReports();
         assertEquals(1, result.size());
@@ -63,6 +70,7 @@ class ReportServiceTest {
         Report report = new Report();
         report.setId(2L);
         report.setTitle("R2");
+        report.setCreatedAt(LocalDateTime.now());
         when(reportRepository.findById(2L)).thenReturn(Optional.of(report));
         ReportDto dto = reportService.getReportById(2L);
         assertNotNull(dto);
@@ -70,12 +78,13 @@ class ReportServiceTest {
     }
 
     /**
-     * Testet, dass getReportById eine Exception wirft, wenn der Report nicht existiert.
+     * UPDATED: Testet, dass getReportById ResourceNotFoundException wirft, wenn der Report nicht existiert.
      */
     @Test
-    void getReportById_notFound_throwsException() {
+    void getReportById_notFound_throwsResourceNotFoundException() {
         when(reportRepository.findById(123L)).thenReturn(Optional.empty());
-        assertThrows(RuntimeException.class, () -> reportService.getReportById(123L));
+        assertThrows(CustomExceptions.ResourceNotFoundException.class, 
+                     () -> reportService.getReportById(123L));
     }
 
     /**
@@ -85,9 +94,11 @@ class ReportServiceTest {
     void createReport_savesAndReturnsDto() {
         ReportDto dto = new ReportDto();
         dto.setTitle("Neu");
+        dto.setContent("Test content");
         Report saved = new Report();
         saved.setId(5L);
         saved.setTitle("Neu");
+        saved.setCreatedAt(LocalDateTime.now());
         when(reportRepository.save(any(Report.class))).thenReturn(saved);
         ReportDto result = reportService.createReport(dto);
         assertEquals(5L, result.getId());
@@ -95,20 +106,33 @@ class ReportServiceTest {
     }
 
     /**
-     * Testet, dass deleteReport die Methode deleteById des Repositories aufruft.
+     * UPDATED: Testet, dass createReport ValidationException wirft bei leerem Titel.
      */
     @Test
-    void deleteReport_delegatesToRepo() {
-        reportService.deleteReport(7L);
-        verify(reportRepository).deleteById(7L);
+    void createReport_emptyTitle_throwsValidationException() {
+        ReportDto dto = new ReportDto();
+        dto.setTitle(""); // Empty title
+        assertThrows(CustomExceptions.ValidationException.class, 
+                     () -> reportService.createReport(dto));
     }
 
     /**
-     * Testet, dass deleteReport eine Exception wirft, wenn der Report nicht existiert.
+     * UPDATED: Testet, dass deleteReport ResourceNotFoundException wirft, wenn der Report nicht existiert.
      */
     @Test
-    void deleteReport_notFound_throwsException() {
-        doThrow(new RuntimeException("Report nicht gefunden")).when(reportRepository).deleteById(999L);
-        assertThrows(RuntimeException.class, () -> reportService.deleteReport(999L));
+    void deleteReport_notFound_throwsResourceNotFoundException() {
+        when(reportRepository.existsById(999L)).thenReturn(false);
+        assertThrows(CustomExceptions.ResourceNotFoundException.class, 
+                     () -> reportService.deleteReport(999L));
+    }
+
+    /**
+     * Testet, dass deleteReport erfolgreich löscht, wenn der Report existiert.
+     */
+    @Test
+    void deleteReport_success() {
+        when(reportRepository.existsById(7L)).thenReturn(true);
+        reportService.deleteReport(7L);
+        verify(reportRepository).deleteById(7L);
     }
 } 

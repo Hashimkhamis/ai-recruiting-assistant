@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'ui_constants.dart';
+import '../theme/app_colors.dart';
 
 class RightCalendarSidebar extends StatelessWidget {
   const RightCalendarSidebar({super.key});
@@ -21,6 +22,36 @@ class RightCalendarSidebar extends StatelessWidget {
             onSelectionChanged: (val) {
               // Handle selection (optional)
             },
+            selectionColor: AppColors.primary,
+            todayHighlightColor: AppColors.primary,
+            headerStyle: DateRangePickerHeaderStyle(
+              textStyle: TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            monthViewSettings: DateRangePickerMonthViewSettings(
+              viewHeaderStyle: DateRangePickerViewHeaderStyle(
+                textStyle: TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              dayFormat: 'EEE',
+            ),
+            monthCellStyle: DateRangePickerMonthCellStyle(
+              textStyle: TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 14,
+              ),
+              todayTextStyle: TextStyle(
+                color: AppColors.primary,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
           const SizedBox(height: 24),
           const Divider(),
