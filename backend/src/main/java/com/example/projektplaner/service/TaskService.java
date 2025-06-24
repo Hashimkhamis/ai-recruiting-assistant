@@ -73,20 +73,41 @@ public class TaskService {
 
         existing.setTitle(dto.getTitle());
         existing.setDescription(dto.getDescription());
-        existing.setPriority(dto.getPriority());
+        // Änderung Leif 24.06., Grund: Enum-Umstellung auf Eisenhower-Matrix, robustes Mapping
+        try {
+            if (dto.getPriority() != null) {
+                switch (dto.getPriority().toUpperCase()) {
+                    case "DRINGEND_WICHTIG":
+                    case "DRINGEND_NICHT_WICHTIG":
+                    case "NICHT_DRINGEND_WICHTIG":
+                    case "NICHT_DRINGEND_NICHT_WICHTIG":
+                        existing.setPriority(com.example.projektplaner.entities.Priority.valueOf(dto.getPriority().toUpperCase()));
+                        break;
+                    default:
+                        existing.setPriority(com.example.projektplaner.entities.Priority.NICHT_DRINGEND_NICHT_WICHTIG);
+                }
+            } else {
+                existing.setPriority(com.example.projektplaner.entities.Priority.NICHT_DRINGEND_NICHT_WICHTIG);
+            }
+        } catch (Exception e) {
+            existing.setPriority(com.example.projektplaner.entities.Priority.NICHT_DRINGEND_NICHT_WICHTIG);
+        }
         existing.setStatus(Status.valueOf(dto.getStatus()));
         existing.setDueDate(dto.getDueDate());
         existing.setProject(projectRepository.findById(dto.getProject().getId()).orElseThrow());
         if (dto.getOwner() != null) {
             existing.setOwner(memberRepository.findById(dto.getOwner().getId()).orElse(null));
         }
+        // Änderung Leif 24.06., Grund: Listen-Fix für modifizierbare Listen (Assignees)
         if (dto.getAssignees() != null) {
-            existing.setAssignees(dto.getAssignees().stream()
-                .map(a -> memberRepository.findById(a.getId()).orElse(null))
-                .filter(m -> m != null)
-                .toList());
+            existing.setAssignees(new java.util.ArrayList<>(
+                dto.getAssignees().stream()
+                    .map(a -> memberRepository.findById(a.getId()).orElse(null))
+                    .filter(m -> m != null)
+                    .toList()
+            ));
         }
-
+        // Änderung Leif 24.06., Grund: Listen-Fix für modifizierbare Listen (Subtasks)
         if (dto.getSubtasks() != null) {
             List<Subtask> updatedSubtasks = dto.getSubtasks().stream()
                     .map(subtaskDto -> {
@@ -100,8 +121,7 @@ public class TaskService {
                         subtask.setTask(existing);
                         return subtask;
                     }).toList();
-
-            existing.setSubtasks(updatedSubtasks);
+            existing.setSubtasks(new java.util.ArrayList<>(updatedSubtasks));
         }
 
         Task saved = taskRepository.save(existing);
@@ -113,7 +133,7 @@ public class TaskService {
         dto.setId(task.getId());
         dto.setTitle(task.getTitle());
         dto.setDescription(task.getDescription());
-        dto.setPriority(task.getPriority());
+        dto.setPriority(task.getPriority() != null ? task.getPriority().name() : null);
         dto.setStatus(task.getStatus().name());
         dto.setDueDate(task.getDueDate());
 
@@ -140,10 +160,28 @@ public class TaskService {
         if (dto.getId() != null && dto.getId() != 0) {
             task.setId(dto.getId());
         }
-
         task.setTitle(dto.getTitle());
         task.setDescription(dto.getDescription());
-        task.setPriority(dto.getPriority());
+        // Mapping Priority: Nur gültige Enum-Werte zulassen
+        try {
+            if (dto.getPriority() != null) {
+                switch (dto.getPriority().toUpperCase()) {
+                    case "DRINGEND_WICHTIG":
+                    case "DRINGEND_NICHT_WICHTIG":
+                    case "NICHT_DRINGEND_WICHTIG":
+                    case "NICHT_DRINGEND_NICHT_WICHTIG":
+                        task.setPriority(com.example.projektplaner.entities.Priority.valueOf(dto.getPriority().toUpperCase()));
+                        break;
+                    default:
+                        // Alte Werte wie "NIEDRIG", "MITTEL", "HOCH" werden auf Default gesetzt
+                        task.setPriority(com.example.projektplaner.entities.Priority.NICHT_DRINGEND_NICHT_WICHTIG);
+                }
+            } else {
+                task.setPriority(com.example.projektplaner.entities.Priority.NICHT_DRINGEND_NICHT_WICHTIG);
+            }
+        } catch (Exception e) {
+            task.setPriority(com.example.projektplaner.entities.Priority.NICHT_DRINGEND_NICHT_WICHTIG);
+        }
         task.setStatus(Status.valueOf(dto.getStatus()));
         task.setDueDate(dto.getDueDate());
         task.setProject(projectRepository.findById(dto.getProject().getId()).orElseThrow());
@@ -156,14 +194,12 @@ public class TaskService {
                 .filter(m -> m != null)
                 .toList());
         }
-
         if (dto.getSubtasks() != null) {
             List<Subtask> subtasks = dto.getSubtasks().stream()
                     .map(stDto -> convertDtoToSubtask(stDto, task))
                     .collect(Collectors.toList());
             task.setSubtasks(subtasks);
         }
-
         return task;
     }
 

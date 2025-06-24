@@ -64,34 +64,32 @@ public class HabitService {
     public void completeHabit(Long habitId, String username) {
         Habit habit = habitRepository.findById(habitId)
                 .orElseThrow(() -> new RuntimeException("Habit not found"));
-        
-        HabitCompletion completion = new HabitCompletion(habit, LocalDate.now());
-        habit.getCompletions().add(completion);
-        habitRepository.save(habit);
-        habit.recalculateStreak();
-        habitRepository.save(habit);
+        boolean alreadyCompleted = habit.getCompletions().stream()
+            .anyMatch(c -> c.getCompletionDate().equals(LocalDate.now()));
+        if (!alreadyCompleted) {
+            HabitCompletion completion = new HabitCompletion(habit, LocalDate.now());
+            habit.getCompletions().add(completion);
+            habit.recalculateStreak();
+            habitRepository.save(habit);
+        }
     }
 
     @Transactional
     public void completeHabitForDate(Long habitId, LocalDate date, String username) {
         Habit habit = habitRepository.findById(habitId)
                 .orElseThrow(() -> new RuntimeException("Habit not found"));
-        
         // Validate weekly habit logic - only allow Monday completions
         if ("weekly".equalsIgnoreCase(habit.getFrequency())) {
             if (date.getDayOfWeek().getValue() != 1) { // Monday = 1
                 throw new RuntimeException("Weekly habits can only be completed on Mondays");
             }
         }
-        
         // Check if completion already exists for this date
         boolean alreadyCompleted = habit.getCompletions().stream()
                 .anyMatch(completion -> completion.getCompletionDate().equals(date));
-        
         if (!alreadyCompleted) {
             HabitCompletion completion = new HabitCompletion(habit, date);
             habit.getCompletions().add(completion);
-            habitRepository.save(habit);
             habit.recalculateStreak();
             habitRepository.save(habit);
         }
@@ -101,10 +99,10 @@ public class HabitService {
     public void removeHabitCompletionForDate(Long habitId, LocalDate date, String username) {
         Habit habit = habitRepository.findById(habitId)
                 .orElseThrow(() -> new RuntimeException("Habit not found"));
-        
-        // Find and remove the completion for the specific date
-        habit.getCompletions().removeIf(completion -> completion.getCompletionDate().equals(date));
-        habitRepository.save(habit);
+        boolean removed = habit.getCompletions().removeIf(completion -> completion.getCompletionDate().equals(date));
+        if (!removed) {
+            throw new RuntimeException("No completion found for the given date");
+        }
         habit.recalculateStreak();
         habitRepository.save(habit);
     }

@@ -25,7 +25,8 @@ public class Task {
     private String title;
     private String description;
     private LocalDate dueDate;
-    private String priority;
+    @Enumerated(EnumType.STRING)
+    private Priority priority;
 
     // Ticket #14 Projekt-, Task- und Subtask-Logik (CRUD):
     // Nutzung eines Enums als Status ermöglicht die klare Definition und Validierung des Aufgabenstatus (z.B. TODOs IN_PROGRESS, DONE).
@@ -66,7 +67,7 @@ public class Task {
     // Ticket #14 Projekt-, Task- und Subtask-Logik (CRUD):
     // Konstruktor mit Parametern, um eine Task mit allen relevanten Attributen zu initialisieren.
     // Die Subtask-Liste wird ebenfalls initialisiert, um spätere NullPointerExceptions zu vermeiden.
-    public Task(String title, String description, LocalDate dueDate, String priority, Status status, Project project, Member owner, List<Member> assignees) {
+    public Task(String title, String description, LocalDate dueDate, Priority priority, Status status, Project project, Member owner, List<Member> assignees) {
         this.title = title;
         this.description = description;
         this.dueDate = dueDate;
@@ -74,7 +75,7 @@ public class Task {
         this.status = status;
         this.project = project;
         this.owner = owner;
-        this.assignees = assignees = new ArrayList<>();
+        this.assignees = assignees != null ? assignees : new ArrayList<>();
         this.subtasks = new ArrayList<>();
     }
 

@@ -187,9 +187,10 @@ class _InlineTaskEditorState extends State<InlineTaskEditor> {
                       fillColor: Colors.white,
                     ),
                     items: const [
-                      DropdownMenuItem(value: 'LOW', child: Text('Niedrig')),
-                      DropdownMenuItem(value: 'MEDIUM', child: Text('Mittel')),
-                      DropdownMenuItem(value: 'HIGH', child: Text('Hoch')),
+                      DropdownMenuItem(value: 'DRINGEND_WICHTIG', child: Text('Dringend & Wichtig')),
+                      DropdownMenuItem(value: 'DRINGEND_NICHT_WICHTIG', child: Text('Dringend & Nicht wichtig')),
+                      DropdownMenuItem(value: 'NICHT_DRINGEND_WICHTIG', child: Text('Nicht dringend & Wichtig')),
+                      DropdownMenuItem(value: 'NICHT_DRINGEND_NICHT_WICHTIG', child: Text('Nicht dringend & Nicht wichtig')),
                     ],
                     onChanged: (value) => setState(() => _priority = value!),
                   ),
@@ -272,5 +273,17 @@ class _InlineTaskEditorState extends State<InlineTaskEditor> {
         ),
       ),
     );
+  }
+
+  String mapPriority(String? value) {
+    switch (value) {
+      case 'DRINGEND_WICHTIG':
+      case 'DRINGEND_NICHT_WICHTIG':
+      case 'NICHT_DRINGEND_WICHTIG':
+      case 'NICHT_DRINGEND_NICHT_WICHTIG':
+        return value!;
+      default:
+        return 'NICHT_DRINGEND_NICHT_WICHTIG';
+    }
   }
 }

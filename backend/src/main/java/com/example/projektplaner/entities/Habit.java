@@ -38,6 +38,7 @@ public class Habit {
     private Member member; // Member, der das Habit besitzt
 
     @OneToMany(mappedBy = "habit", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @lombok.ToString.Exclude
     private List<HabitCompletion> completions;
 
     private String title; // Name des Habits (z.B. "Joggen")

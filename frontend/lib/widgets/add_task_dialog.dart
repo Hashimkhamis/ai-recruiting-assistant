@@ -21,7 +21,7 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
   DateTime? _dueDate;
-  String _priority = 'UNWICHTIG'; // #48 Projects und Tasks verfeinern: Initialwert für die Priorität, passend zu den neuen Dropdown-Items.
+  String _priority = 'NICHT_DRINGEND_NICHT_WICHTIG'; // Änderung Leif 24.06., Grund: Default auf neuen Enum-Wert gesetzt
   String _status = 'TODO'; // #48 Projects und Tasks verfeinern: Initialwert für den Status.
   late final TaskService _taskService;
 
@@ -35,23 +35,15 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
   // Stellt sicher, dass auch Tasks, die mit alten Prioritätswerten (LOW/MEDIUM/HIGH) aus dem Backend kommen,
   // korrekt im Frontend angezeigt und ausgewählt werden können.
   String mapPriority(String? value) {
+    // Änderung Leif 24.06., Grund: Mapping auf neue Enum-Werte, robust gegen alte Werte
     switch (value) {
-      case 'LOW':
-        return 'UNWICHTIG';
-      case 'MEDIUM':
-        return 'NICHT_DRINGEND';
-      case 'HIGH':
-        return 'WICHTIG';
-      case 'DRINGEND':
-        return 'DRINGEND';
-      case 'WICHTIG':
-        return 'WICHTIG';
-      case 'UNWICHTIG':
-        return 'UNWICHTIG';
-      case 'NICHT_DRINGEND':
-        return 'NICHT_DRINGEND';
+      case 'DRINGEND_WICHTIG':
+      case 'DRINGEND_NICHT_WICHTIG':
+      case 'NICHT_DRINGEND_WICHTIG':
+      case 'NICHT_DRINGEND_NICHT_WICHTIG':
+        return value!;
       default:
-        return 'WICHTIG'; // Default-Wert, falls unbekannter Wert auftaucht
+        return 'NICHT_DRINGEND_NICHT_WICHTIG';
     }
   }
 
@@ -82,12 +74,13 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
                 value: _priority,
                 decoration: const InputDecoration(labelText: 'Priorität'),
                 items: const [
-                  DropdownMenuItem(value: 'WICHTIG', child: Text('Wichtig')),
-                  DropdownMenuItem(value: 'DRINGEND', child: Text('Dringend')),
-                  DropdownMenuItem(value: 'UNWICHTIG', child: Text('Unwichtig')),
-                  DropdownMenuItem(value: 'NICHT_DRINGEND', child: Text('Nicht Dringend')),
-                ],
-                onChanged: (val) => setState(() => _priority = val!)),
+                  DropdownMenuItem(value: 'DRINGEND_WICHTIG', child: Text('Dringend & Wichtig')),
+                  DropdownMenuItem(value: 'DRINGEND_NICHT_WICHTIG', child: Text('Dringend & Nicht wichtig')),
+                  DropdownMenuItem(value: 'NICHT_DRINGEND_WICHTIG', child: Text('Nicht dringend & Wichtig')),
+                  DropdownMenuItem(value: 'NICHT_DRINGEND_NICHT_WICHTIG', child: Text('Nicht dringend & Nicht wichtig')),
+                ], // Änderung Leif 24.06., Grund: Dropdown auf neue Enum-Werte umgestellt
+                onChanged: (val) => setState(() => _priority = val!),
+              ),
               // #48 Projects und Tasks verfeinern: Dropdown für den Status mit allen Backend-Enum-Werten und deren deutschen Labels.
               // Dies stellt das konsistente Mapping zwischen Frontend und Backend sicher.
               DropdownButtonFormField<String>(

@@ -22,6 +22,8 @@ class _ProjectDetailViewState extends State<ProjectDetailView> {
   late Future<List<Task>> _tasks;
   int? _editingTaskId;
   int? _hoveredIndex;
+  int _currentPage = 0;
+  static const int _tasksPerPage = 20;
 
   @override
   void initState() {
@@ -112,36 +114,63 @@ class _ProjectDetailViewState extends State<ProjectDetailView> {
                 } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
                   return const Text('Keine Tasks vorhanden.');
                 } else {
-                  final tasks = snapshot.data!;
-                  return ListView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: tasks.length,
-                    itemBuilder: (context, index) {
-                      final task = tasks[index];
-                      final isEditing = _editingTaskId == task.id;
-                      final isHovered = _hoveredIndex == index;
+                  final allTasks = snapshot.data!;
+                  final int totalPages = (allTasks.length / _tasksPerPage).ceil();
+                  final List<Task> pagedTasks = allTasks.skip(_currentPage * _tasksPerPage).take(_tasksPerPage).toList();
+                  return Column(
+                    children: [
+                      ListView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: pagedTasks.length,
+                        itemBuilder: (context, index) {
+                          final task = pagedTasks[index];
+                          final isEditing = _editingTaskId == task.id;
+                          final isHovered = _hoveredIndex == index;
 
-                      if (isEditing) {
-                        return InlineTaskEditor(
-                          task: task,
-                          token: widget.token,
-                          onSave: _onTaskSaved,
-                          onCancel: _stopEditing,
-                          onError: _onTaskError,
-                        );
-                      }
+                          if (isEditing) {
+                            return InlineTaskEditor(
+                              task: task,
+                              token: widget.token,
+                              onSave: _onTaskSaved,
+                              onCancel: _stopEditing,
+                              onError: _onTaskError,
+                            );
+                          }
 
-                      return MouseRegion(
-                        onEnter: (_) => setState(() => _hoveredIndex = index),
-                        onExit: (_) => setState(() => _hoveredIndex = null),
-                        child: TaskRowDisplay(
-                          task: task,
-                          isHovered: isHovered,
-                          onTap: () => _startEditing(task.id!),
+                          return MouseRegion(
+                            onEnter: (_) => setState(() => _hoveredIndex = index),
+                            onExit: (_) => setState(() => _hoveredIndex = null),
+                            child: TaskRowDisplay(
+                              task: task,
+                              isHovered: isHovered,
+                              onTap: () => _startEditing(task.id!),
+                            ),
+                          );
+                        },
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            IconButton(
+                              icon: const Icon(Icons.chevron_left),
+                              onPressed: _currentPage > 0
+                                  ? () => setState(() => _currentPage--)
+                                  : null,
+                            ),
+                            Text('Seite: ${_currentPage + 1}${totalPages > 1 ? ' von $totalPages' : ''}'),
+                            IconButton(
+                              icon: const Icon(Icons.chevron_right),
+                              onPressed: _currentPage < totalPages - 1
+                                  ? () => setState(() => _currentPage++)
+                                  : null,
+                            ),
+                          ],
                         ),
-                      );
-                    },
+                      ),
+                    ],
                   );
                 }
               },
