@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../widgets/add_project_dialog.dart';
+import '../../views/calendar_view.dart';
 import 'left_sidebar.dart';
 import 'right_sidebar.dart';
 import 'right_sidebar_calendar.dart';
@@ -7,6 +8,7 @@ import 'ui_constants.dart';
 import '../config/responsive_config.dart';
 import '../../views/project_view.dart';
 import '../../models/project.dart';
+import '../../services/project_service.dart';
 
 class MainLayout extends StatefulWidget {
   final Widget child;
@@ -46,7 +48,29 @@ class _MainLayoutState extends State<MainLayout> {
     // initial alle Status/Prioritäten ausgewählt
     _selectedStatuses   = Set.from(_allStatuses);
     _selectedPriorities = Set.from(_allPriorities);
-    // TODO: Hier evtl. Projekte vom Server laden und _projects füllen
+
+    // Projekte laden wenn Token vorhanden
+    if (widget.token != null) {
+      _loadProjects();
+    }
+  }
+
+  Future<void> _loadProjects() async {
+    try {
+      final projects = await ProjectService(widget.token!).fetchProjects();
+      if (mounted) {
+        setState(() {
+          _projects = projects;
+          // Initial alle Projekte auswählen (nur nicht-null IDs)
+          _selectedProjectIds = projects
+              .where((p) => p.id != null)
+              .map((p) => p.id!)
+              .toSet();
+        });
+      }
+    } catch (e) {
+      debugPrint('Fehler beim Laden der Projekte: $e');
+    }
   }
 
   void _setShowProjectFab(bool show) {
@@ -60,7 +84,8 @@ class _MainLayoutState extends State<MainLayout> {
       builder: (_) => AddProjectDialog(token: widget.token!),
     );
     if (created != null) {
-      // nach Erstellen: evtl. Projekte neu laden und Filter updaten
+      // Nach Erstellen: Projekte neu laden
+      await _loadProjects();
     }
   }
 
@@ -69,12 +94,23 @@ class _MainLayoutState extends State<MainLayout> {
     final isCalendar = widget.currentPath.startsWith('/calendar');
     final isMobile   = ResponsiveConfig.isMobile(context);
 
-    // FAB-Callback an ProjectView injizieren
+    // FAB-Callback an ProjectView injizieren ODER Filter an CalendarScreen
     Widget child = widget.child;
     if (widget.child is ProjectView) {
       child = ProjectView(
         token: (widget.child as ProjectView).token,
         showFab: _setShowProjectFab,
+      );
+    } else if (widget.child is CalendarScreen) {
+      // CalendarScreen mit Filtern versorgen
+      child = CalendarScreen(
+        token: widget.token!,
+        selectedProjectIds: _selectedProjectIds,
+        selectedStatuses: _selectedStatuses,
+        selectedPriorities: _selectedPriorities,
+        showGoogle: _showGoogle,
+        projects: _projects,
+        onShowGoogleChanged: (value) => setState(() => _showGoogle = value),
       );
     }
 
@@ -95,6 +131,7 @@ class _MainLayoutState extends State<MainLayout> {
         floatingActionButton: _showProjectFab
             ? FloatingActionButton(
           onPressed: _openAddProjectDialog,
+          backgroundColor: Theme.of(context).primaryColor,
           child: const Icon(Icons.add),
         )
             : null,
@@ -138,7 +175,7 @@ class _MainLayoutState extends State<MainLayout> {
     // === DESKTOP / TABLET ===
     return Scaffold(
       body: Row(children: [
-        // linke Sidebar
+        // Linke Sidebar
         Container(
           width: 250,
           decoration: const BoxDecoration(
@@ -152,32 +189,82 @@ class _MainLayoutState extends State<MainLayout> {
         ),
 
         // Hauptbereich
-        Expanded(child: Container(color: UIConstants.backgroundDefault, child: child)),
+        Expanded(
+          child: Stack(
+            children: [
+              Container(
+                color: UIConstants.backgroundDefault,
+                child: child,
+              ),
+              // FAB für Desktop
+              if (_showProjectFab)
+                Positioned(
+                  right: 24,
+                  bottom: 24,
+                  child: FloatingActionButton.extended(
+                    onPressed: _openAddProjectDialog,
+                    backgroundColor: Theme.of(context).primaryColor,
+                    icon: const Icon(Icons.add),
+                    label: const Text('Neues Projekt'),
+                  ),
+                ),
+            ],
+          ),
+        ),
 
-        // rechte Kalender-Sidebar (immer oben ausgerichtet)
+        // Rechte Sidebar
         Container(
           width: 280,
           decoration: const BoxDecoration(
             color: UIConstants.backgroundSidebar,
             border: Border(left: BorderSide(color: Color(0xFFE0E0E0))),
           ),
-          alignment: Alignment.topCenter,    // zwingt Top-Alignment
-          padding: const EdgeInsets.only(top: 16),
-          child: isCalendar
-              ? RightSidebarCalendar(
-            projects: _projects,
-            selectedProjectIds: _selectedProjectIds,
-            onProjectFilterChanged: (ids) => setState(() => _selectedProjectIds = ids),
-            allStatuses: _allStatuses,
-            selectedStatuses: _selectedStatuses,
-            onStatusFilterChanged: (s) => setState(() => _selectedStatuses = s),
-            allPriorities: _allPriorities,
-            selectedPriorities: _selectedPriorities,
-            onPriorityFilterChanged: (p) => setState(() => _selectedPriorities = p),
-            showGoogle: _showGoogle,
-            onShowGoogleChanged: (v) => setState(() => _showGoogle = v),
-          )
-              : const RightSidebar(),
+          child: Column(
+            children: [
+              // Header mit etwas Abstand
+              if (isCalendar)
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.filter_list,
+                        size: 20,
+                        color: Colors.grey[700],
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Kalender Filter',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: Colors.grey[800],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              // Scrollbarer Inhalt
+              Expanded(
+                child: SingleChildScrollView(
+                  child: isCalendar
+                      ? RightSidebarCalendar(
+                    projects: _projects,
+                    selectedProjectIds: _selectedProjectIds,
+                    onProjectFilterChanged: (ids) => setState(() => _selectedProjectIds = ids),
+                    allStatuses: _allStatuses,
+                    selectedStatuses: _selectedStatuses,
+                    onStatusFilterChanged: (s) => setState(() => _selectedStatuses = s),
+                    allPriorities: _allPriorities,
+                    selectedPriorities: _selectedPriorities,
+                    onPriorityFilterChanged: (p) => setState(() => _selectedPriorities = p),
+                    showGoogle: _showGoogle,
+                    onShowGoogleChanged: (v) => setState(() => _showGoogle = v),
+                  )
+                      : const RightSidebar(),
+                ),
+              ),
+            ],
+          ),
         ),
       ]),
     );
