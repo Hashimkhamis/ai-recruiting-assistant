@@ -209,7 +209,7 @@ class _HabitCalendarState extends State<HabitCalendar> {
       return const Color(0xFF6A5AE0);
     }
     if (isToday) {
-      return const Color(0xFF6A5AE0).withOpacity(0.1);
+      return const Color(0xFF6A5AE0).withValues(alpha: 0.1);
     }
     if (widget.frequency.toLowerCase() == 'weekly' && isMonday) {
       return Colors.grey.shade100;

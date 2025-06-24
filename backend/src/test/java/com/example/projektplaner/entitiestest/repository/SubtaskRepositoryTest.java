@@ -48,26 +48,31 @@ public class SubtaskRepositoryTest {
     private static Project savedProject;
     private static Task savedTask;
     private static Subtask savedSubtask;
+    private static User savedUser;
 
     @Test
     @Order(1)
     @Transactional
     @Rollback(false)
     public void testCreateSubtask() {
-        // Zuerst Projekt speichern
+        // Zuerst User speichern
+        User ownerUser = new User("Max", "Mustermann", "max@test.de", "pw");
+        ownerUser.setVorname("Max");
+        ownerUser.setNachname("Mustermann");
+        ownerUser.setEmail("max@test.de");
+        savedUser = userRepository.save(ownerUser);
+
+        // Projekt speichern
         Project project = new Project();
         project.setTitle("Projekt für Subtask");
         project.setDescription("Beschreibung Projekt Subtask");
         savedProject = projectRepository.save(project);
 
-        // Task speichern
-        User ownerUser = new User("Max", "Mustermann", "max@test.de", "pw");
-        ownerUser.setVorname("Max");
-        ownerUser.setNachname("Mustermann");
-        ownerUser.setEmail("max@test.de");
-        Member owner = new Member(ownerUser, savedProject, com.example.projektplaner.entities.Role.OWNER);
-        userRepository.save(ownerUser);
+        // Member speichern
+        Member owner = new Member(savedUser, savedProject, com.example.projektplaner.entities.Role.OWNER);
         memberRepository.save(owner);
+
+        // Task speichern
         Task task = new Task();
         task.setTitle("Task für Subtask");
         task.setDescription("Beschreibung Task");
@@ -77,13 +82,14 @@ public class SubtaskRepositoryTest {
         task.setAssignees(new java.util.ArrayList<>());
         savedTask = taskRepository.save(task);
 
-        // Subtask anlegen
-        Subtask subtask = new Subtask("Subtask 1", "Beschreibung Subtask", Status.TODO, savedTask);
+        // Subtask anlegen - updated constructor: title, description, owner (User), task
+        Subtask subtask = new Subtask("Subtask 1", "Beschreibung Subtask", savedUser, savedTask);
         savedSubtask = subtaskRepository.save(subtask);
 
         assertNotNull(savedSubtask.getId(), "Subtask-ID sollte nach Speichern existieren.");
         assertEquals("Subtask 1", savedSubtask.getTitle());
-        assertEquals(Status.TODO, savedSubtask.getStatus());
+        assertEquals(savedUser.getId(), savedSubtask.getOwner().getId());
+        assertFalse(savedSubtask.isDone(), "Subtask sollte initial nicht erledigt sein.");
         assertEquals(savedTask.getId(), savedSubtask.getTask().getId());
     }
 
@@ -104,10 +110,11 @@ public class SubtaskRepositoryTest {
         Subtask subtask = subtaskRepository.findById(savedSubtask.getId())
                 .orElseThrow(() -> new AssertionError("Subtask nicht gefunden"));
 
-        subtask.updateStatus(Status.CLOSED);
+        // Update done status instead of Status enum
+        subtask.setDone(true);
         Subtask updated = subtaskRepository.save(subtask);
 
-        assertEquals(Status.CLOSED, updated.getStatus(), "Status sollte aktualisiert sein.");
+        assertTrue(updated.isDone(), "Subtask sollte als erledigt markiert sein.");
     }
 
     @Test
@@ -121,5 +128,6 @@ public class SubtaskRepositoryTest {
         // Optional: Task und Projekt auch löschen
         taskRepository.deleteById(savedTask.getId());
         projectRepository.deleteById(savedProject.getId());
+        userRepository.deleteById(savedUser.getId());
     }
 }

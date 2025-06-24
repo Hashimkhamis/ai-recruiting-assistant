@@ -29,7 +29,7 @@ class StatusChip extends StatelessWidget {
         status,
         style: TextStyle(color: color.shade800),
       ),
-      backgroundColor: color.withOpacity(0.15),
+      backgroundColor: color.withValues(alpha: 0.15),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     );
   }

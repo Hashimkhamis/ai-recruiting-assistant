@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:frontend/core/components/ui_constants.dart';
+
 import 'package:intl/intl.dart';
 import 'dart:ui';
 import '../models/project.dart';
@@ -219,13 +219,13 @@ class _AddProjectDialogState extends State<AddProjectDialog> {
                   borderRadius: BorderRadius.circular(20),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
+                      color: Colors.black.withValues(alpha: 0.1),
                       blurRadius: 20,
                       offset: const Offset(0, 8),
                       spreadRadius: 0,
                     ),
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
+                      color: Colors.black.withValues(alpha: 0.05),
                       blurRadius: 10,
                       offset: const Offset(0, 2),
                       spreadRadius: 0,
@@ -257,7 +257,7 @@ class _AddProjectDialogState extends State<AddProjectDialog> {
                             Container(
                               padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.2),
+                                color: Colors.white.withValues(alpha: 0.2),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Icon(
@@ -286,7 +286,7 @@ class _AddProjectDialogState extends State<AddProjectDialog> {
                                         ? 'Update project details or delete it'
                                         : 'Organize your tasks with a new project',
                                     style: TextStyle(
-                                      color: Colors.white.withOpacity(0.85),
+                                      color: Colors.white.withValues(alpha: 0.85),
                                       fontSize: 13,
                                       fontWeight: FontWeight.w400,
                                     ),
@@ -298,7 +298,7 @@ class _AddProjectDialogState extends State<AddProjectDialog> {
                               onPressed: () => Navigator.of(context).pop(),
                               icon: Icon(Icons.close, color: Colors.white),
                               style: IconButton.styleFrom(
-                                backgroundColor: Colors.white.withOpacity(0.1),
+                                backgroundColor: Colors.white.withValues(alpha: 0.1),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(8),
                                 ),
@@ -406,12 +406,14 @@ class _AddProjectDialogState extends State<AddProjectDialog> {
                                               children: [
                                                 Icon(Icons.calendar_today, size: 16, color: Colors.grey.shade600),
                                                 const SizedBox(width: 8),
-                                                Text(
-                                                  _startDate != null
-                                                      ? DateFormat('MMM dd, yyyy').format(_startDate!)
-                                                      : 'Select date',
-                                                  style: TextStyle(
-                                                    color: _startDate != null ? Colors.black87 : Colors.grey.shade600,
+                                                Expanded(
+                                                  child: Text(
+                                                    _startDate != null
+                                                        ? DateFormat('MMM dd, yyyy').format(_startDate!)
+                                                        : 'Select date',
+                                                    style: TextStyle(
+                                                      color: _startDate != null ? Colors.black87 : Colors.grey.shade600,
+                                                    ),
                                                   ),
                                                 ),
                                               ],
@@ -447,12 +449,14 @@ class _AddProjectDialogState extends State<AddProjectDialog> {
                                               children: [
                                                 Icon(Icons.calendar_today, size: 16, color: Colors.grey.shade600),
                                                 const SizedBox(width: 8),
-                                                Text(
-                                                  _endDate != null
-                                                      ? DateFormat('MMM dd, yyyy').format(_endDate!)
-                                                      : 'Select date',
-                                                  style: TextStyle(
-                                                    color: _endDate != null ? Colors.black87 : Colors.grey.shade600,
+                                                Expanded(
+                                                  child: Text(
+                                                    _endDate != null
+                                                        ? DateFormat('MMM dd, yyyy').format(_endDate!)
+                                                        : 'Select date',
+                                                    style: TextStyle(
+                                                      color: _endDate != null ? Colors.black87 : Colors.grey.shade600,
+                                                    ),
                                                   ),
                                                 ),
                                               ],

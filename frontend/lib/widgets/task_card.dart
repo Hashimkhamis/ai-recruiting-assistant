@@ -53,8 +53,11 @@ class TaskCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
-                      task.project.title,
-                      style: const TextStyle(fontSize: 12, color: Colors.black87),
+                      task.project?.title ?? 'No Project',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey.shade600,
+                      ),
                     ),
                   ),
                 ],
@@ -66,7 +69,7 @@ class TaskCard extends StatelessWidget {
                 StatusChip(status: task.status),
                 const SizedBox(height: 4),
                 Text(
-                  'Due: ${task.dueDate.toLocal().toString().split(' ')[0]}',
+                  'Due: ${task.dueDate?.toLocal().toString().split(' ')[0] ?? 'No date'}',
                   style: const TextStyle(fontSize: 12, color: Colors.black54),
                 ),
               ],

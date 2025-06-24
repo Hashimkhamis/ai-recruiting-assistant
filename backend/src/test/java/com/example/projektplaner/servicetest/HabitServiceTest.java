@@ -134,9 +134,8 @@ class HabitServiceTest {
      */
     @Test
     void deleteHabit_delegatesToRepo() {
-        Habit habit = new Habit();
-        habit.setId(7L);
-        when(habitRepository.findById(7L)).thenReturn(Optional.of(habit));
+        // Mock existsById to return true so the habit is found
+        when(habitRepository.existsById(7L)).thenReturn(true);
         habitService.deleteHabit(7L, username);
         verify(habitRepository).deleteById(7L);
     }

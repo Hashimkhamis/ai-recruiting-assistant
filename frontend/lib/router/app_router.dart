@@ -15,7 +15,7 @@ import '../../views/project_detail_view.dart';
 import '../../views/report_view.dart';
 import '../../views/settings_view.dart';
 import '../../views/calendar_view.dart';
-import '../../widgets/login.dart';
+import '../../widgets/modern_login.dart';
 
 class AppRouter {
   // ValueNotifier für den Token, damit GoRouter auf Änderungen reagieren kann
@@ -63,7 +63,7 @@ class AppRouter {
     routes: [
       GoRoute(
         path: '/login',
-        builder: (context, state) => const LoginScreen(),
+        builder: (context, state) => const ModernLoginScreen(),
       ),
 
       GoRoute(
@@ -172,7 +172,7 @@ class AppRouter {
           selectedIndex: 4,
           currentPath: state.uri.toString(),
           onItemTapped: (index) => _onItemTapped(context, index),
-          child: CalendarScreen(token: token!),
+          child: CalendarViewPage(token: token!),
         ),
       ),
       GoRoute(

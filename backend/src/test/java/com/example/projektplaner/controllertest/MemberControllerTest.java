@@ -1,6 +1,6 @@
 package com.example.projektplaner.controllertest;
 
-import com.example.projektplaner.MemberController;
+import com.example.projektplaner.controller.MemberController;
 import com.example.projektplaner.dto.MemberDto;
 import com.example.projektplaner.service.MemberService;
 import com.fasterxml.jackson.databind.ObjectMapper;

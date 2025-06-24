@@ -19,8 +19,6 @@ class CommentService {
         },
       );
 
-      print('[DEBUG] Get comments for task $taskId - Status: ${response.statusCode}');
-      print('[DEBUG] Response: ${response.body}');
 
       if (response.statusCode == 200) {
         final List<dynamic> jsonList = json.decode(response.body);
@@ -29,7 +27,6 @@ class CommentService {
         throw Exception('Failed to load comments: ${response.statusCode}');
       }
     } catch (e) {
-      print('[ERROR] Failed to get comments for task $taskId: $e');
       throw Exception('Failed to load comments: $e');
     }
   }
@@ -53,8 +50,6 @@ class CommentService {
         }),
       );
 
-      print('[DEBUG] Add comment to task $taskId - Status: ${response.statusCode}');
-      print('[DEBUG] Response: ${response.body}');
 
       if (response.statusCode == 201) {
         return Comment.fromJson(json.decode(response.body));
@@ -62,7 +57,6 @@ class CommentService {
         throw Exception('Failed to add comment: ${response.statusCode}');
       }
     } catch (e) {
-      print('[ERROR] Failed to add comment to task $taskId: $e');
       throw Exception('Failed to add comment: $e');
     }
   }
@@ -86,8 +80,6 @@ class CommentService {
         }),
       );
 
-      print('[DEBUG] Update comment $commentId - Status: ${response.statusCode}');
-      print('[DEBUG] Response: ${response.body}');
 
       if (response.statusCode == 200) {
         return Comment.fromJson(json.decode(response.body));
@@ -95,7 +87,6 @@ class CommentService {
         throw Exception('Failed to update comment: ${response.statusCode}');
       }
     } catch (e) {
-      print('[ERROR] Failed to update comment $commentId: $e');
       throw Exception('Failed to update comment: $e');
     }
   }
@@ -116,13 +107,11 @@ class CommentService {
         },
       );
 
-      print('[DEBUG] Delete comment $commentId - Status: ${response.statusCode}');
 
       if (response.statusCode != 204) {
         throw Exception('Failed to delete comment: ${response.statusCode}');
       }
     } catch (e) {
-      print('[ERROR] Failed to delete comment $commentId: $e');
       throw Exception('Failed to delete comment: $e');
     }
   }
@@ -137,7 +126,6 @@ class CommentService {
         },
       );
 
-      print('[DEBUG] Get comment count for task $taskId - Status: ${response.statusCode}');
 
       if (response.statusCode == 200) {
         final Map<String, dynamic> result = json.decode(response.body);
@@ -146,7 +134,6 @@ class CommentService {
         return 0; // Return 0 if we can't get the count
       }
     } catch (e) {
-      print('[ERROR] Failed to get comment count for task $taskId: $e');
       return 0; // Return 0 on error
     }
   }
@@ -167,7 +154,6 @@ class CommentService {
         },
       );
 
-      print('[DEBUG] Check user commented on task $taskId - Status: ${response.statusCode}');
 
       if (response.statusCode == 200) {
         final Map<String, dynamic> result = json.decode(response.body);
@@ -176,7 +162,6 @@ class CommentService {
         return false;
       }
     } catch (e) {
-      print('[ERROR] Failed to check if user commented on task $taskId: $e');
       return false;
     }
   }

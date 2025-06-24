@@ -3,6 +3,7 @@ import '../core/theme/app_colors.dart';
 import '../core/theme/calendar_theme.dart';
 import '../models/project.dart';
 import '../models/task.dart';
+import '../models/task_priority.dart';
 import '../services/task_service.dart';
 import '../services/project_service.dart';
 import '../utils/token_helper.dart' as token_helper;
@@ -113,7 +114,7 @@ class _ModernTaskDialogState extends State<ModernTaskDialog> {
         description: _descriptionController.text.trim().isEmpty 
             ? '' 
             : _descriptionController.text.trim(),
-        priority: _selectedPriority,
+        priority: TaskPriority.fromLegacyString(_selectedPriority),
         status: _selectedStatus,
         dueDate: _selectedDueDate ?? DateTime.now(),
         project: _selectedProject ?? Project(
@@ -190,13 +191,13 @@ class _ModernTaskDialogState extends State<ModernTaskDialog> {
           borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
-              color: AppColors.neutral900.withOpacity(0.1),
+              color: AppColors.neutral900.withValues(alpha: 0.1),
               blurRadius: 40,
               offset: const Offset(0, 16),
               spreadRadius: 0,
             ),
             BoxShadow(
-              color: AppColors.neutral900.withOpacity(0.05),
+              color: AppColors.neutral900.withValues(alpha: 0.05),
               blurRadius: 16,
               offset: const Offset(0, 4),
               spreadRadius: 0,
@@ -238,7 +239,7 @@ class _ModernTaskDialogState extends State<ModernTaskDialog> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
+              color: Colors.white.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(16),
             ),
             child: const Icon(
@@ -267,7 +268,7 @@ class _ModernTaskDialogState extends State<ModernTaskDialog> {
                       ? 'For ${widget.currentProject!.title}'
                       : 'Add it to a project or keep as personal task',
                   style: TextStyle(
-                    color: Colors.white.withOpacity(0.9),
+                    color: Colors.white.withValues(alpha: 0.9),
                     fontSize: 14,
                     fontWeight: FontWeight.w400,
                   ),
@@ -279,7 +280,7 @@ class _ModernTaskDialogState extends State<ModernTaskDialog> {
             onPressed: () => Navigator.of(context).pop(),
             icon: const Icon(Icons.close_rounded, color: Colors.white),
             style: IconButton.styleFrom(
-              backgroundColor: Colors.white.withOpacity(0.1),
+              backgroundColor: Colors.white.withValues(alpha: 0.1),
             ),
           ),
         ],
@@ -486,13 +487,13 @@ class _ModernTaskDialogState extends State<ModernTaskDialog> {
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: AppColors.border),
           ),
-          child: DropdownButtonFormField<TaskPriority>(
+          child: DropdownButtonFormField<String>(
             value: _selectedPriority,
             decoration: const InputDecoration(
               contentPadding: EdgeInsets.all(16),
               border: InputBorder.none,
             ),
-            items: TaskPriority.values.map((priority) {
+            items: ['LOW', 'MEDIUM', 'HIGH'].map((priority) {
               final color = _getPriorityColor(priority);
               final icon = _getPriorityIcon(priority);
               return DropdownMenuItem(
@@ -502,13 +503,13 @@ class _ModernTaskDialogState extends State<ModernTaskDialog> {
                     Container(
                       padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
-                        color: color.withOpacity(0.1),
+                        color: color.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Icon(icon, color: color, size: 16),
                     ),
                     const SizedBox(width: 12),
-                    Text(priority.name.toLowerCase().replaceAll('_', ' ')),
+                    Text(priority.toLowerCase().replaceAll('_', ' ')),
                   ],
                 ),
               );
@@ -540,16 +541,16 @@ class _ModernTaskDialogState extends State<ModernTaskDialog> {
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: AppColors.border),
           ),
-          child: DropdownButtonFormField<TaskStatus>(
+          child: DropdownButtonFormField<String>(
             value: _selectedStatus,
             decoration: const InputDecoration(
               contentPadding: EdgeInsets.all(16),
               border: InputBorder.none,
             ),
-            items: [TaskStatus.TODO, TaskStatus.IN_PROGRESS, TaskStatus.IDEA_STORAGE]
+            items: ['TODO', 'IN_PROGRESS', 'IDEA_STORAGE']
                 .map((status) => DropdownMenuItem(
                   value: status,
-                  child: Text(status.name.toLowerCase().replaceAll('_', ' ')),
+                  child: Text(status.toLowerCase().replaceAll('_', ' ')),
                 )).toList(),
             onChanged: (value) => setState(() => _selectedStatus = value!),
             borderRadius: BorderRadius.circular(16),

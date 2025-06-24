@@ -1,22 +1,17 @@
-package com.example.projektplaner;
+package com.example.projektplaner.controller;
 
 import com.example.projektplaner.dto.MemberDto;
 import com.example.projektplaner.service.MemberService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
-import java.util.List;
 import org.springframework.http.ResponseEntity;
-import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
 
+import java.util.List;
+
 /**
- * REST-Controller zur Verwaltung von Projekt-Mitgliedschaften (inklusive Owner).
- * Diese Klasse ersetzt den alten OwnerController.
- *
- * Ticket #31: Umstellung von Owner-Logik auf allgemeine Member-Logik
- *
- * @author Team
- * @version Juni 2025
+ * REST Controller für Member-Verwaltung.
+ * Bietet CRUD-Operationen für Projektmitglieder.
  */
 @RestController
 @RequestMapping("/api/members")
@@ -35,8 +30,9 @@ public class MemberController {
      * @return Liste von MemberDto
      */
     @GetMapping
-    public List<MemberDto> getAllMembers() {
-        return memberService.getAllMembers();
+    public ResponseEntity<List<MemberDto>> getAllMembers() {
+        List<MemberDto> members = memberService.getAllMembers();
+        return ResponseEntity.ok(members);
     }
 
     /**
@@ -49,7 +45,7 @@ public class MemberController {
     public ResponseEntity<MemberDto> getMemberById(@PathVariable Long id) {
         MemberDto member = memberService.getMemberById(id);
         if (member == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+            return ResponseEntity.notFound().build();
         }
         return ResponseEntity.ok(member);
     }
@@ -62,8 +58,12 @@ public class MemberController {
      */
     @PostMapping
     public ResponseEntity<MemberDto> createMember(@Valid @RequestBody MemberDto memberDto) {
-        MemberDto created = memberService.createMember(memberDto);
-        return ResponseEntity.ok(created);
+        try {
+            MemberDto createdMember = memberService.createMember(memberDto);
+            return ResponseEntity.ok(createdMember);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().build();
+        }
     }
 
     /**
@@ -76,11 +76,8 @@ public class MemberController {
         try {
             memberService.deleteMember(id);
             return ResponseEntity.ok().build();
-        } catch (RuntimeException e) {
-            if ("Member nicht gefunden".equals(e.getMessage())) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-            }
-            throw e;
+        } catch (Exception e) {
+            return ResponseEntity.notFound().build();
         }
     }
 }

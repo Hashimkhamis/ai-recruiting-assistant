@@ -56,9 +56,9 @@ class _SidebarState extends State<Sidebar> {
 
             Color backgroundColor = Colors.transparent;
             if (isSelected) {
-              backgroundColor = UIConstants.primaryColor.withOpacity(0.1);
+              backgroundColor = UIConstants.primaryColor.withValues(alpha: 0.1);
             } else if (isHovered) {
-              backgroundColor = UIConstants.primaryColor.withOpacity(0.05);
+              backgroundColor = UIConstants.primaryColor.withValues(alpha: 0.05);
             }
 
             return MouseRegion(

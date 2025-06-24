@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/task.dart';
 import '../models/project.dart';
+import '../models/task_priority.dart';
 import '../services/task_service.dart';
 import '../services/project_service.dart';
 import '../core/theme/app_colors.dart';
@@ -91,7 +92,7 @@ class _UnifiedTaskDialogState extends State<UnifiedTaskDialog> {
       final task = Task(
         title: _titleController.text.trim(),
         description: _descriptionController.text.trim(),
-        priority: _priority,
+        priority: TaskPriority.fromLegacyString(_priority),
         status: _status,
         dueDate: _dueDate,
         project: taskProject,
@@ -119,7 +120,6 @@ class _UnifiedTaskDialogState extends State<UnifiedTaskDialog> {
         Navigator.of(context).pop(true);
       }
     } catch (e) {
-      setState(() => _isCreating = false);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -127,7 +127,7 @@ class _UnifiedTaskDialogState extends State<UnifiedTaskDialog> {
               children: [
                 Icon(Icons.error, color: Colors.white),
                 SizedBox(width: 8),
-                Text('Failed to create task: $e'),
+                Expanded(child: Text('Failed to create task: $e')),
               ],
             ),
             backgroundColor: Colors.red.shade400,
@@ -135,6 +135,10 @@ class _UnifiedTaskDialogState extends State<UnifiedTaskDialog> {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),
         );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isCreating = false);
       }
     }
   }
@@ -176,9 +180,13 @@ class _UnifiedTaskDialogState extends State<UnifiedTaskDialog> {
       backgroundColor: Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       child: Container(
-        width: MediaQuery.of(context).size.width * 0.6,
+        width: MediaQuery.of(context).size.width * 0.8,
         height: MediaQuery.of(context).size.height * 0.85,
-        padding: EdgeInsets.all(32),
+        constraints: BoxConstraints(
+          maxWidth: 600,
+          maxHeight: 700,
+        ),
+        padding: EdgeInsets.all(24),
         child: Form(
           key: _formKey,
           child: Column(
@@ -190,7 +198,7 @@ class _UnifiedTaskDialogState extends State<UnifiedTaskDialog> {
                   Container(
                     padding: EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: AppColors.primary.withOpacity(0.1),
+                      color: AppColors.primary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
@@ -230,8 +238,9 @@ class _UnifiedTaskDialogState extends State<UnifiedTaskDialog> {
                 ],
               ),
 
-              SizedBox(height: 32),
+              SizedBox(height: 24),
 
+              // Content
               Expanded(
                 child: SingleChildScrollView(
                   child: Column(
@@ -256,10 +265,10 @@ class _UnifiedTaskDialogState extends State<UnifiedTaskDialog> {
                                 _selectedProject = null;
                               }),
                               child: Container(
-                                padding: EdgeInsets.all(20),
+                                padding: EdgeInsets.all(16),
                                 decoration: BoxDecoration(
-                                  color: _isPersonalTask ? AppColors.primary.withOpacity(0.1) : Colors.grey.shade50,
-                                  borderRadius: BorderRadius.circular(16),
+                                  color: _isPersonalTask ? AppColors.primary.withValues(alpha: 0.1) : Colors.grey.shade50,
+                                  borderRadius: BorderRadius.circular(12),
                                   border: Border.all(
                                     color: _isPersonalTask ? AppColors.primary : Colors.grey.shade300,
                                     width: 2,
@@ -269,7 +278,7 @@ class _UnifiedTaskDialogState extends State<UnifiedTaskDialog> {
                                   children: [
                                     Icon(
                                       Icons.person,
-                                      size: 32,
+                                      size: 24,
                                       color: _isPersonalTask ? AppColors.primary : Colors.grey.shade600,
                                     ),
                                     SizedBox(height: 8),
@@ -290,10 +299,10 @@ class _UnifiedTaskDialogState extends State<UnifiedTaskDialog> {
                             child: GestureDetector(
                               onTap: () => setState(() => _isPersonalTask = false),
                               child: Container(
-                                padding: EdgeInsets.all(20),
+                                padding: EdgeInsets.all(16),
                                 decoration: BoxDecoration(
-                                  color: !_isPersonalTask ? AppColors.primary.withOpacity(0.1) : Colors.grey.shade50,
-                                  borderRadius: BorderRadius.circular(16),
+                                  color: !_isPersonalTask ? AppColors.primary.withValues(alpha: 0.1) : Colors.grey.shade50,
+                                  borderRadius: BorderRadius.circular(12),
                                   border: Border.all(
                                     color: !_isPersonalTask ? AppColors.primary : Colors.grey.shade300,
                                     width: 2,
@@ -303,7 +312,7 @@ class _UnifiedTaskDialogState extends State<UnifiedTaskDialog> {
                                   children: [
                                     Icon(
                                       Icons.folder,
-                                      size: 32,
+                                      size: 24,
                                       color: !_isPersonalTask ? AppColors.primary : Colors.grey.shade600,
                                     ),
                                     SizedBox(height: 8),
@@ -404,7 +413,7 @@ class _UnifiedTaskDialogState extends State<UnifiedTaskDialog> {
                         ),
                       ),
 
-                      SizedBox(height: 24),
+                      SizedBox(height: 20),
 
                       // Description
                       Text(
@@ -429,18 +438,12 @@ class _UnifiedTaskDialogState extends State<UnifiedTaskDialog> {
                             border: InputBorder.none,
                             hintText: 'Enter task description...',
                           ),
-                          validator: (value) {
-                            if (value == null || value.trim().isEmpty) {
-                              return 'Please enter a description';
-                            }
-                            return null;
-                          },
                         ),
                       ),
 
-                      SizedBox(height: 24),
+                      SizedBox(height: 20),
 
-                      // Priority and Status
+                      // Priority and Status Row
                       Row(
                         children: [
                           Expanded(
@@ -467,7 +470,7 @@ class _UnifiedTaskDialogState extends State<UnifiedTaskDialog> {
                                       contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                                       border: InputBorder.none,
                                     ),
-                                    items: ['LOW', 'MEDIUM', 'HIGH'].map((priority) {
+                                    items: ['LOW', 'MEDIUM', 'HIGH'].map((String priority) {
                                       return DropdownMenuItem<String>(
                                         value: priority,
                                         child: Row(
@@ -486,10 +489,8 @@ class _UnifiedTaskDialogState extends State<UnifiedTaskDialog> {
                                         ),
                                       );
                                     }).toList(),
-                                    onChanged: (String? value) {
-                                      if (value != null) {
-                                        setState(() => _priority = value);
-                                      }
+                                    onChanged: (String? newValue) {
+                                      setState(() => _priority = newValue!);
                                     },
                                   ),
                                 ),
@@ -521,16 +522,14 @@ class _UnifiedTaskDialogState extends State<UnifiedTaskDialog> {
                                       contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                                       border: InputBorder.none,
                                     ),
-                                    items: ['TODO', 'IN_PROGRESS', 'DONE'].map((status) {
+                                    items: ['TODO', 'IN_PROGRESS', 'REVIEW', 'DONE'].map((String status) {
                                       return DropdownMenuItem<String>(
                                         value: status,
                                         child: Text(_getStatusLabel(status)),
                                       );
                                     }).toList(),
-                                    onChanged: (String? value) {
-                                      if (value != null) {
-                                        setState(() => _status = value);
-                                      }
+                                    onChanged: (String? newValue) {
+                                      setState(() => _status = newValue!);
                                     },
                                   ),
                                 ),
@@ -554,13 +553,13 @@ class _UnifiedTaskDialogState extends State<UnifiedTaskDialog> {
                       SizedBox(height: 8),
                       InkWell(
                         onTap: () async {
-                          final DateTime? picked = await showDatePicker(
+                          final picked = await showDatePicker(
                             context: context,
                             initialDate: _dueDate,
                             firstDate: DateTime.now(),
                             lastDate: DateTime.now().add(Duration(days: 365)),
                           );
-                          if (picked != null && picked != _dueDate) {
+                          if (picked != null) {
                             setState(() => _dueDate = picked);
                           }
                         },
@@ -572,17 +571,12 @@ class _UnifiedTaskDialogState extends State<UnifiedTaskDialog> {
                           ),
                           child: Row(
                             children: [
-                              Icon(Icons.calendar_today, color: AppColors.primary, size: 20),
+                              Icon(Icons.calendar_today, color: Colors.grey.shade600),
                               SizedBox(width: 12),
                               Text(
-                                '${_dueDate.day}/${_dueDate.month}/${_dueDate.year}',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  color: AppColors.textPrimary,
-                                ),
+                                _dueDate.toLocal().toString().split(' ')[0],
+                                style: TextStyle(fontSize: 16),
                               ),
-                              Spacer(),
-                              Icon(Icons.arrow_drop_down, color: Colors.grey.shade600),
                             ],
                           ),
                         ),
@@ -602,15 +596,15 @@ class _UnifiedTaskDialogState extends State<UnifiedTaskDialog> {
                       onPressed: _isCreating ? null : () => Navigator.of(context).pop(),
                       style: OutlinedButton.styleFrom(
                         padding: EdgeInsets.symmetric(vertical: 16),
-                        side: BorderSide(color: Colors.grey.shade300),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
                       child: Text(
                         'Cancel',
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
-                          color: Colors.grey.shade700,
                         ),
                       ),
                     ),
@@ -623,8 +617,10 @@ class _UnifiedTaskDialogState extends State<UnifiedTaskDialog> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
                         padding: EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        elevation: 2,
                       ),
                       child: _isCreating
                           ? Row(
@@ -649,20 +645,13 @@ class _UnifiedTaskDialogState extends State<UnifiedTaskDialog> {
                                 ),
                               ],
                             )
-                          : Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(Icons.add_task, color: Colors.white, size: 20),
-                                SizedBox(width: 8),
-                                Text(
-                                  'Create Task',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ],
+                          : Text(
+                              'Create Task',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                              ),
                             ),
                     ),
                   ),

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../models/project.dart';
-import 'ui_constants.dart';
 
 typedef IntSetCallback = void Function(Set<int>);
 typedef StringSetCallback = void Function(Set<String>);

@@ -72,7 +72,7 @@ public class ProjectTest {
 
     @Test
     @Transactional
-    void testMemberAssoziation() {
+    void testMemberAssociation() {
         Project project = new Project("Proj", "Mitglieder-Test", LocalDate.now(), LocalDate.now());
         projectRepository.save(project);
 
@@ -81,12 +81,16 @@ public class ProjectTest {
         userRepository.save(u1);
         userRepository.save(u2);
 
-        project.addMember(u1, Role.OWNER);
-        project.addMember(u2, Role.MEMBER);
+        // Test direct member list manipulation since business logic moved to service layer
+        Member member1 = new Member(u1, project, Role.OWNER);
+        Member member2 = new Member(u2, project, Role.MEMBER);
+        
+        project.getMembers().add(member1);
+        project.getMembers().add(member2);
 
         assertEquals(2, project.getMembers().size());
 
-        project.removeMember(u1);
+        project.getMembers().removeIf(m -> m.getUser().equals(u1));
 
         assertEquals(1, project.getMembers().size());
         assertFalse(project.getMembers().stream().anyMatch(m -> m.getUser().equals(u1)));

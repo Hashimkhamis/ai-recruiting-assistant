@@ -65,7 +65,7 @@ class TaskRowDisplay extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      task.project.title,
+                      task.project?.title ?? 'Personal',
                       style: const TextStyle(fontSize: 12, color: Colors.blue),
                     ),
                   ),
@@ -73,14 +73,14 @@ class TaskRowDisplay extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: _getPriorityColor(task.priority).withAlpha(25),
+                      color: _getPriorityColor(task.priority?.toLegacyString() ?? 'LOW').withAlpha(25),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      _getPriorityText(task.priority),
+                      _getPriorityText(task.priority?.toLegacyString() ?? 'LOW'),
                       style: TextStyle(
                         fontSize: 12,
-                        color: _getPriorityColor(task.priority),
+                        color: _getPriorityColor(task.priority?.toLegacyString() ?? 'LOW'),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -105,7 +105,7 @@ class TaskRowDisplay extends StatelessWidget {
                     const SizedBox(width: 12),
                   ],
                   Text(
-                    'Due: ${task.dueDate.toLocal().toString().split(' ')[0]}',
+                    'Due: ${task.dueDate?.toLocal().toString().split(' ')[0] ?? 'No due date'}',
                     style: const TextStyle(fontSize: 12, color: Colors.black54),
                   )
                 ],

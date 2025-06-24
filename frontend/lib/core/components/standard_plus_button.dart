@@ -47,7 +47,7 @@ class StandardPlusButton extends StatelessWidget {
         child: InkWell(
           onTap: isLoading ? null : onPressed,
           borderRadius: BorderRadius.circular(16),
-          child: Container(
+          child: SizedBox(
             width: size,
             height: size,
             child: isLoading
@@ -61,10 +61,20 @@ class StandardPlusButton extends StatelessWidget {
                       ),
                     ),
                   )
-                : Icon(
-                    Icons.add,
-                    color: Colors.white,
-                    size: size * 0.4,
+                : Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.add, color: Colors.white, size: 18),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Neu',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
                   ),
           ),
         ),

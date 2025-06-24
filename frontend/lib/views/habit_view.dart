@@ -132,7 +132,7 @@ class _HabitViewState extends State<HabitView> {
             Container(
               padding: EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: AppColors.primary.withOpacity(0.1),
+                color: AppColors.primary.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -247,8 +247,9 @@ class _HabitViewState extends State<HabitView> {
                     padding: const EdgeInsets.only(bottom: 12),
                     child: HabitCard(
                       habit: habits[index],
-                      token: widget.token,
-                      onUpdate: () {
+                      isCompleted: false, // TODO: Implement completion check
+                      onToggle: (bool? value) {
+                        // TODO: Implement habit completion toggle
                         setState(() {
                           _habitsFuture = HabitService(widget.token).fetchHabits();
                         });
@@ -299,8 +300,9 @@ class _HabitViewState extends State<HabitView> {
                   itemBuilder: (context, index) {
                     return HabitCard(
                       habit: habits[index],
-                      token: widget.token,
-                      onUpdate: () {
+                      isCompleted: false, // TODO: Implement completion check
+                      onToggle: (bool? value) {
+                        // TODO: Implement habit completion toggle
                         setState(() {
                           _habitsFuture = HabitService(widget.token).fetchHabits();
                         });

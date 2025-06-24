@@ -4,15 +4,17 @@ import '../core/components/standard_plus_button.dart';
 import '../../models/project.dart';
 import '../../models/task.dart';
 import '../../services/task_service.dart';
+import '../../services/project_service.dart';
 import '../../widgets/project_task_dialog.dart';
 import '../../widgets/inline_task_editor.dart';
 import '../../widgets/task_row_display.dart';
+import 'package:go_router/go_router.dart';
 
 class ProjectDetailView extends StatefulWidget {
   final Project project;
   final String token;
 
-  const ProjectDetailView({Key? key, required this.project, required this.token}) : super(key: key);
+  const ProjectDetailView({super.key, required this.project, required this.token});
 
   @override
   _ProjectDetailViewState createState() => _ProjectDetailViewState();
@@ -20,6 +22,7 @@ class ProjectDetailView extends StatefulWidget {
 
 class _ProjectDetailViewState extends State<ProjectDetailView> {
   late final TaskService _taskService;
+  late ProjectService _projectService;
   late Future<List<Task>> _tasks;
   int? _editingTaskId;
   int? _hoveredIndex;
@@ -28,6 +31,7 @@ class _ProjectDetailViewState extends State<ProjectDetailView> {
   void initState() {
     super.initState();
     _taskService = TaskService(widget.token);
+    _projectService = ProjectService(widget.token);
     _loadTasks();
   }
 
@@ -74,6 +78,67 @@ class _ProjectDetailViewState extends State<ProjectDetailView> {
         backgroundColor: Colors.red,
       ),
     );
+  }
+
+  Future<void> _deleteProject() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Delete Project'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Are you sure you want to delete "${widget.project.title}"?'),
+            SizedBox(height: 8),
+            Text(
+              'This action cannot be undone. All tasks in this project will also be deleted.',
+              style: TextStyle(
+                color: Colors.red.shade600,
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: Text('Delete Project'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      try {
+        await _projectService.deleteProject(widget.project.id!);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Project "${widget.project.title}" deleted successfully'),
+              backgroundColor: Colors.green,
+            ),
+          );
+          // Navigate back to projects list
+          context.go('/projects');
+        }
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Failed to delete project: $e'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      }
+    }
   }
 
   Widget _buildEmptyState() {
@@ -157,6 +222,12 @@ class _ProjectDetailViewState extends State<ProjectDetailView> {
         backgroundColor: Colors.white,
         elevation: 0.5,
         foregroundColor: Colors.black,
+        actions: [
+          IconButton(
+            icon: Icon(Icons.delete),
+            onPressed: _deleteProject,
+          ),
+        ],
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -209,10 +280,7 @@ class _ProjectDetailViewState extends State<ProjectDetailView> {
                         child: TaskRowDisplay(
                           task: task,
                           isHovered: isHovered,
-                          token: widget.token,
                           onTap: () => _startEditing(task.id!),
-                          onTaskUpdated: _loadTasks,
-                          onTaskDeleted: _loadTasks,
                         ),
                       );
                     },

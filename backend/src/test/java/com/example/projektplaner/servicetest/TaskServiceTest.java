@@ -6,6 +6,7 @@ import com.example.projektplaner.entities.Status;
 import com.example.projektplaner.repository.ProjectRepository;
 import com.example.projektplaner.repository.SubtaskRepository;
 import com.example.projektplaner.repository.TaskRepository;
+import com.example.projektplaner.repository.UserRepository;
 import com.example.projektplaner.service.TaskService;
 import com.example.projektplaner.dto.MemberDto;
 import com.example.projektplaner.entities.Member;
@@ -30,6 +31,7 @@ class TaskServiceTest {
     private ProjectRepository projectRepository;
     private SubtaskRepository subtaskRepository;
     private MemberRepository memberRepository;
+    private UserRepository userRepository;
     private TaskService taskService;
 
     @BeforeEach
@@ -38,7 +40,8 @@ class TaskServiceTest {
         projectRepository = Mockito.mock(ProjectRepository.class);
         subtaskRepository = Mockito.mock(SubtaskRepository.class);
         memberRepository = Mockito.mock(MemberRepository.class);
-        taskService = new TaskService(taskRepository, projectRepository, memberRepository);
+        userRepository = Mockito.mock(UserRepository.class);
+        taskService = new TaskService(taskRepository, projectRepository, userRepository, memberRepository);
         taskService.subtaskRepository = subtaskRepository; // Feld ist public
     }
 

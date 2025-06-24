@@ -55,8 +55,9 @@ public class TaskTest {
     @Test
     void testSubtaskAssoziation() {
         Task task = new Task("Titel", "Beschreibung", LocalDate.of(2025,6,1),"HIGH",Status.TODO, project, owner, new ArrayList<>());
-        Subtask sub1 = new Subtask("Sub1", "Desc1", Status.TODO, task);
-        Subtask sub2 = new Subtask("Sub2", "Desc2", Status.TODO, task);
+        // Updated constructor: title, description, owner (User), task
+        Subtask sub1 = new Subtask("Sub1", "Desc1", ownerUser, task);
+        Subtask sub2 = new Subtask("Sub2", "Desc2", ownerUser, task);
         task.getSubtasks().add(sub1);
         task.getSubtasks().add(sub2);
         assertEquals(2, task.getSubtasks().size());

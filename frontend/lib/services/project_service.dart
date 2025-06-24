@@ -16,16 +16,12 @@ class ProjectService {
   };
 
   Future<List<Project>> fetchProjects() async {
-    print('[DEBUG] Fetching projects with token: $token');
-    print('[DEBUG] Headers: $_headers');
 
     final response = await http.get(
       Uri.parse(_baseUrl),
       headers: _headers,
     );
 
-    print('[DEBUG] Response Status: ${response.statusCode}');
-    print('[DEBUG] Response Body: ${response.body}');
 
     if (response.statusCode == 200) {
       List<dynamic> jsonList = jsonDecode(response.body);

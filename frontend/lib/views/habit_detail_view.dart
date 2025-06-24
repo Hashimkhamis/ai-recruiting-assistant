@@ -123,11 +123,6 @@ class _HabitDetailViewState extends State<HabitDetailView> {
     return DateFormat('EEEE').format(DateTime(2023, 1, 1 + bestDayInt));
   }
 
-  int _calculateLast7Days(List<DateTime> dates) {
-    final sevenDaysAgo = DateTime.now().subtract(const Duration(days: 7));
-    return dates.where((date) => date.isAfter(sevenDaysAgo)).length;
-  }
-
   int _calculateLast7Weeks(List<DateTime> dates) {
     if (dates.isEmpty) return 0;
 
@@ -272,8 +267,8 @@ class _HabitDetailViewState extends State<HabitDetailView> {
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Delete'),
             style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('Delete'),
           ),
         ],
       ),

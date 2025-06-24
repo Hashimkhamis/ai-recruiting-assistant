@@ -8,8 +8,6 @@ import '../core/components/app_text.dart';
 import '../core/components/ui_constants.dart';
 import '../../widgets/priority_task_list.dart';
 import '../../widgets/upcoming_task_list.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:intl/intl.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import '../core/config/responsive_config.dart';
 
@@ -124,14 +122,15 @@ class _DashboardViewState extends State<DashboardView> {
                         final tasks = taskSnapshot.data ?? [];
 
                         final highPriorityTasks =
-                        tasks.where((t) => t.priority == 'HIGH').toList();
+                        tasks.where((t) => t.priority?.toLegacyString() == 'HIGH').toList();
                         
                         final now = DateTime.now();
 
                         final upcomingTasks = tasks
                             .where((t) =>
-                        t.dueDate.isAfter(now) &&
-                            t.dueDate.isBefore(now.add(const Duration(days: 7))))
+                        t.dueDate != null &&
+                            t.dueDate!.isAfter(now) &&
+                            t.dueDate!.isBefore(now.add(const Duration(days: 7))))
                             .toList();
 
                         return SingleChildScrollView(

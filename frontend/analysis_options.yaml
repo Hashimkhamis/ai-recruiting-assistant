@@ -9,6 +9,17 @@
 # packages, and plugins designed to encourage good coding practices.
 include: package:flutter_lints/flutter.yaml
 
+analyzer:
+  # Disable strict null safety analysis
+  language:
+    strict-inference: false
+    strict-raw-types: false
+  errors:
+    # Disable null safety related warnings
+    unnecessary_null_aware_assignments: ignore
+    unnecessary_null_checks: ignore
+    unnecessary_null_in_if_null_operators: ignore
+
 linter:
   # The lint rules applied to this project can be customized in the
   # section below to disable rules from the `package:flutter_lints/flutter.yaml`

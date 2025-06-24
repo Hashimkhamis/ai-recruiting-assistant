@@ -1,19 +1,17 @@
 // lib/views/calendar_view.dart
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:syncfusion_flutter_calendar/calendar.dart';
 import '../core/theme/app_colors.dart';
 
-import '../models/task.dart';
 import '../models/project.dart';
 import '../services/task_service.dart';
 import '../services/project_service.dart';
 
 enum MyView { day, week, month, year }
 
-class CalendarScreen extends StatefulWidget {
+class CalendarViewPage extends StatefulWidget {
   final String token;
 
   /// Optional: wenn leer oder null → nicht filtern
@@ -24,20 +22,20 @@ class CalendarScreen extends StatefulWidget {
   /// Optional: Google-Integration ein-/ausblenden
   final bool showGoogle;
 
-  const CalendarScreen({
-    Key? key,
+  const CalendarViewPage({
+    super.key,
     required this.token,
     this.selectedProjectIds,
     this.selectedStatuses,
     this.selectedPriorities,
     this.showGoogle = false,
-  }) : super(key: key);
+  });
 
   @override
-  State<CalendarScreen> createState() => _CalendarScreenState();
+  State<CalendarViewPage> createState() => _CalendarViewPageState();
 }
 
-class _CalendarScreenState extends State<CalendarScreen> {
+class _CalendarViewPageState extends State<CalendarViewPage> {
   final CalendarController _controller = CalendarController();
   List<Appointment> _appointments = [];
   List<Project> _projects = [];
@@ -66,11 +64,17 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
       // Filter nur anwenden, wenn jeweils nicht null UND nicht leer
       if (widget.selectedProjectIds?.isNotEmpty == true &&
-          !widget.selectedProjectIds!.contains(pid)) continue;
+          !widget.selectedProjectIds!.contains(pid)) {
+        continue;
+      }
       if (widget.selectedStatuses?.isNotEmpty == true &&
-          !widget.selectedStatuses!.contains(t.status)) continue;
+          !widget.selectedStatuses!.contains(t.status)) {
+        continue;
+      }
       if (widget.selectedPriorities?.isNotEmpty == true &&
-          !widget.selectedPriorities!.contains(t.priorityString)) continue;
+          !widget.selectedPriorities!.contains(t.priorityString)) {
+        continue;
+      }
 
       final d = t.dueDate ?? DateTime.now();
       final projectColor = t.project != null 
@@ -315,7 +319,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 Expanded(
                   child: SfCalendar(
                     view: CalendarView.month,
-                    displayDate: month,
+                    initialDisplayDate: month,
                     headerHeight: 0,
                     viewHeaderHeight: 0,
                     monthViewSettings: const MonthViewSettings(
@@ -467,30 +471,3 @@ class MeetingDataSource extends CalendarDataSource {
   }
 }
 
-// Legacy CalendarView class for backward compatibility
-class CalendarView extends StatefulWidget {
-  final String token;
-  
-  const CalendarView({super.key, required this.token});
-
-  @override
-  State<CalendarView> createState() => _CalendarViewState();
-}
-
-class _CalendarViewState extends State<CalendarView> {
-  DateTime? _selectedDate;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.grey.shade50,
-      appBar: AppBar(
-        title: Text('Calendar'),
-        backgroundColor: Colors.white,
-        foregroundColor: AppColors.textPrimary,
-        elevation: 0,
-      ),
-      body: CalendarScreen(token: widget.token),
-    );
-  }
-}

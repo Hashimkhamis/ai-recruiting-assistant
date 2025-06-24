@@ -17,7 +17,6 @@ class AppConfig {
     ResponsiveConfig.printResponsiveInfo(context);
     
     _initialized = true;
-    print('✅ App configuration initialized successfully');
   }
 
   /// Prüft, ob die Konfiguration bereits initialisiert wurde
@@ -31,11 +30,7 @@ class AppConfig {
 
   /// Debug-Informationen für die gesamte App-Konfiguration
   static void printFullConfig(BuildContext context) {
-    print('=== Full App Configuration ===');
-    print('Platform: ${currentPlatform}');
-    print('Initialized: $_initialized');
     ApiConfig.printConfig();
     ResponsiveConfig.printResponsiveInfo(context);
-    print('=============================');
   }
 } 

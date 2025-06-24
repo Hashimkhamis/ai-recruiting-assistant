@@ -4,6 +4,7 @@ import '../models/project.dart';
 import '../models/task_priority.dart';
 import '../services/task_service.dart';
 import '../core/theme/app_colors.dart';
+import '../core/components/blur_modal.dart';
 
 class ProjectTaskDialog extends StatefulWidget {
   final Project project;
@@ -44,7 +45,7 @@ class _ProjectTaskDialogState extends State<ProjectTaskDialog> {
         priority: TaskPriority.fromLegacyString(_priority),
         status: _status,
         dueDate: _dueDate,
-        project: widget.project, // Automatically assigned to this project
+        project: widget.project,
         subtasks: [],
         commentCount: 0,
       );
@@ -92,37 +93,6 @@ class _ProjectTaskDialogState extends State<ProjectTaskDialog> {
     }
   }
 
-  Color _getPriorityColor(String priority) {
-    switch (priority) {
-      case 'HIGH': return Colors.red.shade400;
-      case 'MEDIUM': return Colors.orange.shade400;
-      case 'LOW': return Colors.green.shade400;
-      default: return Colors.grey.shade400;
-    }
-  }
-
-  String _getPriorityLabel(String priority) {
-    switch (priority) {
-      case 'HIGH': return 'High Priority';
-      case 'MEDIUM': return 'Medium Priority';
-      case 'LOW': return 'Low Priority';
-      default: return priority;
-    }
-  }
-
-  String _getStatusLabel(String status) {
-    switch (status) {
-      case 'TODO': return 'To Do';
-      case 'IN_PROGRESS': return 'In Progress';
-      case 'DONE': return 'Done';
-      case 'IDEA_STORAGE': return 'Idea Storage';
-      case 'REVIEW': return 'Review';
-      case 'CLOSED': return 'Closed';
-      case 'ARCHIVED': return 'Archived';
-      default: return status;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Dialog(
@@ -137,309 +107,81 @@ class _ProjectTaskDialogState extends State<ProjectTaskDialog> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header with project context
-              Container(
-                padding: EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [AppColors.primary.withOpacity(0.1), AppColors.primary.withOpacity(0.05)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+              // Header
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Add Task to ${widget.project.title}',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
                   ),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: AppColors.primary,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(
-                        Icons.add_task,
-                        color: Colors.white,
-                        size: 24,
-                      ),
-                    ),
-                    SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Add Task to Project',
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                          SizedBox(height: 4),
-                          Row(
-                            children: [
-                              Icon(Icons.folder, color: AppColors.primary, size: 16),
-                              SizedBox(width: 6),
-                              Flexible(
-                                child: Text(
-                                  widget.project.title,
-                                  style: TextStyle(
-                                    color: AppColors.primary,
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 14,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: Icon(Icons.close, color: AppColors.textSecondary),
-                      iconSize: 20,
-                    ),
-                  ],
+                  IconButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: Icon(Icons.close, color: AppColors.textSecondary),
+                  ),
+                ],
+              ),
+              
+              SizedBox(height: 24),
+              
+              // Task Title
+              Text(
+                'Task Title',
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 15,
+                  color: AppColors.textPrimary,
                 ),
               ),
-
-              SizedBox(height: 24),
-
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Task Title
-                      Text(
-                        'Task Title',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 15,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      SizedBox(height: 8),
-                      Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.grey.shade300),
-                          color: Colors.grey.shade50,
-                        ),
-                        child: TextFormField(
-                          controller: _titleController,
-                          decoration: InputDecoration(
-                            contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                            border: InputBorder.none,
-                            hintText: 'Enter a clear, actionable task title...',
-                            hintStyle: TextStyle(color: Colors.grey.shade500),
-                          ),
-                          validator: (value) {
-                            if (value == null || value.trim().isEmpty) {
-                              return 'Please enter a task title';
-                            }
-                            return null;
-                          },
-                        ),
-                      ),
-
-                      SizedBox(height: 20),
-
-                      // Description
-                      Text(
-                        'Description',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 15,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      SizedBox(height: 8),
-                      Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.grey.shade300),
-                          color: Colors.grey.shade50,
-                        ),
-                        child: TextFormField(
-                          controller: _descriptionController,
-                          maxLines: 3,
-                          decoration: InputDecoration(
-                            contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                            border: InputBorder.none,
-                            hintText: 'Provide more details about this task...',
-                            hintStyle: TextStyle(color: Colors.grey.shade500),
-                          ),
-                          validator: (value) {
-                            if (value == null || value.trim().isEmpty) {
-                              return 'Please enter a description';
-                            }
-                            return null;
-                          },
-                        ),
-                      ),
-
-                      SizedBox(height: 20),
-
-                      // Priority and Status Row
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Priority Level',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 15,
-                                    color: AppColors.textPrimary,
-                                  ),
-                                ),
-                                SizedBox(height: 8),
-                                Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(color: Colors.grey.shade300),
-                                    color: Colors.grey.shade50,
-                                  ),
-                                  child: DropdownButtonFormField<String>(
-                                    value: _priority,
-                                    decoration: InputDecoration(
-                                      contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                                      border: InputBorder.none,
-                                    ),
-                                    items: ['LOW', 'MEDIUM', 'HIGH'].map((priority) {
-                                      return DropdownMenuItem<String>(
-                                        value: priority,
-                                        child: Row(
-                                          children: [
-                                            Container(
-                                              width: 10,
-                                              height: 10,
-                                              decoration: BoxDecoration(
-                                                color: _getPriorityColor(priority),
-                                                shape: BoxShape.circle,
-                                              ),
-                                            ),
-                                            SizedBox(width: 8),
-                                            Text(_getPriorityLabel(priority)),
-                                          ],
-                                        ),
-                                      );
-                                    }).toList(),
-                                    onChanged: (String? value) {
-                                      if (value != null) {
-                                        setState(() => _priority = value);
-                                      }
-                                    },
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          SizedBox(width: 16),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Initial Status',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 15,
-                                    color: AppColors.textPrimary,
-                                  ),
-                                ),
-                                SizedBox(height: 8),
-                                Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(color: Colors.grey.shade300),
-                                    color: Colors.grey.shade50,
-                                  ),
-                                  child: DropdownButtonFormField<String>(
-                                    value: _status,
-                                    decoration: InputDecoration(
-                                      contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                                      border: InputBorder.none,
-                                    ),
-                                    items: ['IDEA_STORAGE', 'TODO', 'IN_PROGRESS'].map((status) {
-                                      return DropdownMenuItem<String>(
-                                        value: status,
-                                        child: Text(_getStatusLabel(status)),
-                                      );
-                                    }).toList(),
-                                    onChanged: (String? value) {
-                                      if (value != null) {
-                                        setState(() => _status = value);
-                                      }
-                                    },
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-
-                      SizedBox(height: 20),
-
-                      // Due Date
-                      Text(
-                        'Due Date',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 15,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      SizedBox(height: 8),
-                      InkWell(
-                        onTap: () async {
-                          final DateTime? picked = await showDatePicker(
-                            context: context,
-                            initialDate: _dueDate,
-                            firstDate: DateTime.now(),
-                            lastDate: DateTime.now().add(Duration(days: 365)),
-                          );
-                          if (picked != null && picked != _dueDate) {
-                            setState(() => _dueDate = picked);
-                          }
-                        },
-                        child: Container(
-                          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Colors.grey.shade300),
-                            color: Colors.grey.shade50,
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(Icons.calendar_today, color: AppColors.primary, size: 18),
-                              SizedBox(width: 12),
-                              Text(
-                                '${_dueDate.day}/${_dueDate.month}/${_dueDate.year}',
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  color: AppColors.textPrimary,
-                                ),
-                              ),
-                              Spacer(),
-                              Icon(Icons.arrow_drop_down, color: Colors.grey.shade600),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
+              SizedBox(height: 8),
+              TextFormField(
+                controller: _titleController,
+                decoration: InputDecoration(
+                  hintText: 'Enter task title',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
                   ),
+                  contentPadding: EdgeInsets.all(16),
+                ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Task title is required';
+                  }
+                  return null;
+                },
+              ),
+              
+              SizedBox(height: 16),
+              
+              // Description
+              Text(
+                'Description',
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 15,
+                  color: AppColors.textPrimary,
                 ),
               ),
-
-              SizedBox(height: 24),
-
+              SizedBox(height: 8),
+              TextFormField(
+                controller: _descriptionController,
+                maxLines: 3,
+                decoration: InputDecoration(
+                  hintText: 'Enter task description',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  contentPadding: EdgeInsets.all(16),
+                ),
+              ),
+              
+              Spacer(),
+              
               // Action Buttons
               Row(
                 children: [
@@ -448,17 +190,9 @@ class _ProjectTaskDialogState extends State<ProjectTaskDialog> {
                       onPressed: _isCreating ? null : () => Navigator.of(context).pop(),
                       style: OutlinedButton.styleFrom(
                         padding: EdgeInsets.symmetric(vertical: 14),
-                        side: BorderSide(color: Colors.grey.shade400),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
-                      child: Text(
-                        'Cancel',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.grey.shade700,
-                        ),
-                      ),
+                      child: Text('Cancel'),
                     ),
                   ),
                   SizedBox(width: 16),
@@ -485,14 +219,7 @@ class _ProjectTaskDialogState extends State<ProjectTaskDialog> {
                                   ),
                                 ),
                                 SizedBox(width: 12),
-                                Text(
-                                  'Adding Task...',
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.white,
-                                  ),
-                                ),
+                                Text('Adding Task...'),
                               ],
                             )
                           : Row(
@@ -500,14 +227,7 @@ class _ProjectTaskDialogState extends State<ProjectTaskDialog> {
                               children: [
                                 Icon(Icons.add_task, color: Colors.white, size: 18),
                                 SizedBox(width: 8),
-                                Text(
-                                  'Add to Project',
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.white,
-                                  ),
-                                ),
+                                Text('Add to Project'),
                               ],
                             ),
                     ),

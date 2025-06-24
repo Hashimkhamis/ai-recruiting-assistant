@@ -33,14 +33,5 @@ class ApiConfig {
 
   /// Debug-Information für die aktuelle Konfiguration
   static void printConfig() {
-    print('=== API Configuration ===');
-    print('Platform: ${kIsWeb ? 'Web' : 'Mobile'}');
-    print('Base URL: $baseUrl');
-    print('Auth URL: $authBaseUrl');
-    print('Habit URL: $habitBaseUrl');
-    print('Project URL: $projectBaseUrl');
-    print('Task URL: $taskBaseUrl');
-    print('Member URL: $memberBaseUrl');
-    print('========================');
   }
 } 

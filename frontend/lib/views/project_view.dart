@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../models/project.dart';
 import '../../services/project_service.dart';
-import '../../widgets/add_project_dialog.dart';
+import '../../widgets/modern_project_dialog.dart';
 import '../../widgets/project_card.dart';
 import 'package:go_router/go_router.dart';
-import '../core/components/ui_constants.dart';
 import '../core/config/responsive_config.dart';
 
 class ProjectView extends StatefulWidget {
@@ -50,9 +49,9 @@ class _ProjectViewState extends State<ProjectView> {
   }
 
   Future<void> _openAddDialog() async {
-    final created = await showDialog<Project>(
+    final created = await showModernProjectDialog(
       context: context,
-      builder: (_) => AddProjectDialog(token: widget.token),
+      token: widget.token,
     );
 
     if (created != null) {

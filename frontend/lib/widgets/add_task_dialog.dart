@@ -3,8 +3,9 @@ import 'package:frontend/core/components/ui_constants.dart';
 import '../models/task.dart';
 import '../models/project.dart';
 import '../services/task_service.dart';
-import 'package:jwt_decoder/jwt_decoder.dart';
-import '../models/member.dart';
+
+
+import '../models/task_priority.dart';
 
 class AddTaskDialog extends StatefulWidget {
   final Project project;
@@ -167,7 +168,7 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
                 title: _titleController.text.trim(),
                 description: _descriptionController.text.trim(),
                 status: _status,
-                priority: _priority,
+                priority: TaskPriority.fromLegacyString(_priority),
                 dueDate: _dueDate!,
                 project: widget.project,
                 //owner: ownerMember,

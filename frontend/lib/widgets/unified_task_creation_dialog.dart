@@ -53,7 +53,7 @@ class _UnifiedTaskCreationDialogState extends State<UnifiedTaskCreationDialog> {
   Future<void> _loadProjects() async {
     try {
       final projectService = ProjectService(widget.token);
-      final projects = await projectService.fetchProjects();
+      final projects = await projectService.getAllProjects();
       setState(() {
         _availableProjects = projects;
         _isLoadingProjects = false;
@@ -177,13 +177,13 @@ class _UnifiedTaskCreationDialogState extends State<UnifiedTaskCreationDialog> {
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.1),
+              color: Colors.black.withValues(alpha: 0.1),
               blurRadius: 20,
               offset: const Offset(0, 8),
               spreadRadius: 0,
             ),
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha: 0.05),
               blurRadius: 10,
               offset: const Offset(0, 2),
               spreadRadius: 0,
@@ -200,7 +200,7 @@ class _UnifiedTaskCreationDialogState extends State<UnifiedTaskCreationDialog> {
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [AppColors.primary, AppColors.primary.withOpacity(0.8)],
+                    colors: [AppColors.primary, AppColors.primary.withValues(alpha: 0.8)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -214,7 +214,7 @@ class _UnifiedTaskCreationDialogState extends State<UnifiedTaskCreationDialog> {
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.2),
+                        color: Colors.white.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: const Icon(
@@ -243,7 +243,7 @@ class _UnifiedTaskCreationDialogState extends State<UnifiedTaskCreationDialog> {
                                 ? 'For ${widget.selectedProject!.title}'
                                 : 'Add it to a project or keep as personal task',
                             style: TextStyle(
-                              color: Colors.white.withOpacity(0.85),
+                              color: Colors.white.withValues(alpha: 0.85),
                               fontSize: 13,
                               fontWeight: FontWeight.w400,
                             ),
@@ -255,7 +255,7 @@ class _UnifiedTaskCreationDialogState extends State<UnifiedTaskCreationDialog> {
                       onPressed: () => Navigator.of(context).pop(),
                       icon: const Icon(Icons.close_rounded, color: Colors.white),
                       style: IconButton.styleFrom(
-                        backgroundColor: Colors.white.withOpacity(0.1),
+                        backgroundColor: Colors.white.withValues(alpha: 0.1),
                       ),
                     ),
                   ],

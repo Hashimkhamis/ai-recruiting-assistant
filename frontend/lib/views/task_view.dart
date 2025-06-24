@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import '../models/task.dart';
 import '../services/task_service.dart';
 import '../widgets/unified_task_creation_dialog.dart';
-import '../widgets/inline_task_editor.dart';
 import '../widgets/task_row_display.dart';
-import '../core/components/ui_constants.dart';
 import '../core/components/standard_plus_button.dart';
 import '../core/theme/app_colors.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../widgets/modern_project_task_dialog.dart';
+import '../widgets/inline_task_editor.dart';
+import '../widgets/task_edit_modal.dart';
+import '../models/project.dart';
 
 class TaskView extends StatefulWidget {
   const TaskView({super.key});
@@ -20,6 +22,9 @@ class _TaskViewState extends State<TaskView> {
   List<Task> _tasks = [];
   bool _isLoading = false;
   String? _token;
+  TaskService? _taskService;
+  int? _editingTaskId;
+  int? _hoveredIndex;
 
   @override
   void initState() {
@@ -50,8 +55,8 @@ class _TaskViewState extends State<TaskView> {
     
     setState(() => _isLoading = true);
     try {
-      final taskService = TaskService(_token!);
-      final tasks = await taskService.fetchTasks();
+      _taskService = TaskService(_token!);
+      final tasks = await _taskService!.fetchTasks();
       setState(() {
         _tasks = tasks;
         _isLoading = false;
@@ -77,16 +82,100 @@ class _TaskViewState extends State<TaskView> {
     }
   }
 
-  Future<void> _openUnifiedTaskDialog() async {
-    if (_token == null) return;
-    
-    final created = await showDialog<Task>(
+  Future<void> _openTaskDialog() async {
+    final created = await showModernProjectTaskDialog(
       context: context,
-      builder: (_) => UnifiedTaskCreationDialog(token: _token!),
+      project: Project(
+        id: null, 
+        title: 'Personal Tasks', 
+        description: '',
+        startDate: DateTime.now(),
+        endDate: DateTime.now().add(Duration(days: 30)),
+      ), // Personal task
+      token: _token!,
     );
 
     if (created != null) {
-      await _loadTasks();
+      _loadTasks();
+    }
+  }
+
+  Future<void> _openEditTaskDialog(Task task) async {
+    final result = await showTaskEditModal(
+      context: context,
+      task: task,
+      token: _token!,
+    );
+
+    if (result != null) {
+      _loadTasks();
+    }
+  }
+
+  void _startEditing(int taskId) {
+    setState(() {
+      _editingTaskId = taskId;
+    });
+  }
+
+  void _stopEditing() {
+    setState(() {
+      _editingTaskId = null;
+    });
+  }
+
+  void _onTaskSaved() {
+    _stopEditing();
+    _loadTasks();
+  }
+
+  void _onTaskError(String errorMessage) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(errorMessage),
+        backgroundColor: Colors.red,
+      ),
+    );
+  }
+
+  Future<void> _deleteTask(Task task) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Delete Task'),
+        content: Text('Are you sure you want to delete "${task.title}"?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: Text('Delete'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      try {
+        await _taskService!.deleteTask(task.id!);
+        _loadTasks();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Task deleted successfully'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      } catch (e) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to delete task: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
     }
   }
 
@@ -100,7 +189,7 @@ class _TaskViewState extends State<TaskView> {
             Container(
               padding: EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: AppColors.primary.withOpacity(0.1),
+                color: AppColors.primary.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -130,7 +219,7 @@ class _TaskViewState extends State<TaskView> {
             ),
             SizedBox(height: 32),
             ElevatedButton.icon(
-              onPressed: _openUnifiedTaskDialog,
+              onPressed: _openTaskDialog,
               icon: Icon(Icons.add_task, color: Colors.white),
               label: Text(
                 'Create Your First Task',
@@ -174,7 +263,7 @@ class _TaskViewState extends State<TaskView> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color: Colors.black.withValues(alpha: 0.08),
             blurRadius: 12,
             offset: Offset(0, 4),
           ),
@@ -189,7 +278,7 @@ class _TaskViewState extends State<TaskView> {
               Container(
                 padding: EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withOpacity(0.1),
+                  color: AppColors.primary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(
@@ -273,9 +362,9 @@ class _TaskViewState extends State<TaskView> {
     return Container(
       padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Column(
         children: [
@@ -313,7 +402,7 @@ class _TaskViewState extends State<TaskView> {
             Container(
               padding: EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: AppColors.primary.withOpacity(0.1),
+                color: AppColors.primary.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Icon(
@@ -352,7 +441,7 @@ class _TaskViewState extends State<TaskView> {
           Container(
             margin: EdgeInsets.only(right: 16),
             child: StandardPlusIcon(
-              onPressed: _openUnifiedTaskDialog,
+              onPressed: _openTaskDialog,
               tooltip: 'Create Task',
             ),
           ),
@@ -391,14 +480,83 @@ class _TaskViewState extends State<TaskView> {
                           itemCount: _tasks.length,
                           itemBuilder: (context, index) {
                             final task = _tasks[index];
-                                                        return TaskRowDisplay(
-                              task: task,
-                              token: _token,
-                              onTap: () {
-                                // This is now handled by the modal
-                              },
-                              onTaskUpdated: _loadTasks,
-                              onTaskDeleted: _loadTasks,
+                            final isEditing = _editingTaskId == task.id;
+                            final isHovered = _hoveredIndex == index;
+
+                            if (isEditing) {
+                              return InlineTaskEditor(
+                                task: task,
+                                token: _token!,
+                                onSave: _onTaskSaved,
+                                onCancel: _stopEditing,
+                                onError: _onTaskError,
+                              );
+                            }
+
+                            return MouseRegion(
+                              onEnter: (_) => setState(() => _hoveredIndex = index),
+                              onExit: (_) => setState(() => _hoveredIndex = null),
+                              child: Container(
+                                margin: EdgeInsets.only(bottom: 8),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: TaskRowDisplay(
+                                        task: task,
+                                        isHovered: isHovered,
+                                        onTap: () => _startEditing(task.id!),
+                                      ),
+                                    ),
+                                    SizedBox(width: 8),
+                                    PopupMenuButton<String>(
+                                      onSelected: (value) {
+                                        switch (value) {
+                                          case 'edit':
+                                            _startEditing(task.id!);
+                                            break;
+                                          case 'delete':
+                                            _deleteTask(task);
+                                            break;
+                                        }
+                                      },
+                                      itemBuilder: (context) => [
+                                        PopupMenuItem(
+                                          value: 'edit',
+                                          child: Row(
+                                            children: [
+                                              Icon(Icons.edit, size: 16),
+                                              SizedBox(width: 8),
+                                              Text('Edit'),
+                                            ],
+                                          ),
+                                        ),
+                                        PopupMenuItem(
+                                          value: 'delete',
+                                          child: Row(
+                                            children: [
+                                              Icon(Icons.delete, size: 16, color: Colors.red),
+                                              SizedBox(width: 8),
+                                              Text('Delete', style: TextStyle(color: Colors.red)),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                      child: Container(
+                                        padding: EdgeInsets.all(8),
+                                        decoration: BoxDecoration(
+                                          color: isHovered ? Colors.grey.shade200 : Colors.transparent,
+                                          borderRadius: BorderRadius.circular(8),
+                                        ),
+                                        child: Icon(
+                                          Icons.more_vert,
+                                          color: Colors.grey.shade600,
+                                          size: 20,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             );
                           },
                         ),

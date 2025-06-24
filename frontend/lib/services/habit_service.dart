@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart'; // kIsWeb
+ // kIsWeb
 import 'dart:convert'; // für jsonDecode
 import 'package:http/http.dart' as http; // für http.get
 import '/models/habit.dart';
@@ -16,20 +16,15 @@ class HabitService {
   };
 
   Future<List<Habit>> fetchHabits() async {
-    print('Fetching habits from: $baseUrl');
-    print('Headers: $_headers');
     
     final response = await http.get(
       Uri.parse(baseUrl),
       headers: _headers,
     );
 
-    print('Response status: ${response.statusCode}');
-    print('Response body: ${response.body}');
 
     if (response.statusCode == 200) {
       final List<dynamic> data = jsonDecode(response.body);
-      print('Parsed ${data.length} habits');
       return data.map((json) => Habit.fromJson(json)).toList();
     } else {
       throw Exception('Fehler beim Laden der Habits: ${response.statusCode} - ${response.body}');
@@ -50,8 +45,6 @@ class HabitService {
   }
 
   Future<Habit> createHabit(Map<String, dynamic> habitData) async {
-    print('Creating habit with data: $habitData');
-    print('Sending to: $baseUrl');
     
     final response = await http.post(
       Uri.parse(baseUrl),
@@ -59,8 +52,6 @@ class HabitService {
       body: jsonEncode(habitData),
     );
 
-    print('Create habit response status: ${response.statusCode}');
-    print('Create habit response body: ${response.body}');
 
     if (response.statusCode == 200 || response.statusCode == 201) {
       return Habit.fromJson(jsonDecode(response.body));

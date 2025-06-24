@@ -90,13 +90,5 @@ class ResponsiveConfig {
 
   /// Debug-Information für die aktuelle responsive Konfiguration
   static void printResponsiveInfo(BuildContext context) {
-    print('=== Responsive Configuration ===');
-    print('Screen Size: ${getScreenSize(context)}');
-    print('Screen Width: ${MediaQuery.of(context).size.width}');
-    print('Screen Height: ${MediaQuery.of(context).size.height}');
-    print('Padding: ${getResponsivePadding(context)}');
-    print('Grid Columns: ${getResponsiveGridColumns(context)}');
-    print('Container Width: ${getResponsiveContainerWidth(context)}');
-    print('===============================');
   }
 } 

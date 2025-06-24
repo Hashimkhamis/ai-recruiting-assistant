@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../widgets/add_project_dialog.dart';
+import '../../widgets/modern_project_dialog.dart';
 import 'left_sidebar.dart';
 import 'right_sidebar.dart';
 import 'right_sidebar_calendar.dart';
@@ -32,11 +32,11 @@ class _MainLayoutState extends State<MainLayout> {
   bool _showProjectFab = false;
 
   // Kalender-Filter-State
-  List<Project>   _projects            = [];
+  final List<Project> _projects = [];
   Set<int>        _selectedProjectIds  = {};
-  Set<String>     _allStatuses         = {'TODO', 'IN_PROGRESS', 'DONE'};
+  final Set<String> _allStatuses = {'IDEA_STORAGE', 'TODO', 'IN_PROGRESS', 'REVIEW', 'CLOSED', 'ARCHIVED'};
   Set<String>     _selectedStatuses    = {};
-  Set<String>     _allPriorities       = {'LOW', 'MEDIUM', 'HIGH'};
+  final Set<String> _allPriorities = {'LOW', 'MEDIUM', 'HIGH'};
   Set<String>     _selectedPriorities  = {};
   bool            _showGoogle          = false;
 
@@ -55,9 +55,9 @@ class _MainLayoutState extends State<MainLayout> {
 
   void _openAddProjectDialog() async {
     if (widget.token == null) return;
-    final created = await showDialog<Project>(
+    final created = await showModernProjectDialog(
       context: context,
-      builder: (_) => AddProjectDialog(token: widget.token!),
+      token: widget.token!,
     );
     if (created != null) {
       // nach Erstellen: evtl. Projekte neu laden und Filter updaten
