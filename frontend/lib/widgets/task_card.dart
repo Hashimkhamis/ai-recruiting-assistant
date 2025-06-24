@@ -30,6 +30,22 @@ class TaskCard extends StatelessWidget {
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 4),
+                  if (task.owner != null)
+                    Row(
+                      children: [
+                        const Icon(Icons.person, size: 14, color: Colors.black54),
+                        const SizedBox(width: 4),
+                        Text('Owner: ${task.owner!.fullName}', style: TextStyle(fontSize: 12, color: Colors.black54)),
+                      ],
+                    ),
+                  if (task.assignees.isNotEmpty)
+                    Row(
+                      children: [
+                        const Icon(Icons.group, size: 14, color: Colors.black54),
+                        const SizedBox(width: 4),
+                        Text('Bearbeiter: ${task.assignees.map((a) => a.fullName).join(", ")}', style: TextStyle(fontSize: 12, color: Colors.black54)),
+                      ],
+                    ),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(

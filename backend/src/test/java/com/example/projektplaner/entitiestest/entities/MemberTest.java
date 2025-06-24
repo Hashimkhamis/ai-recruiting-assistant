@@ -32,7 +32,10 @@ public class MemberTest {
     @Test
     @Transactional
     void testKonstruktorUndGetter() {
-        User user = new User("Max", "Mustermann", "max@example.com", "password");
+        User user = new User("Max", "Mustermann", "max@test.de", "pw");
+        user.setVorname("Max");
+        user.setNachname("Mustermann");
+        user.setEmail("max@test.de");
         userRepository.save(user);
         Project project = new Project("Projekt", "Beschreibung", LocalDate.now(), LocalDate.now());
         projectRepository.save(project);
@@ -47,7 +50,10 @@ public class MemberTest {
     @Test
     @Transactional
     void testIsOwnerUndIsRegularMember() {
-        User user = new User("Max", "Mustermann", "max@example.com", "password");
+        User user = new User("Max", "Mustermann", "max@test.de", "pw");
+        user.setVorname("Max");
+        user.setNachname("Mustermann");
+        user.setEmail("max@test.de");
         userRepository.save(user);
         Project project = new Project("Projekt", "Beschreibung", LocalDate.now(), LocalDate.now());
         projectRepository.save(project);
@@ -65,7 +71,10 @@ public class MemberTest {
     @Test
     @Transactional
     void testAddAndRemoveFromProject() {
-        User user = new User("Anna", "Beispiel", "anna@example.com", "password");
+        User user = new User("Anna", "Beispiel", "anna@b.de", "pw");
+        user.setVorname("Anna");
+        user.setNachname("Beispiel");
+        user.setEmail("anna@b.de");
         userRepository.save(user);
         Project project = new Project("Testprojekt", "Beschreibung", LocalDate.now(), LocalDate.now());
         projectRepository.save(project);
@@ -84,7 +93,10 @@ public class MemberTest {
     @Test
     @Transactional
     void testEqualsUndHashCode() {
-        User user1 = new User("Max", "Mustermann", "max@example.com", "password");
+        User user1 = new User("Max", "Mustermann", "max@test.de", "pw");
+        user1.setVorname("Max");
+        user1.setNachname("Mustermann");
+        user1.setEmail("max@test.de");
         userRepository.save(user1);
         Project project1 = new Project("Projekt", "Beschreibung", LocalDate.now(), LocalDate.now());
         projectRepository.save(project1);

@@ -5,6 +5,8 @@ import lombok.Data;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Die Klasse Habit repräsentiert ein Habit (Gewohnheit) mit Streak-System,
@@ -31,22 +33,35 @@ public class Habit {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @ManyToOne(optional = true)
+    @JoinColumn(name = "member_id", nullable = true)
+    private Member member; // Member, der das Habit besitzt
+
+    @OneToMany(mappedBy = "habit", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<HabitCompletion> completions;
+
     private String title; // Name des Habits (z.B. "Joggen")
 
     private String description; // Beschreibung des Habits
 
-    private int streak = 0; // Aktuelle Streak - aufeinanderfolgende Tage der Erfüllung
+    private int streak; // Aktuelle Streak - aufeinanderfolgende Tage der Erfüllung
 
     private LocalDate lastCompletionDate; // Datum der letzten Erfüllung
 
     private LocalDate createdDate = LocalDate.now(); // Erstellungsdatum
+
+    private String frequency; // "daily" or "weekly"
 
     /**
      * Standard-Konstruktor für JPA/Hibernate.
      * Initialisiert alle Werte mit Standardwerten.
      */
     public Habit() {
-
+        this.completions = new ArrayList<>();
+        this.streak = 0;
+        this.lastCompletionDate = null;
+        this.createdDate = LocalDate.now();
+        this.frequency = "daily";   
     }
 
     /**
@@ -63,6 +78,7 @@ public class Habit {
         this.streak = streak;
         this.lastCompletionDate = lastCompletionDate;
         this.createdDate = createdDate != null ? createdDate : LocalDate.now();
+        this.completions = new ArrayList<>();
     }
 
     /**

@@ -3,10 +3,12 @@ package com.example.projektplaner.service;
 import com.example.projektplaner.dto.ProjectDto;
 import com.example.projektplaner.dto.SubtaskDto;
 import com.example.projektplaner.dto.TaskDto;
+import com.example.projektplaner.dto.MemberDto;
 import com.example.projektplaner.entities.Status;
 import com.example.projektplaner.entities.Subtask;
 import com.example.projektplaner.entities.Task;
 import com.example.projektplaner.entities.User;
+import com.example.projektplaner.entities.Member;
 import com.example.projektplaner.exception.CustomExceptions.ResourceNotFoundException;
 import com.example.projektplaner.exception.CustomExceptions.ValidationException;
 import com.example.projektplaner.exception.CustomExceptions.UnauthorizedAccessException;
@@ -14,6 +16,7 @@ import com.example.projektplaner.repository.ProjectRepository;
 import com.example.projektplaner.repository.SubtaskRepository;
 import com.example.projektplaner.repository.TaskRepository;
 import com.example.projektplaner.repository.UserRepository;
+import com.example.projektplaner.repository.MemberRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -28,15 +31,17 @@ public class TaskService {
     private final TaskRepository taskRepository;
     private final ProjectRepository projectRepository;
     private final UserRepository userRepository;
+    private final MemberRepository memberRepository;
 
     @Autowired
     public SubtaskRepository subtaskRepository;
 
     @Autowired
-    public TaskService(TaskRepository taskRepository, ProjectRepository projectRepository, UserRepository userRepository) {
+    public TaskService(TaskRepository taskRepository, ProjectRepository projectRepository, UserRepository userRepository, MemberRepository memberRepository) {
         this.taskRepository = taskRepository;
         this.projectRepository = projectRepository;
         this.userRepository = userRepository;
+        this.memberRepository = memberRepository;
     }
 
     public List<TaskDto> getAllTasks() {
@@ -85,7 +90,24 @@ public class TaskService {
         existing.setPriority(dto.getPriorityObject());
         existing.setStatus(Status.valueOf(dto.getStatus()));
         existing.setDueDate(dto.getDueDate());
-        existing.setProject(projectRepository.findById(dto.getProject().getId()).orElseThrow());
+        
+        // Handle optional project
+        if (dto.getProject() != null && dto.getProject().getId() != null) {
+            existing.setProject(projectRepository.findById(dto.getProject().getId()).orElseThrow());
+        } else {
+            existing.setProject(null); // Personal task
+        }
+        
+        // Friends' member system
+        if (dto.getOwner() != null) {
+            existing.setOwner(memberRepository.findById(dto.getOwner().getId()).orElse(null));
+        }
+        if (dto.getAssignees() != null) {
+            existing.setAssignees(dto.getAssignees().stream()
+                .map(a -> memberRepository.findById(a.getId()).orElse(null))
+                .filter(m -> m != null)
+                .toList());
+        }
 
         if (dto.getSubtasks() != null) {
             List<Subtask> updatedSubtasks = dto.getSubtasks().stream()
@@ -168,9 +190,16 @@ public class TaskService {
         // PHASE 3: Add comment count 🆕
         dto.setCommentCount(task.getComments().size());
 
+        // Friends' member system
+        if (task.getOwner() != null) {
+            dto.setOwner(mapToMemberDto(task.getOwner()));
+        }
+        if (task.getAssignees() != null) {
+            dto.setAssignees(task.getAssignees().stream().map(this::mapToMemberDto).toList());
+        }
+        
         return dto;
     }
-
 
     private Task convertToEntity(TaskDto dto) {
         Task task = new Task();
@@ -189,6 +218,17 @@ public class TaskService {
             task.setProject(projectRepository.findById(dto.getProject().getId()).orElseThrow());
         } else {
             task.setProject(null); // Personal task
+        }
+        
+        // Friends' member system
+        if (dto.getOwner() != null) {
+            task.setOwner(memberRepository.findById(dto.getOwner().getId()).orElse(null));
+        }
+        if (dto.getAssignees() != null) {
+            task.setAssignees(dto.getAssignees().stream()
+                .map(a -> memberRepository.findById(a.getId()).orElse(null))
+                .filter(m -> m != null)
+                .toList());
         }
 
         if (dto.getSubtasks() != null) {
@@ -220,6 +260,18 @@ public class TaskService {
         subtask.setDone(dto.getStatus() != null && dto.getStatus().equals("DONE"));
         subtask.setTask(task);
         return subtask;
+    }
+
+    private MemberDto mapToMemberDto(Member member) {
+        MemberDto dto = new MemberDto();
+        dto.setId(member.getId());
+        dto.setProjectId(member.getProject().getId());
+        dto.setUserId(member.getUser().getId());
+        dto.setVorname(member.getUser().getVorname());
+        dto.setNachname(member.getUser().getNachname());
+        dto.setEmail(member.getUser().getEmail());
+        dto.setRole(member.getRole().name());
+        return dto;
     }
 
     /**

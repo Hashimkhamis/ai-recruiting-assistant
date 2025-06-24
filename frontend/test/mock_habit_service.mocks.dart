@@ -3,12 +3,12 @@
 // Do not manually edit this file.
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
-import 'dart:async' as _i4;
+import 'dart:async' as _i5;
 
-import 'package:frontend/models/habit.dart' as _i5;
-import 'package:frontend/services/habit_service.dart' as _i2;
+import 'package:frontend/models/habit.dart' as _i2;
+import 'package:frontend/services/habit_service.dart' as _i3;
 import 'package:mockito/mockito.dart' as _i1;
-import 'package:mockito/src/dummies.dart' as _i3;
+import 'package:mockito/src/dummies.dart' as _i4;
 
 // ignore_for_file: type=lint
 // ignore_for_file: avoid_redundant_argument_values
@@ -24,10 +24,15 @@ import 'package:mockito/src/dummies.dart' as _i3;
 // ignore_for_file: camel_case_types
 // ignore_for_file: subtype_of_sealed_class
 
+class _FakeHabit_0 extends _i1.SmartFake implements _i2.Habit {
+  _FakeHabit_0(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
 /// A class which mocks [HabitService].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockHabitService extends _i1.Mock implements _i2.HabitService {
+class MockHabitService extends _i1.Mock implements _i3.HabitService {
   MockHabitService() {
     _i1.throwOnMissingStub(this);
   }
@@ -36,7 +41,7 @@ class MockHabitService extends _i1.Mock implements _i2.HabitService {
   String get token =>
       (super.noSuchMethod(
             Invocation.getter(#token),
-            returnValue: _i3.dummyValue<String>(
+            returnValue: _i4.dummyValue<String>(
               this,
               Invocation.getter(#token),
             ),
@@ -44,45 +49,64 @@ class MockHabitService extends _i1.Mock implements _i2.HabitService {
           as String);
 
   @override
-  _i4.Future<List<_i5.Habit>> fetchHabits() =>
+  _i5.Future<List<_i2.Habit>> fetchHabits() =>
       (super.noSuchMethod(
             Invocation.method(#fetchHabits, []),
-            returnValue: _i4.Future<List<_i5.Habit>>.value(<_i5.Habit>[]),
+            returnValue: _i5.Future<List<_i2.Habit>>.value(<_i2.Habit>[]),
           )
-          as _i4.Future<List<_i5.Habit>>);
+          as _i5.Future<List<_i2.Habit>>);
 
   @override
-  _i4.Future<dynamic> getHabit(int? id) =>
+  _i5.Future<dynamic> getHabit(int? id) =>
       (super.noSuchMethod(
             Invocation.method(#getHabit, [id]),
-            returnValue: _i4.Future<dynamic>.value(),
+            returnValue: _i5.Future<dynamic>.value(),
           )
-          as _i4.Future<dynamic>);
+          as _i5.Future<dynamic>);
 
   @override
-  _i4.Future<void> createHabit(Map<String, dynamic>? habitData) =>
+  _i5.Future<_i2.Habit> createHabit(Map<String, dynamic>? habitData) =>
       (super.noSuchMethod(
             Invocation.method(#createHabit, [habitData]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<_i2.Habit>.value(
+              _FakeHabit_0(this, Invocation.method(#createHabit, [habitData])),
+            ),
           )
-          as _i4.Future<void>);
+          as _i5.Future<_i2.Habit>);
 
   @override
-  _i4.Future<void> updateHabit(int? id, Map<String, dynamic>? habitData) =>
-      (super.noSuchMethod(
-            Invocation.method(#updateHabit, [id, habitData]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
-          )
-          as _i4.Future<void>);
-
-  @override
-  _i4.Future<void> deleteHabit(int? id) =>
+  _i5.Future<void> deleteHabit(int? id) =>
       (super.noSuchMethod(
             Invocation.method(#deleteHabit, [id]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
           )
-          as _i4.Future<void>);
+          as _i5.Future<void>);
+
+  @override
+  _i5.Future<void> completeHabit(int? id) =>
+      (super.noSuchMethod(
+            Invocation.method(#completeHabit, [id]),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
+          )
+          as _i5.Future<void>);
+
+  @override
+  _i5.Future<void> completeHabitForDate(int? id, DateTime? date) =>
+      (super.noSuchMethod(
+            Invocation.method(#completeHabitForDate, [id, date]),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
+          )
+          as _i5.Future<void>);
+
+  @override
+  _i5.Future<void> removeHabitCompletionForDate(int? id, DateTime? date) =>
+      (super.noSuchMethod(
+            Invocation.method(#removeHabitCompletionForDate, [id, date]),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
+          )
+          as _i5.Future<void>);
 }

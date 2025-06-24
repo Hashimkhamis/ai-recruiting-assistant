@@ -11,6 +11,7 @@ import jakarta.validation.constraints.NotBlank;
 
 /**
  * Enhanced TaskDto with task assignment (Phase 1) and dependencies (Phase 2) support.
+ * Combined with member/owner system from friends' work.
  * 
  * PHASE 1 FEATURES: ✅ Task assignment system with tracking
  * PHASE 2 FEATURES: 🆕 Task dependencies and blocking relationships
@@ -33,6 +34,10 @@ public class TaskDto {
     private LocalDate dueDate;
     private ProjectDto project;
     private List<SubtaskDto> subtasks;
+    
+    // Friends' member/owner system - preserved
+    private MemberDto owner;
+    private List<MemberDto> assignees;
     
     // PHASE 1: Task Assignment System Fields
     private Long assignedUserId;
@@ -107,4 +112,10 @@ public class TaskDto {
         }
         return taskPriority;
     }
+    
+    // Explicit getters and setters for member/owner system
+    public MemberDto getOwner() { return owner; }
+    public void setOwner(MemberDto owner) { this.owner = owner; }
+    public List<MemberDto> getAssignees() { return assignees; }
+    public void setAssignees(List<MemberDto> assignees) { this.assignees = assignees; }
 } 

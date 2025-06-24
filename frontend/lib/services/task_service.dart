@@ -1,9 +1,10 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../models/task.dart';
+import '/core/config/api_config.dart';
 
 class TaskService {
-  static const String _baseUrl = 'http://localhost:8080/api/tasks';
+  static String get _baseUrl => ApiConfig.taskBaseUrl;
   final String token;
 
   TaskService(this.token);

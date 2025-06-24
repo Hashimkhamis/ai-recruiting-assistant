@@ -10,7 +10,13 @@ public class SubtaskTest {
     // Ticket #28 Tests schreiben für alle Entities
     @Test
     void testKonstruktorUndGetter() {
-        Task task = new Task();
+        Project project = new Project("Testprojekt", "Beschreibung", java.time.LocalDate.now(), java.time.LocalDate.now());
+        User ownerUser = new User("Max", "Mustermann", "max@test.de", "pw");
+        ownerUser.setVorname("Max");
+        ownerUser.setNachname("Mustermann");
+        ownerUser.setEmail("max@test.de");
+        Member owner = new Member(ownerUser, project, Role.OWNER);
+        Task task = new Task("Task für Subtask", "Beschreibung", java.time.LocalDate.now(), "HIGH", Status.TODO, project, owner, new java.util.ArrayList<>());
         Subtask subtask = new Subtask("Sub1", "Beschreibung", Status.TODO, task);
         assertNull(subtask.getId());
         assertEquals("Sub1", subtask.getTitle());

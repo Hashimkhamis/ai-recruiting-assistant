@@ -8,6 +8,7 @@ import '../../services/project_service.dart';
 // Views
 import '../../views/dashboard_view.dart';
 import '../../views/habit_view.dart';
+import '../../views/habit_detail_view.dart';
 import '../../views/task_view.dart';
 import '../../views/project_view.dart';
 import '../../views/project_detail_view.dart';
@@ -68,17 +69,17 @@ class AppRouter {
       GoRoute(
         path: '/dashboard',
         builder: (context, state) => MainLayout(
+          token: token,
           selectedIndex: 0,
           currentPath: state.uri.toString(),
-          // Callback für Navigationselemente
           onItemTapped: (index) => _onItemTapped(context, index),
-          // DashboardView erhält den aktuellen Token
           child: DashboardView(token: token!),
         ),
       ),
       GoRoute(
         path: '/projects',
         builder: (context, state) => MainLayout(
+          token: token,
           selectedIndex: 1,
           currentPath: state.uri.toString(),
           onItemTapped: (index) => _onItemTapped(context, index),
@@ -113,6 +114,7 @@ class AppRouter {
               }
 
               return MainLayout(
+                token: token,
                 selectedIndex: 1,
                 currentPath: state.uri.toString(),
                 onItemTapped: (index) => _onItemTapped(context, index),
@@ -128,6 +130,7 @@ class AppRouter {
       GoRoute(
         path: '/tasks',
         builder: (context, state) => MainLayout(
+          token: token,
           selectedIndex: 2,
           currentPath: state.uri.toString(),
           onItemTapped: (index) => _onItemTapped(context, index),
@@ -137,6 +140,7 @@ class AppRouter {
       GoRoute(
         path: '/habits',
         builder: (context, state) => MainLayout(
+          token: token,
           selectedIndex: 3,
           currentPath: state.uri.toString(),
           onItemTapped: (index) => _onItemTapped(context, index),
@@ -144,8 +148,27 @@ class AppRouter {
         ),
       ),
       GoRoute(
+        path: '/habits/:id',
+        builder: (context, state) {
+          final id = int.tryParse(state.pathParameters['id'] ?? '');
+          if (id == null) {
+            return const Scaffold(
+              body: Center(child: Text('Ungültige Habit-ID')),
+            );
+          }
+          return MainLayout(
+            token: token,
+            selectedIndex: 3,
+            currentPath: state.uri.toString(),
+            onItemTapped: (index) => _onItemTapped(context, index),
+            child: HabitDetailView(habitId: id, token: token!),
+          );
+        },
+      ),
+      GoRoute(
         path: '/calendar',
         builder: (context, state) => MainLayout(
+          token: token,
           selectedIndex: 4,
           currentPath: state.uri.toString(),
           onItemTapped: (index) => _onItemTapped(context, index),
@@ -155,6 +178,7 @@ class AppRouter {
       GoRoute(
         path: '/reports',
         builder: (context, state) => MainLayout(
+          token: token,
           selectedIndex: 5,
           currentPath: state.uri.toString(),
           onItemTapped: (index) => _onItemTapped(context, index),
@@ -164,6 +188,7 @@ class AppRouter {
       GoRoute(
         path: '/settings',
         builder: (context, state) => MainLayout(
+          token: token,
           selectedIndex: 6,
           currentPath: state.uri.toString(),
           onItemTapped: (index) => _onItemTapped(context, index),

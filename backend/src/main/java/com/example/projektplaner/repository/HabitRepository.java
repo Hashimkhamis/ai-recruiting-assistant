@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 
 /**
  * Dieses Interface der Habit-Klasse ist für die JPA wichtig
@@ -15,5 +16,6 @@ import java.util.Locale;
  */
 @Repository
 public interface HabitRepository extends JpaRepository<Habit, Long> {
-//    List<Habit> findByHabitId(int id);
+    List<Habit> findByMemberId(Long memberId);
+    Optional<Habit> findByIdAndMemberId(Long id, Long memberId);
 }

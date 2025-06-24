@@ -3,8 +3,13 @@ package com.example.projektplaner.entitiestest.repository;
 import com.example.projektplaner.entities.Project;
 import com.example.projektplaner.entities.Status;
 import com.example.projektplaner.entities.Task;
+import com.example.projektplaner.entities.User;
+import com.example.projektplaner.entities.Member;
+import com.example.projektplaner.entities.Role;
 import com.example.projektplaner.repository.ProjectRepository;
 import com.example.projektplaner.repository.TaskRepository;
+import com.example.projektplaner.repository.UserRepository;
+import com.example.projektplaner.repository.MemberRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -12,6 +17,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -26,6 +32,12 @@ public class TaskRepositoryTest {
     @Autowired
     private ProjectRepository projectRepository;
 
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private MemberRepository memberRepository;
+
     private Project createTestProject() {
         Project project = new Project("Testprojekt", "Beschreibung", LocalDate.now(), LocalDate.now());
         return projectRepository.save(project);
@@ -35,12 +47,20 @@ public class TaskRepositoryTest {
     @Transactional
     public void testCreateTask() {
         Project project = createTestProject();
-
+        User ownerUser = new User("Max", "Mustermann", "max@test.de", "pw");
+        ownerUser.setVorname("Max");
+        ownerUser.setNachname("Mustermann");
+        ownerUser.setEmail("max@test.de");
+        userRepository.save(ownerUser);
+        Member owner = new Member(ownerUser, project, Role.OWNER);
+        memberRepository.save(owner);
         Task task = new Task();
         task.setTitle("Task 1");
         task.setDescription("Beschreibung der Task 1");
         task.setStatus(Status.TODO);
         task.setProject(project);
+        task.setOwner(owner);
+        task.setAssignees(new ArrayList<>());
 
         Task savedTask = taskRepository.save(task);
 
@@ -54,13 +74,20 @@ public class TaskRepositoryTest {
     @Transactional
     public void testFindById() {
         Project project = createTestProject();
-
+        User ownerUser = new User("Max", "Mustermann", "max@test.de", "pw");
+        ownerUser.setVorname("Max");
+        ownerUser.setNachname("Mustermann");
+        ownerUser.setEmail("max@test.de");
+        userRepository.save(ownerUser);
+        Member owner = new Member(ownerUser, project, Role.OWNER);
+        memberRepository.save(owner);
         Task task = new Task();
         task.setTitle("Task to find");
         task.setDescription("Find me");
         task.setStatus(Status.TODO);
         task.setProject(project);
-
+        task.setOwner(owner);
+        task.setAssignees(new ArrayList<>());
         Task saved = taskRepository.save(task);
 
         Optional<Task> optional = taskRepository.findById(saved.getId());
@@ -72,13 +99,20 @@ public class TaskRepositoryTest {
     @Transactional
     public void testUpdateTask() {
         Project project = createTestProject();
-
+        User ownerUser = new User("Max", "Mustermann", "max@test.de", "pw");
+        ownerUser.setVorname("Max");
+        ownerUser.setNachname("Mustermann");
+        ownerUser.setEmail("max@test.de");
+        userRepository.save(ownerUser);
+        Member owner = new Member(ownerUser, project, Role.OWNER);
+        memberRepository.save(owner);
         Task task = new Task();
         task.setTitle("Update Task");
         task.setDescription("Old desc");
         task.setStatus(Status.TODO);
         task.setProject(project);
-
+        task.setOwner(owner);
+        task.setAssignees(new ArrayList<>());
         Task saved = taskRepository.save(task);
 
         saved.setStatus(Status.IN_PROGRESS);
@@ -91,13 +125,20 @@ public class TaskRepositoryTest {
     @Transactional
     public void testDeleteTask() {
         Project project = createTestProject();
-
+        User ownerUser = new User("Max", "Mustermann", "max@test.de", "pw");
+        ownerUser.setVorname("Max");
+        ownerUser.setNachname("Mustermann");
+        ownerUser.setEmail("max@test.de");
+        userRepository.save(ownerUser);
+        Member owner = new Member(ownerUser, project, Role.OWNER);
+        memberRepository.save(owner);
         Task task = new Task();
         task.setTitle("Delete Task");
         task.setDescription("To be deleted");
         task.setStatus(Status.TODO);
         task.setProject(project);
-
+        task.setOwner(owner);
+        task.setAssignees(new ArrayList<>());
         Task saved = taskRepository.save(task);
         Long id = saved.getId();
 

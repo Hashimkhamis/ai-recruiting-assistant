@@ -82,7 +82,20 @@ public class Task {
     // OneToMany-Bindung zu Subtasks. Die Initialisierung der Liste verhindert NullPointerExceptions beim Zugriff auf Unteraufgaben.
     // Dadurch können einer Task beliebig viele Subtasks zugeordnet werden, was die Strukturierung und Bearbeitung komplexer Aufgaben erleichtert.
     @OneToMany(mappedBy = "task", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Subtask> subtasks = new ArrayList<>();
+    private List<Subtask> subtasks;
+
+    // Friends' member/owner system - preserved
+    @ManyToOne
+    @JoinColumn(name = "owner_id")
+    private Member owner;
+
+    @ManyToMany
+    @JoinTable(
+        name = "task_assignees",
+        joinColumns = @JoinColumn(name = "task_id"),
+        inverseJoinColumns = @JoinColumn(name = "member_id")
+    )
+    private List<Member> assignees;
 
     // PHASE 2: Dependencies System 🆕
     /**
@@ -115,6 +128,7 @@ public class Task {
     public Task() {
         this.priority = new TaskPriority(); // Initialize with no priority set
         this.subtasks = new ArrayList<>();
+        this.assignees = new ArrayList<>();
         this.dependencies = new HashSet<>();
         this.dependents = new HashSet<>();
         this.comments = new ArrayList<>();
@@ -133,6 +147,26 @@ public class Task {
         this.status = status != null ? status : Status.TODO;
         this.project = project; // Can be null for personal tasks
         this.subtasks = new ArrayList<>();
+        this.assignees = new ArrayList<>();
+        this.dependencies = new HashSet<>();
+        this.dependents = new HashSet<>();
+        this.comments = new ArrayList<>();
+    }
+
+    // Friends' constructor with member system - preserved
+    public Task(String title, String description, LocalDate dueDate, String priorityString, Status status, Project project, Member owner, List<Member> assignees) {
+        this.title = title;
+        this.description = description;
+        this.dueDate = dueDate;
+        this.priority = convertStringToPriority(priorityString);
+        this.status = status;
+        this.project = project;
+        this.owner = owner;
+        this.assignees = assignees != null ? assignees : new ArrayList<>();
+        this.subtasks = new ArrayList<>();
+        this.dependencies = new HashSet<>();
+        this.dependents = new HashSet<>();
+        this.comments = new ArrayList<>();
     }
     
     /**
@@ -146,6 +180,10 @@ public class Task {
         this.status = status != null ? status : Status.TODO;
         this.project = project; // Can be null for personal tasks
         this.subtasks = new ArrayList<>();
+        this.assignees = new ArrayList<>();
+        this.dependencies = new HashSet<>();
+        this.dependents = new HashSet<>();
+        this.comments = new ArrayList<>();
     }
     
     /**

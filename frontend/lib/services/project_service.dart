@@ -1,9 +1,10 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../models/project.dart';
+import '/core/config/api_config.dart';
 
 class ProjectService {
-  static const String _baseUrl = 'http://localhost:8080/api/projects';
+  static String get _baseUrl => ApiConfig.projectBaseUrl;
 
   final String token;
 

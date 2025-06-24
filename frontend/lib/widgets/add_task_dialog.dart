@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:frontend/core/components/ui_constants.dart';
 import '../models/task.dart';
 import '../models/project.dart';
-import '../models/task_priority.dart';
 import '../services/task_service.dart';
+import 'package:jwt_decoder/jwt_decoder.dart';
+import '../models/member.dart';
 
 class AddTaskDialog extends StatefulWidget {
   final Project project;
-  final String token;
+  final String token; // Token hinzufügen
 
   const AddTaskDialog({super.key, required this.project, required this.token});
 
@@ -20,35 +21,37 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
   DateTime? _dueDate;
-  String _priority = 'LOW'; // Fixed: Use backend-compatible values
-  String _status = 'TODO'; // Fixed: Use backend-compatible values
+  String _priority = 'UNWICHTIG'; // #48 Projects und Tasks verfeinern: Initialwert für die Priorität, passend zu den neuen Dropdown-Items.
+  String _status = 'TODO'; // #48 Projects und Tasks verfeinern: Initialwert für den Status.
   late final TaskService _taskService;
 
   @override
   void initState() {
     super.initState();
-    _taskService = TaskService(widget.token);
+    _taskService = TaskService(widget.token); // Token hier weitergeben
   }
 
-  String _getPriorityLabel(String priority) {
-    switch (priority) {
-      case 'HIGH': return 'High';
-      case 'MEDIUM': return 'Medium';
-      case 'LOW': return 'Low';
-      default: return priority;
-    }
-  }
-
-  String _getStatusLabel(String status) {
-    switch (status) {
-      case 'TODO': return 'To Do';
-      case 'IN_PROGRESS': return 'In Progress';
-      case 'DONE': return 'Done';
-      case 'IDEA_STORAGE': return 'Idea Storage';
-      case 'REVIEW': return 'Review';
-      case 'CLOSED': return 'Closed';
-      case 'ARCHIVED': return 'Archived';
-      default: return status;
+  // #48 Projects und Tasks verfeinern: Mapping-Funktion für alte Prioritätswerte auf die neuen Dropdown-Labels.
+  // Stellt sicher, dass auch Tasks, die mit alten Prioritätswerten (LOW/MEDIUM/HIGH) aus dem Backend kommen,
+  // korrekt im Frontend angezeigt und ausgewählt werden können.
+  String mapPriority(String? value) {
+    switch (value) {
+      case 'LOW':
+        return 'UNWICHTIG';
+      case 'MEDIUM':
+        return 'NICHT_DRINGEND';
+      case 'HIGH':
+        return 'WICHTIG';
+      case 'DRINGEND':
+        return 'DRINGEND';
+      case 'WICHTIG':
+        return 'WICHTIG';
+      case 'UNWICHTIG':
+        return 'UNWICHTIG';
+      case 'NICHT_DRINGEND':
+        return 'NICHT_DRINGEND';
+      default:
+        return 'WICHTIG'; // Default-Wert, falls unbekannter Wert auftaucht
     }
   }
 
@@ -56,7 +59,7 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       backgroundColor: UIConstants.backgroundDefault,
-      title: const Text('Create New Task'),
+      title: const Text('Neuen Task anlegen'),
       content: SingleChildScrollView(
         child: Form(
           key: _formKey,
@@ -65,42 +68,44 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
             children: [
               TextFormField(
                 controller: _titleController,
-                decoration: const InputDecoration(labelText: 'Title'),
-                validator: (value) => value == null || value.trim().isEmpty ? 'Title required' : null,
+                decoration: const InputDecoration(labelText: 'Titel'),
+                validator: (value) => value == null || value.trim().isEmpty ? 'Titel erforderlich' : null,
               ),
               TextFormField(
                 controller: _descriptionController,
-                decoration: const InputDecoration(labelText: 'Description'),
-                validator: (value) => value == null || value.trim().isEmpty ? 'Description required' : null,
+                decoration: const InputDecoration(labelText: 'Beschreibung'),
+                validator: (value) => value == null || value.trim().isEmpty ? 'Beschreibung erforderlich' : null,
               ),
-              // Fixed: Use standardized priority dropdown with backend values
+              // #48 Projects und Tasks verfeinern: Dropdown für die Priorität mit den neuen definierten Werten (Wichtig, Dringend, Unwichtig, Nicht Dringend).
+              // Der Initialwert wird auf 'UNWICHTIG' gesetzt, um Konsistenz zu gewährleisten.
               DropdownButtonFormField<String>(
                 value: _priority,
-                decoration: const InputDecoration(labelText: 'Priority'),
+                decoration: const InputDecoration(labelText: 'Priorität'),
                 items: const [
-                  DropdownMenuItem(value: 'LOW', child: Text('Low')),
-                  DropdownMenuItem(value: 'MEDIUM', child: Text('Medium')),
-                  DropdownMenuItem(value: 'HIGH', child: Text('High')),
+                  DropdownMenuItem(value: 'WICHTIG', child: Text('Wichtig')),
+                  DropdownMenuItem(value: 'DRINGEND', child: Text('Dringend')),
+                  DropdownMenuItem(value: 'UNWICHTIG', child: Text('Unwichtig')),
+                  DropdownMenuItem(value: 'NICHT_DRINGEND', child: Text('Nicht Dringend')),
                 ],
                 onChanged: (val) => setState(() => _priority = val!)),
-              // Fixed: Use standardized status dropdown with backend values
+              // #48 Projects und Tasks verfeinern: Dropdown für den Status mit allen Backend-Enum-Werten und deren deutschen Labels.
+              // Dies stellt das konsistente Mapping zwischen Frontend und Backend sicher.
               DropdownButtonFormField<String>(
                 value: _status,
                 decoration: const InputDecoration(labelText: 'Status'),
                 items: const [
-                  DropdownMenuItem(value: 'IDEA_STORAGE', child: Text('Idea Storage')),
+                  DropdownMenuItem(value: 'IDEA_STORAGE', child: Text('Ideenspeicher')),
                   DropdownMenuItem(value: 'TODO', child: Text('To Do')),
-                  DropdownMenuItem(value: 'IN_PROGRESS', child: Text('In Progress')),
+                  DropdownMenuItem(value: 'IN_PROGRESS', child: Text('In Bearbeitung')),
                   DropdownMenuItem(value: 'REVIEW', child: Text('Review')),
-                  DropdownMenuItem(value: 'DONE', child: Text('Done')),
-                  DropdownMenuItem(value: 'CLOSED', child: Text('Closed')),
-                  DropdownMenuItem(value: 'ARCHIVED', child: Text('Archived')),
+                  DropdownMenuItem(value: 'CLOSED', child: Text('Abgeschlossen')),
+                  DropdownMenuItem(value: 'ARCHIVED', child: Text('Archiviert')),
                 ],
                 onChanged: (val) => setState(() => _status = val!)),
               const SizedBox(height: 10),
               Row(
                 children: [
-                  const Text('Due Date:'),
+                  const Text('Fälligkeitsdatum:'),
                   const SizedBox(width: 8),
                   TextButton(
                     onPressed: () async {
@@ -117,7 +122,7 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
                     child: Text(
                       _dueDate != null
                           ? _dueDate!.toLocal().toString().split(' ')[0]
-                          : 'Choose Date',
+                          : 'Datum wählen',
                       style: const TextStyle(fontWeight: FontWeight.w500),
                     ),
                   ),
@@ -130,44 +135,62 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: const Text('Abbrechen'),
         ),
         ElevatedButton(
           onPressed: () async {
+            FocusScope.of(context).unfocus(); // Tastatur ausblenden
             if (_formKey.currentState!.validate()) {
               if (_dueDate == null) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Please select a due date')),
+                  const SnackBar(content: Text('Bitte Fälligkeitsdatum auswählen.')),
                 );
                 return;
               }
 
-              try {
-                final task = Task(
-                  title: _titleController.text.trim(),
-                  description: _descriptionController.text.trim(),
-                  priority: TaskPriority.fromLegacyString(_priority),
-                  status: _status,
-                  dueDate: _dueDate!,
-                  project: widget.project,
-                  subtasks: [],
-                  commentCount: 0,
-                );
+              //Member? ownerMember;
+              //try {
+              //  final Map<String, dynamic> decodedToken = JwtDecoder.decode(widget.token); // Token hier übergeben
+              //  final dynamic userIdOrEmail = decodedToken['userId'] ?? decodedToken['sub'];
+              //  ownerMember = widget.project.members.firstWhere(
+              //    (m) =>
+              //      (userIdOrEmail is int && m.userId == userIdOrEmail) ||
+              //      (userIdOrEmail is String && m.email == userIdOrEmail),
+              //  );
+              //} catch (_) {
+              //  ScaffoldMessenger.of(context).showSnackBar(
+              //    const SnackBar(content: Text('Du bist kein Mitglied dieses Projekts!')),
+              //  );
+              //  return;
+              //}
+              final task = Task(
+                title: _titleController.text.trim(),
+                description: _descriptionController.text.trim(),
+                status: _status,
+                priority: _priority,
+                dueDate: _dueDate!,
+                project: widget.project,
+                //owner: ownerMember,
+              );
 
+              try {
+                // #48 Projects und Tasks verfeinern: Task an das Backend senden.
+                // createTask gibt den erstellten Task mit seiner ID zurück, was für die Konsistenz wichtig ist.
                 final createdTask = await _taskService.createTask(task);
-                if (mounted) {
+                if (context.mounted) {
+                  // #48: Den erstellten Task zurückgeben, um die aufrufende Komponente zu benachrichtigen
                   Navigator.pop(context, createdTask);
                 }
               } catch (e) {
-                if (mounted) {
+                if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Error creating task: $e')),
+                    SnackBar(content: Text('Fehler beim Speichern: $e')),
                   );
                 }
               }
             }
           },
-          child: const Text('Create'),
+          child: const Text('Erstellen'),
         ),
       ],
     );

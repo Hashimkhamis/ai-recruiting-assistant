@@ -24,6 +24,14 @@ Task _$TaskFromJson(Map<String, dynamic> json) => Task(
           .toList() ??
       const [],
   commentCount: (json['commentCount'] as num?)?.toInt() ?? 0,
+  owner: json['owner'] == null
+      ? null
+      : Member.fromJson(json['owner'] as Map<String, dynamic>),
+  assignees:
+      (json['assignees'] as List<dynamic>?)
+          ?.map((e) => Member.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const [],
 );
 
 Map<String, dynamic> _$TaskToJson(Task instance) => <String, dynamic>{
@@ -36,4 +44,6 @@ Map<String, dynamic> _$TaskToJson(Task instance) => <String, dynamic>{
   'project': instance.project,
   'subtasks': instance.subtasks,
   'commentCount': instance.commentCount,
+  'owner': instance.owner,
+  'assignees': instance.assignees,
 };

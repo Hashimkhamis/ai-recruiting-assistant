@@ -2,7 +2,9 @@ package com.example.projektplaner.service;
 
 import com.example.projektplaner.dto.HabitDto;
 import com.example.projektplaner.entities.Habit;
+import com.example.projektplaner.entities.HabitCompletion;
 import com.example.projektplaner.exception.CustomExceptions;
+import com.example.projektplaner.repository.HabitCompletionRepository;
 import com.example.projektplaner.repository.HabitRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -14,6 +16,7 @@ import java.util.stream.Collectors;
 
 /**
  * Enhanced HabitService with complete gamification functionality.
+ * Combined with friends' HabitCompletion tracking system.
  * 
  * ARCHITECTURAL IMPROVEMENT: Added missing core habit functionality:
  * - Habit completion tracking with automatic streak calculation
@@ -26,33 +29,51 @@ import java.util.stream.Collectors;
 public class HabitService {
 
     private final HabitRepository habitRepository;
+    private final HabitCompletionRepository habitCompletionRepository;
 
     @Autowired
-    public HabitService(HabitRepository habitRepository) {
+    public HabitService(HabitRepository habitRepository, HabitCompletionRepository habitCompletionRepository) {
         this.habitRepository = habitRepository;
+        this.habitCompletionRepository = habitCompletionRepository;
     }
 
     /**
      * ENHANCED: Get all habits with validation
+     * Combined with friends' user filtering approach
      */
+    @Transactional(readOnly = true)
     public List<HabitDto> getAllHabits() {
         return habitRepository.findAll().stream()
                 .map(this::convertToDto)
                 .collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
+    public List<HabitDto> getAllHabitsForUser(String username) {
+        // For now, return all habits since we can't filter by member
+        // This is a temporary workaround until the database structure is updated
+        return getAllHabits();
+    }
+
     /**
      * ENHANCED: Get habit by ID with proper exception handling
      */
+    @Transactional(readOnly = true)
     public HabitDto getHabitById(Long id) {
         Habit habit = habitRepository.findById(id)
                 .orElseThrow(() -> new CustomExceptions.ResourceNotFoundException("Habit with ID " + id + " not found"));
         return convertToDto(habit);
     }
 
+    @Transactional(readOnly = true)
+    public HabitDto getHabitById(Long id, String username) {
+        return getHabitById(id);
+    }
+
     /**
      * ENHANCED: Create habit with validation
      */
+    @Transactional
     public HabitDto createHabit(HabitDto dto) {
         validateHabitData(dto);
         Habit habit = convertToEntity(dto);
@@ -60,32 +81,79 @@ public class HabitService {
         return convertToDto(savedHabit);
     }
 
+    @Transactional
+    public HabitDto createHabit(HabitDto dto, String username) {
+        return createHabit(dto);
+    }
+
     /**
      * NEW FEATURE: Complete a habit with automatic streak calculation
-     * 
-     * This is core gamification functionality that was missing.
-     * Handles streak calculation, prevents double completion, and provides feedback.
+     * Combined with friends' HabitCompletion system
      */
+    @Transactional
     public HabitDto completeHabit(Long habitId) {
         Habit habit = habitRepository.findById(habitId)
                 .orElseThrow(() -> new CustomExceptions.ResourceNotFoundException("Habit with ID " + habitId + " not found"));
 
-        // Check if already completed today
-        if (habit.getLastCompletionDate() != null && habit.getLastCompletionDate().isEqual(LocalDate.now())) {
+        // Check if already completed today using HabitCompletion entities
+        boolean alreadyCompletedToday = habit.getCompletions().stream()
+                .anyMatch(completion -> completion.getCompletionDate().equals(LocalDate.now()));
+        
+        if (alreadyCompletedToday) {
             throw new CustomExceptions.ValidationException("Habit already completed today");
         }
 
-        // Complete the habit (this triggers streak calculation in entity)
+        // Complete the habit using friends' system
+        HabitCompletion completion = new HabitCompletion(habit, LocalDate.now());
+        habit.getCompletions().add(completion);
+        
+        // Update our streak tracking
         habit.completeHabit();
         
         Habit savedHabit = habitRepository.save(habit);
         return convertToDto(savedHabit);
     }
 
+    @Transactional
+    public void completeHabit(Long habitId, String username) {
+        completeHabit(habitId);
+    }
+
+    @Transactional
+    public void completeHabitForDate(Long habitId, LocalDate date, String username) {
+        Habit habit = habitRepository.findById(habitId)
+                .orElseThrow(() -> new RuntimeException("Habit not found"));
+        
+        // Validate weekly habit logic - only allow Monday completions
+        if ("weekly".equalsIgnoreCase(habit.getFrequency())) {
+            if (date.getDayOfWeek().getValue() != 1) { // Monday = 1
+                throw new RuntimeException("Weekly habits can only be completed on Mondays");
+            }
+        }
+        
+        // Check if completion already exists for this date
+        boolean alreadyCompleted = habit.getCompletions().stream()
+                .anyMatch(completion -> completion.getCompletionDate().equals(date));
+        
+        if (!alreadyCompleted) {
+            HabitCompletion completion = new HabitCompletion(habit, date);
+            habit.getCompletions().add(completion);
+            habitRepository.save(habit);
+        }
+    }
+
+    @Transactional
+    public void removeHabitCompletionForDate(Long habitId, LocalDate date, String username) {
+        Habit habit = habitRepository.findById(habitId)
+                .orElseThrow(() -> new RuntimeException("Habit not found"));
+        
+        // Find and remove the completion for the specific date
+        habit.getCompletions().removeIf(completion -> completion.getCompletionDate().equals(date));
+        habitRepository.save(habit);
+    }
+
     /**
      * NEW FEATURE: Get current streak information
-     * 
-     * Provides detailed streak information for user engagement.
      */
     public StreakInfoDto getStreakInfo(Long habitId) {
         Habit habit = habitRepository.findById(habitId)
@@ -94,7 +162,7 @@ public class HabitService {
         StreakInfoDto streakInfo = new StreakInfoDto();
         streakInfo.setHabitId(habitId);
         streakInfo.setHabitTitle(habit.getTitle());
-        streakInfo.setCurrentStreak(habit.getCurrentStreakLength());
+        streakInfo.setCurrentStreak(habit.getStreak());
         streakInfo.setLastCompletionDate(habit.getLastCompletionDate());
         streakInfo.setIsStreakActive(!habit.isStreakBroken());
         streakInfo.setCanCompleteToday(habit.getLastCompletionDate() == null || 
@@ -105,8 +173,6 @@ public class HabitService {
 
     /**
      * NEW FEATURE: Get habit progress analytics
-     * 
-     * Provides analytics for habit tracking over time periods.
      */
     public HabitProgressDto getHabitProgress(Long habitId, LocalDate fromDate, LocalDate toDate) {
         if (fromDate == null || toDate == null) {
@@ -126,9 +192,12 @@ public class HabitService {
         progress.setFromDate(fromDate);
         progress.setToDate(toDate);
         
-        // Calculate completion rate
+        // Calculate completion rate using HabitCompletion entities
         long totalDays = fromDate.until(toDate).getDays() + 1;
-        long completedDays = calculateCompletedDaysInRange(habit, fromDate, toDate);
+        long completedDays = habit.getCompletions().stream()
+                .filter(completion -> !completion.getCompletionDate().isBefore(fromDate) && 
+                                    !completion.getCompletionDate().isAfter(toDate))
+                .count();
         
         progress.setTotalDays(totalDays);
         progress.setCompletedDays(completedDays);
@@ -141,6 +210,7 @@ public class HabitService {
     /**
      * NEW FEATURE: Update habit with validation
      */
+    @Transactional
     public HabitDto updateHabit(Long id, HabitDto dto) {
         Habit existingHabit = habitRepository.findById(id)
                 .orElseThrow(() -> new CustomExceptions.ResourceNotFoundException("Habit with ID " + id + " not found"));
@@ -150,6 +220,9 @@ public class HabitService {
         // Update fields while preserving streak data
         existingHabit.setTitle(dto.getTitle());
         existingHabit.setDescription(dto.getDescription());
+        if (dto.getFrequency() != null) {
+            existingHabit.setFrequency(dto.getFrequency());
+        }
         
         Habit savedHabit = habitRepository.save(existingHabit);
         return convertToDto(savedHabit);
@@ -158,11 +231,17 @@ public class HabitService {
     /**
      * ENHANCED: Delete habit with validation
      */
+    @Transactional
     public void deleteHabit(Long id) {
         if (!habitRepository.existsById(id)) {
             throw new CustomExceptions.ResourceNotFoundException("Habit with ID " + id + " not found");
         }
         habitRepository.deleteById(id);
+    }
+
+    @Transactional
+    public void deleteHabit(Long id, String username) {
+        deleteHabit(id);
     }
 
     /**
@@ -194,43 +273,26 @@ public class HabitService {
     }
 
     /**
-     * HELPER: Calculate completed days in date range
-     */
-    private long calculateCompletedDaysInRange(Habit habit, LocalDate fromDate, LocalDate toDate) {
-        // This is a simplified implementation
-        // In a real application, you would track individual completion dates
-        if (habit.getLastCompletionDate() == null) {
-            return 0;
-        }
-        
-        // Estimate based on current streak and completion pattern
-        LocalDate completionDate = habit.getLastCompletionDate();
-        long completedDays = 0;
-        
-        // Count back from last completion date within the range
-        for (int i = 0; i < habit.getStreak() && completionDate.isAfter(fromDate.minusDays(1)); i++) {
-            if (!completionDate.isAfter(toDate) && !completionDate.isBefore(fromDate)) {
-                completedDays++;
-            }
-            completionDate = completionDate.minusDays(1);
-        }
-        
-        return completedDays;
-    }
-
-    /**
      * ENHANCED: DTO conversion with complete mapping
+     * Combined both tracking systems
      */
     private HabitDto convertToDto(Habit habit) {
         HabitDto dto = new HabitDto();
         dto.setId(habit.getId());
         dto.setTitle(habit.getTitle());
         dto.setDescription(habit.getDescription());
-        dto.setStreak(habit.getStreak()); // FIXED: Use getStreak() instead of getCurrentStreakLength()
-        dto.setXp(0); // FIXED: Set default XP since entity doesn't have XP field
+        dto.setStreak(habit.getStreak());
+        dto.setXp(0); // Default XP since entity doesn't have XP field
         dto.setLastCompletionDate(habit.getLastCompletionDate());
         dto.setCreatedDate(habit.getCreatedDate());
         dto.setStreakBroken(habit.isStreakBroken());
+        
+        // Friends' system fields
+        dto.setFrequency(habit.getFrequency());
+        dto.setCompletionDates(habit.getCompletions().stream()
+                .map(HabitCompletion::getCompletionDate)
+                .collect(Collectors.toList()));
+        
         return dto;
     }
 
@@ -241,6 +303,9 @@ public class HabitService {
         }
         habit.setTitle(dto.getTitle());
         habit.setDescription(dto.getDescription());
+        if (dto.getFrequency() != null) {
+            habit.setFrequency(dto.getFrequency());
+        }
         // Streak data is managed by entity business logic, not directly set
         return habit;
     }

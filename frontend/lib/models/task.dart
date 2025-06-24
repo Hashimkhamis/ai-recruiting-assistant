@@ -1,6 +1,7 @@
 import 'package:frontend/models/project.dart';
 import 'package:frontend/models/subtask.dart';
 import 'package:frontend/models/task_priority.dart';
+import 'package:frontend/models/member.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'task.g.dart';
@@ -29,6 +30,8 @@ class Task {
   final List<Subtask> subtasks;
   
   final int commentCount;
+  final Member? owner;
+  final List<Member> assignees;
 
   const Task({
     this.id,
@@ -40,6 +43,8 @@ class Task {
     this.project,
     this.subtasks = const [],
     this.commentCount = 0,
+    this.owner,
+    this.assignees = const [],
   });
 
   /// Factory constructor mit Rückwärtskompatibilität für String-Prioritäten
@@ -53,6 +58,8 @@ class Task {
     Project? project,
     List<Subtask> subtasks = const [],
     int commentCount = 0,
+    Member? owner,
+    List<Member> assignees = const [],
   }) {
     return Task(
       id: id,
@@ -66,6 +73,8 @@ class Task {
       project: project,
       subtasks: subtasks,
       commentCount: commentCount,
+      owner: owner,
+      assignees: assignees,
     );
   }
 
@@ -118,6 +127,8 @@ class Task {
     Project? project,
     List<Subtask>? subtasks,
     int? commentCount,
+    Member? owner,
+    List<Member>? assignees,
   }) {
     return Task(
       id: id ?? this.id,
@@ -129,34 +140,36 @@ class Task {
       project: project ?? this.project,
       subtasks: subtasks ?? this.subtasks,
       commentCount: commentCount ?? this.commentCount,
+      owner: owner ?? this.owner,
+      assignees: assignees ?? this.assignees,
     );
   }
 
   @override
   String toString() {
-    return 'Task(id: $id, title: $title, status: $status, priority: ${priority?.displayName}, subtasks: ${subtasks.length})';
+    return 'Task{id: $id, title: $title, status: $status, priority: ${priority?.displayName}, dueDate: $dueDate}';
   }
 
   @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) return true;
-    return other is Task &&
-        other.id == id &&
-        other.title == title &&
-        other.description == description &&
-        other.status == status &&
-        other.priority == priority &&
-        other.dueDate == dueDate &&
-        other.project == project &&
-        other.subtasks == subtasks &&
-        other.commentCount == commentCount;
-  }
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Task &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          title == other.title &&
+          description == other.description &&
+          status == other.status &&
+          priority == other.priority &&
+          dueDate == other.dueDate &&
+          project == other.project;
 
   @override
-  int get hashCode {
-    return Object.hash(
-      id, title, description, status, priority, 
-      dueDate, project, subtasks, commentCount
-    );
-  }
+  int get hashCode =>
+      id.hashCode ^
+      title.hashCode ^
+      description.hashCode ^
+      status.hashCode ^
+      priority.hashCode ^
+      dueDate.hashCode ^
+      project.hashCode;
 }

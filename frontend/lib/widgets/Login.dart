@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../core/theme/app_colors.dart';
 import '../main.dart';
+import '/core/config/api_config.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({Key? key}) : super(key: key);
@@ -76,7 +77,7 @@ class _LoginScreenState extends State<LoginScreen>
     setState(() => _isLoading = true);
     
     try {
-      final url = Uri.parse('http://localhost:8080/api/auth/login');
+      final url = Uri.parse(ApiConfig.authBaseUrl + '/login');
       final response = await http.post(
         url,
         headers: {'Content-Type': 'application/json'},
@@ -156,37 +157,41 @@ class _LoginScreenState extends State<LoginScreen>
     setState(() => _isLoading = true);
     
     try {
-      final url = Uri.parse('http://localhost:8080/api/auth/register');
+      final url = Uri.parse(ApiConfig.authBaseUrl + '/register');
       final response = await http.post(
         url,
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
-          'vorname': firstNameController.text.trim(),
-          'nachname': lastNameController.text.trim(),
+          'firstName': firstNameController.text.trim(),
+          'lastName': lastNameController.text.trim(),
           'email': emailController.text.trim(),
           'password': passwordController.text,
         }),
       );
 
-      if (response.statusCode == 200 || response.statusCode == 201) {
+      if (response.statusCode == 201 || response.statusCode == 200) {
         if (mounted) {
-          _showSuccessMessage('Account created! Please sign in.');
+          _showSuccessMessage('Account created successfully! Please login.');
           _toggleMode();
         }
       } else {
         final responseBody = response.body;
         String errorMessage = 'Registration failed. ';
         
-        // Try to parse error message from response
-        try {
-          final errorData = jsonDecode(responseBody);
-          if (errorData['message'] != null) {
-            errorMessage += errorData['message'];
-          } else {
-            errorMessage += 'Email might already be in use or invalid data provided.';
+        if (response.statusCode == 409) {
+          errorMessage = 'An account with this email already exists. Please login instead.';
+        } else {
+          // Try to parse error message from response
+          try {
+            final errorData = jsonDecode(responseBody);
+            if (errorData['message'] != null) {
+              errorMessage += errorData['message'];
+            } else {
+              errorMessage += 'Please check your information and try again.';
+            }
+          } catch (e) {
+            errorMessage += 'Please check your information and try again.';
           }
-        } catch (e) {
-          errorMessage += 'Please check your information and try again.';
         }
         
         if (mounted) {
@@ -215,14 +220,6 @@ class _LoginScreenState extends State<LoginScreen>
     setState(() => _isLoading = false);
   }
 
-  void _toggleMode() {
-    setState(() {
-      _isLoginMode = !_isLoginMode;
-    });
-    _slideController.reset();
-    _slideController.forward();
-  }
-
   void _showSuccessMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -233,7 +230,7 @@ class _LoginScreenState extends State<LoginScreen>
             Text(message),
           ],
         ),
-        backgroundColor: AppColors.success,
+        backgroundColor: Colors.green.shade400,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
@@ -250,481 +247,247 @@ class _LoginScreenState extends State<LoginScreen>
             Expanded(child: Text(message)),
           ],
         ),
-        backgroundColor: AppColors.error,
+        backgroundColor: Colors.red.shade400,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        duration: Duration(seconds: 4),
       ),
     );
+  }
+
+  void _toggleMode() {
+    setState(() {
+      _isLoginMode = !_isLoginMode;
+      // Clear form when switching modes
+      emailController.clear();
+      passwordController.clear();
+      firstNameController.clear();
+      lastNameController.clear();
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isMobile = screenWidth < 768;
-    
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: FadeTransition(
-          opacity: _fadeAnimation,
-          child: isMobile ? _buildMobileLayout() : _buildDesktopLayout(),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMobileLayout() {
-    return SingleChildScrollView(
-      child: Container(
-        padding: EdgeInsets.all(24),
-        child: Column(
-          children: [
-            _buildHeader(),
-            SizedBox(height: 40),
-            _buildForm(),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDesktopLayout() {
-    return Container(
-      height: MediaQuery.of(context).size.height,
-      child: Row(
-        children: [
-          // Left Side - Brand Section
-          Expanded(
-            flex: 5,
-            child: _buildBrandSection(),
-          ),
-          
-          // Right Side - Form Section
-          Expanded(
-            flex: 4,
-            child: SlideTransition(
-              position: _slideAnimation,
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 48, vertical: 32),
-                child: Center(
-                  child: SingleChildScrollView(
-                    child: _buildForm(),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBrandSection() {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppColors.primary,
-            AppColors.primaryLight,
-            AppColors.primary.withOpacity(0.8),
-          ],
-        ),
-      ),
-      child: Stack(
-        children: [
-          // Background pattern
-          Positioned.fill(
-            child: Opacity(
-              opacity: 0.1,
-              child: CustomPaint(
-                painter: PatternPainter(),
-              ),
-            ),
-          ),
-          // Content
-          Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  width: 120,
-                  height: 120,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.task_alt_rounded,
-                    size: 60,
-                    color: Colors.white,
-                  ),
-                ),
-                SizedBox(height: 32),
-                Text(
-                  'Welcome to',
-                  style: TextStyle(
-                    color: Colors.white.withOpacity(0.9),
-                    fontSize: 24,
-                    fontWeight: FontWeight.w300,
-                  ),
-                ),
-                SizedBox(height: 8),
-                Text(
-                  'Tasky',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 48,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 2,
-                  ),
-                ),
-                SizedBox(height: 16),
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(25),
-                  ),
-                  child: Text(
-                    'Project & Task Management',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24.0),
+            child: FadeTransition(
+              opacity: _fadeAnimation,
+              child: SlideTransition(
+                position: _slideAnimation,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: 400),
+                  child: Card(
+                    elevation: 8,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
                     ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHeader() {
-    return Column(
-      children: [
-        Container(
-          width: 80,
-          height: 80,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [AppColors.primary, AppColors.primaryLight],
-            ),
-            shape: BoxShape.circle,
-          ),
-          child: Icon(
-            Icons.task_alt_rounded,
-            size: 40,
-            color: Colors.white,
-          ),
-        ),
-        SizedBox(height: 16),
-        Text(
-          'Tasky',
-          style: TextStyle(
-            fontSize: 28,
-            fontWeight: FontWeight.bold,
-            color: AppColors.primary,
-            letterSpacing: 1,
-          ),
-        ),
-        SizedBox(height: 8),
-        Text(
-          'Project & Task Management',
-          style: TextStyle(
-            fontSize: 14,
-            color: AppColors.textSecondary,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildForm() {
-    return Container(
-      constraints: BoxConstraints(maxWidth: 400),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Form Header
-          Text(
-            _isLoginMode ? 'Sign In' : 'Create Account',
-            style: TextStyle(
-              fontSize: 32,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          SizedBox(height: 8),
-          Text(
-            _isLoginMode 
-              ? 'Welcome back! Please sign in to continue.' 
-              : 'Join us and start managing your projects efficiently.',
-            style: TextStyle(
-              fontSize: 16,
-              color: AppColors.textSecondary,
-              height: 1.4,
-            ),
-          ),
-          
-          SizedBox(height: 40),
-          
-          // Form
-          Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Name fields for signup
-                if (!_isLoginMode) ...[
-                  Row(
-                    children: [
-                      Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.all(32.0),
+                      child: Form(
+                        key: _formKey,
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Text(
-                              'First Name',
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                                color: AppColors.textPrimary,
+                            // Logo and Title
+                            Container(
+                              padding: EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: AppColors.primary.withOpacity(0.1),
+                                shape: BoxShape.circle,
                               ),
-                            ),
-                            SizedBox(height: 8),
-                            TextFormField(
-                              controller: firstNameController,
-                              decoration: _buildInputDecoration('Enter first name'),
-                              validator: (value) {
-                                if (value == null || value.trim().isEmpty) {
-                                  return 'Required';
-                                }
-                                return null;
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                      SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Last Name',
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                            SizedBox(height: 8),
-                            TextFormField(
-                              controller: lastNameController,
-                              decoration: _buildInputDecoration('Enter last name'),
-                              validator: (value) {
-                                if (value == null || value.trim().isEmpty) {
-                                  return 'Required';
-                                }
-                                return null;
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 20),
-                ],
-                
-                // Email
-                Text(
-                  'Email Address',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                SizedBox(height: 8),
-                TextFormField(
-                  controller: emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: _buildInputDecoration('Enter your email'),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Email is required';
-                    }
-                    if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
-                      return 'Please enter a valid email';
-                    }
-                    return null;
-                  },
-                ),
-                
-                SizedBox(height: 20),
-                
-                // Password
-                Text(
-                  'Password',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                SizedBox(height: 8),
-                TextFormField(
-                  controller: passwordController,
-                  obscureText: !_isPasswordVisible,
-                  decoration: _buildInputDecoration(
-                    'Enter your password',
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        _isPasswordVisible ? Icons.visibility : Icons.visibility_off,
-                        color: AppColors.textSecondary,
-                      ),
-                      onPressed: () {
-                        setState(() {
-                          _isPasswordVisible = !_isPasswordVisible;
-                        });
-                      },
-                    ),
-                  ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Password is required';
-                    }
-                    if (!_isLoginMode && value.length < 6) {
-                      return 'Password must be at least 6 characters';
-                    }
-                    return null;
-                  },
-                ),
-                
-                if (_isLoginMode) ...[
-                  SizedBox(height: 12),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: () {
-                        // TODO: Implement forgot password
-                        _showErrorMessage('Forgot password feature coming soon!');
-                      },
-                      child: Text(
-                        'Forgot Password?',
-                        style: TextStyle(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-                
-                SizedBox(height: 32),
-                
-                // Submit Button
-                SizedBox(
-                  width: double.infinity,
-                  height: 50,
-                  child: ElevatedButton(
-                    onPressed: _isLoading ? null : (_isLoginMode ? _handleLogin : _handleSignup),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      elevation: 0,
-                    ),
-                    child: _isLoading
-                        ? SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                            ),
-                          )
-                        : Text(
-                            _isLoginMode ? 'Sign In' : 'Create Account',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                            ),
-                          ),
-                  ),
-                ),
-                
-                SizedBox(height: 24),
-                
-                // Toggle Mode
-                Center(
-                  child: RichText(
-                    text: TextSpan(
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: AppColors.textSecondary,
-                      ),
-                      children: [
-                        TextSpan(
-                          text: _isLoginMode 
-                            ? "Don't have an account? " 
-                            : "Already have an account? ",
-                        ),
-                        WidgetSpan(
-                          child: GestureDetector(
-                            onTap: _toggleMode,
-                            child: Text(
-                              _isLoginMode ? 'Sign Up' : 'Sign In',
-                              style: TextStyle(
+                              child: Icon(
+                                Icons.task_alt,
+                                size: 48,
                                 color: AppColors.primary,
-                                fontWeight: FontWeight.w600,
                               ),
                             ),
-                          ),
+                            SizedBox(height: 24),
+                            Text(
+                              _isLoginMode ? 'Welcome Back' : 'Create Account',
+                              style: TextStyle(
+                                fontSize: 28,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.textPrimary,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                            SizedBox(height: 8),
+                            Text(
+                              _isLoginMode 
+                                ? 'Sign in to your account to continue'
+                                : 'Join us to start managing your tasks',
+                              style: TextStyle(
+                                fontSize: 16,
+                                color: AppColors.textSecondary,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                            SizedBox(height: 32),
+                            
+                            // Signup fields
+                            if (!_isLoginMode) ...[
+                              TextFormField(
+                                controller: firstNameController,
+                                decoration: InputDecoration(
+                                  labelText: 'First Name',
+                                  prefixIcon: Icon(Icons.person_outline),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
+                                validator: (value) {
+                                  if (value == null || value.isEmpty) {
+                                    return 'Please enter your first name';
+                                  }
+                                  return null;
+                                },
+                              ),
+                              SizedBox(height: 16),
+                              TextFormField(
+                                controller: lastNameController,
+                                decoration: InputDecoration(
+                                  labelText: 'Last Name',
+                                  prefixIcon: Icon(Icons.person_outline),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
+                                validator: (value) {
+                                  if (value == null || value.isEmpty) {
+                                    return 'Please enter your last name';
+                                  }
+                                  return null;
+                                },
+                              ),
+                              SizedBox(height: 16),
+                            ],
+                            
+                            // Email field
+                            TextFormField(
+                              controller: emailController,
+                              keyboardType: TextInputType.emailAddress,
+                              decoration: InputDecoration(
+                                labelText: 'Email',
+                                prefixIcon: Icon(Icons.email_outlined),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return 'Please enter your email';
+                                }
+                                if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
+                                  return 'Please enter a valid email';
+                                }
+                                return null;
+                              },
+                            ),
+                            SizedBox(height: 16),
+                            
+                            // Password field
+                            TextFormField(
+                              controller: passwordController,
+                              obscureText: !_isPasswordVisible,
+                              decoration: InputDecoration(
+                                labelText: 'Password',
+                                prefixIcon: Icon(Icons.lock_outline),
+                                suffixIcon: IconButton(
+                                  icon: Icon(
+                                    _isPasswordVisible ? Icons.visibility_off : Icons.visibility,
+                                  ),
+                                  onPressed: () {
+                                    setState(() {
+                                      _isPasswordVisible = !_isPasswordVisible;
+                                    });
+                                  },
+                                ),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return 'Please enter your password';
+                                }
+                                if (!_isLoginMode && value.length < 6) {
+                                  return 'Password must be at least 6 characters';
+                                }
+                                return null;
+                              },
+                            ),
+                            SizedBox(height: 24),
+                            
+                            // Submit button
+                            ElevatedButton(
+                              onPressed: _isLoading ? null : (_isLoginMode ? _handleLogin : _handleSignup),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primary,
+                                foregroundColor: Colors.white,
+                                padding: EdgeInsets.symmetric(vertical: 16),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                elevation: 0,
+                              ),
+                              child: _isLoading
+                                ? SizedBox(
+                                    height: 20,
+                                    width: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                    ),
+                                  )
+                                : Text(
+                                    _isLoginMode ? 'Sign In' : 'Create Account',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                            ),
+                            SizedBox(height: 16),
+                            
+                            // Toggle mode button
+                            TextButton(
+                              onPressed: _toggleMode,
+                              child: RichText(
+                                text: TextSpan(
+                                  style: TextStyle(color: AppColors.textSecondary),
+                                  children: [
+                                    TextSpan(
+                                      text: _isLoginMode 
+                                        ? "Don't have an account? "
+                                        : "Already have an account? ",
+                                    ),
+                                    TextSpan(
+                                      text: _isLoginMode ? 'Sign Up' : 'Sign In',
+                                      style: TextStyle(
+                                        color: AppColors.primary,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
-              ],
+              ),
             ),
           ),
-        ],
+        ),
       ),
-    );
-  }
-
-  InputDecoration _buildInputDecoration(String hint, {Widget? suffixIcon}) {
-    return InputDecoration(
-      hintText: hint,
-      hintStyle: TextStyle(color: AppColors.textTertiary),
-      suffixIcon: suffixIcon,
-      filled: true,
-      fillColor: AppColors.surface,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: AppColors.border, width: 1),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: AppColors.border, width: 1),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: AppColors.primary, width: 2),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: AppColors.error, width: 1),
-      ),
-      contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
     );
   }
 }

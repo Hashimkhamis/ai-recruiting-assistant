@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
-import '../../models/habit.dart';
-import '../../services/habit_service.dart';
+import '../core/config/responsive_config.dart';
 import '../core/components/standard_plus_button.dart';
 import '../core/theme/app_colors.dart';
+import '../models/habit.dart';
+import '../services/habit_service.dart';
+import '../widgets/habit_card.dart';
+import '../core/components/app_search_bar.dart';
 
 class HabitView extends StatefulWidget {
   final String token;
@@ -14,22 +17,109 @@ class HabitView extends StatefulWidget {
 }
 
 class _HabitViewState extends State<HabitView> {
-  late Future<List<Habit>> _habits;
-  bool _isLoading = false;
+  late Future<List<Habit>> _habitsFuture;
+  String _filter = 'All';
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
 
   @override
   void initState() {
     super.initState();
-    _loadHabits();
+    _habitsFuture = HabitService(widget.token).fetchHabits();
+    _searchController.addListener(() {
+      setState(() {
+        _searchQuery = _searchController.text;
+      });
+    });
   }
 
-  Future<void> _loadHabits() async {
-    setState(() => _isLoading = true);
-    try {
-      _habits = HabitService(widget.token).fetchHabits();
-    } finally {
-      setState(() => _isLoading = false);
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _showAddHabitDialog() async {
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (context) => AddHabitDialog(token: widget.token),
+    );
+    if (result == true) {
+      setState(() {
+        _habitsFuture = HabitService(widget.token).fetchHabits();
+      });
     }
+  }
+
+  Widget _buildHeader() {
+    return Row(
+      children: [
+        const Text('Habits',
+            style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
+        const Spacer(),
+        Expanded(
+          child: AppSearchBar(controller: _searchController),
+        ),
+        const SizedBox(width: 8),
+        StandardPlusIcon(
+          onPressed: _showAddHabitDialog,
+          tooltip: 'Create New Habit',
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTabs() {
+    return Row(
+      children: [
+        _buildTab('All'),
+        const SizedBox(width: 16),
+        _buildTab('Daily'),
+        const SizedBox(width: 16),
+        _buildTab('Weekly'),
+      ],
+    );
+  }
+
+  Widget _buildTab(String title) {
+    final isSelected = _filter == title;
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          _filter = title;
+        });
+      },
+      child: Text(
+        title,
+        style: TextStyle(
+          fontSize: 16,
+          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+          color: isSelected ? AppColors.primary : Colors.grey.shade600,
+        ),
+      ),
+    );
+  }
+
+  List<Habit> _filterHabits(List<Habit> habits) {
+    var filtered = habits;
+
+    // Apply search filter
+    if (_searchQuery.isNotEmpty) {
+      filtered = filtered
+          .where((habit) =>
+              habit.title.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+              habit.description.toLowerCase().contains(_searchQuery.toLowerCase()))
+          .toList();
+    }
+
+    // Apply category filter
+    if (_filter != 'All') {
+      filtered = filtered
+          .where((habit) => habit.frequency.toLowerCase() == _filter.toLowerCase())
+          .toList();
+    }
+
+    return filtered;
   }
 
   Widget _buildEmptyState() {
@@ -72,15 +162,7 @@ class _HabitViewState extends State<HabitView> {
             ),
             SizedBox(height: 32),
             ElevatedButton.icon(
-              onPressed: () {
-                // TODO: Implement create habit dialog
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('Create habit feature coming soon!'),
-                    backgroundColor: Colors.orange.shade400,
-                  ),
-                );
-              },
+              onPressed: _showAddHabitDialog,
               icon: Icon(Icons.add, color: Colors.white),
               label: Text(
                 'Create Your First Habit',
@@ -107,174 +189,161 @@ class _HabitViewState extends State<HabitView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Colors.grey.shade50,
       appBar: AppBar(
-        title: Row(
-          children: [
-            Container(
-              padding: EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: AppColors.primary.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Icon(
-                Icons.track_changes,
-                color: AppColors.primary,
-                size: 24,
-              ),
-            ),
-            SizedBox(width: 12),
-            Text(
-              'Habits',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
-              ),
-            ),
-          ],
-        ),
+        title: Text('Habits'),
         backgroundColor: Colors.white,
-        elevation: 0.5,
+        foregroundColor: AppColors.textPrimary,
+        elevation: 0,
         actions: [
           Container(
             margin: EdgeInsets.only(right: 16),
             child: StandardPlusIcon(
-              onPressed: () {
-                // TODO: Implement create habit dialog
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('Create habit feature coming soon!'),
-                    backgroundColor: Colors.orange.shade400,
-                  ),
-                );
-              },
+              onPressed: _showAddHabitDialog,
               tooltip: 'Create New Habit',
             ),
           ),
         ],
       ),
-      body: _isLoading
-          ? Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  CircularProgressIndicator(
-                    valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
-                  ),
-                  SizedBox(height: 16),
-                  Text(
-                    'Loading habits...',
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 16,
+      body: ResponsiveConfig.isMobile(context)
+          ? _buildMobileLayout()
+          : _buildDesktopLayout(),
+    );
+  }
+
+  Widget _buildMobileLayout() {
+    return Column(
+      children: [
+        Container(
+          color: Colors.white,
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            children: [
+              AppSearchBar(controller: _searchController),
+              const SizedBox(height: 16),
+              _buildTabs(),
+            ],
+          ),
+        ),
+        Expanded(
+          child: FutureBuilder<List<Habit>>(
+            future: _habitsFuture,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (snapshot.hasError) {
+                return Center(child: Text('Error: ${snapshot.error}'));
+              }
+              final habits = _filterHabits(snapshot.data ?? []);
+              if (habits.isEmpty) {
+                return _buildEmptyState();
+              }
+              return ListView.builder(
+                padding: const EdgeInsets.all(16),
+                itemCount: habits.length,
+                itemBuilder: (context, index) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: HabitCard(
+                      habit: habits[index],
+                      token: widget.token,
+                      onUpdate: () {
+                        setState(() {
+                          _habitsFuture = HabitService(widget.token).fetchHabits();
+                        });
+                      },
                     ),
-                  ),
-                ],
-              ),
-            )
-          : FutureBuilder<List<Habit>>(
-              future: _habits,
+                  );
+                },
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDesktopLayout() {
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildHeader(),
+          const SizedBox(height: 24),
+          _buildTabs(),
+          const SizedBox(height: 24),
+          Expanded(
+            child: FutureBuilder<List<Habit>>(
+              future: _habitsFuture,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return Center(
-                    child: CircularProgressIndicator(
-                      valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
-                    ),
-                  );
-                } else if (snapshot.hasError) {
-                  return Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.error_outline,
-                          size: 64,
-                          color: Colors.red.shade400,
-                        ),
-                        SizedBox(height: 16),
-                        Text(
-                          'Error: ${snapshot.error}',
-                          style: TextStyle(
-                            color: Colors.red.shade400,
-                            fontSize: 16,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                        SizedBox(height: 16),
-                        ElevatedButton(
-                          onPressed: _loadHabits,
-                          child: Text('Retry'),
-                        ),
-                      ],
-                    ),
-                  );
-                } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                  return _buildEmptyState();
-                } else {
-                  final habits = snapshot.data!;
-                  return ListView.builder(
-                    padding: EdgeInsets.all(16),
-                    itemCount: habits.length,
-                    itemBuilder: (context, index) {
-                      final habit = habits[index];
-                      return Card(
-                        margin: EdgeInsets.only(bottom: 12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: ListTile(
-                          leading: Container(
-                            padding: EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: AppColors.primary.withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Icon(
-                              Icons.star,
-                              color: AppColors.primary,
-                            ),
-                          ),
-                          title: Text(
-                            habit.title,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                          subtitle: Text(
-                            habit.description,
-                            style: TextStyle(
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                          trailing: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Text(
-                                'XP: ${habit.xp}',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.green.shade600,
-                                ),
-                              ),
-                              Text(
-                                'Streak: ${habit.streak}',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.orange.shade600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  );
+                  return const Center(child: CircularProgressIndicator());
                 }
+                if (snapshot.hasError) {
+                  return Center(child: Text('Error: ${snapshot.error}'));
+                }
+                final habits = _filterHabits(snapshot.data ?? []);
+                if (habits.isEmpty) {
+                  return _buildEmptyState();
+                }
+                return GridView.builder(
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 3,
+                    crossAxisSpacing: 16,
+                    mainAxisSpacing: 16,
+                    childAspectRatio: 1.2,
+                  ),
+                  itemCount: habits.length,
+                  itemBuilder: (context, index) {
+                    return HabitCard(
+                      habit: habits[index],
+                      token: widget.token,
+                      onUpdate: () {
+                        setState(() {
+                          _habitsFuture = HabitService(widget.token).fetchHabits();
+                        });
+                      },
+                    );
+                  },
+                );
               },
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// Placeholder for AddHabitDialog - their implementation
+class AddHabitDialog extends StatefulWidget {
+  final String token;
+  
+  const AddHabitDialog({super.key, required this.token});
+  
+  @override
+  State<AddHabitDialog> createState() => _AddHabitDialogState();
+}
+
+class _AddHabitDialogState extends State<AddHabitDialog> {
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text('Create Habit'),
+      content: Text('Habit creation dialog coming soon!'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text('Cancel'),
+        ),
+        ElevatedButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
+          child: Text('Create', style: TextStyle(color: Colors.white)),
+        ),
+      ],
     );
   }
 }

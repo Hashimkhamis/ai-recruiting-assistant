@@ -4,9 +4,13 @@ import com.example.projektplaner.entities.Project;
 import com.example.projektplaner.entities.Status;
 import com.example.projektplaner.entities.Subtask;
 import com.example.projektplaner.entities.Task;
+import com.example.projektplaner.entities.User;
+import com.example.projektplaner.entities.Member;
 import com.example.projektplaner.repository.ProjectRepository;
 import com.example.projektplaner.repository.SubtaskRepository;
 import com.example.projektplaner.repository.TaskRepository;
+import com.example.projektplaner.repository.UserRepository;
+import com.example.projektplaner.repository.MemberRepository;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -35,6 +39,12 @@ public class SubtaskRepositoryTest {
     @Autowired
     private ProjectRepository projectRepository;
 
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private MemberRepository memberRepository;
+
     private static Project savedProject;
     private static Task savedTask;
     private static Subtask savedSubtask;
@@ -51,11 +61,20 @@ public class SubtaskRepositoryTest {
         savedProject = projectRepository.save(project);
 
         // Task speichern
+        User ownerUser = new User("Max", "Mustermann", "max@test.de", "pw");
+        ownerUser.setVorname("Max");
+        ownerUser.setNachname("Mustermann");
+        ownerUser.setEmail("max@test.de");
+        Member owner = new Member(ownerUser, savedProject, com.example.projektplaner.entities.Role.OWNER);
+        userRepository.save(ownerUser);
+        memberRepository.save(owner);
         Task task = new Task();
         task.setTitle("Task für Subtask");
         task.setDescription("Beschreibung Task");
         task.setStatus(Status.TODO);
         task.setProject(savedProject);
+        task.setOwner(owner);
+        task.setAssignees(new java.util.ArrayList<>());
         savedTask = taskRepository.save(task);
 
         // Subtask anlegen

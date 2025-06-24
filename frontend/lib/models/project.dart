@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:frontend/models/task.dart';
 import 'package:frontend/models/member.dart';
 import 'package:json_annotation/json_annotation.dart';
@@ -26,6 +27,25 @@ enum ProjectStage {
   }
 }
 
+// Color JSON Converter
+class ColorConverter implements JsonConverter<Color, String> {
+  const ColorConverter();
+
+  @override
+  Color fromJson(String json) {
+    try {
+      return Color(int.parse(json.replaceFirst('#', '0xFF')));
+    } catch (_) {
+      return Colors.purple;
+    }
+  }
+
+  @override
+  String toJson(Color color) {
+    return '#${color.value.toRadixString(16).substring(2)}';
+  }
+}
+
 @JsonSerializable()
 class Project {
   final int? id;
@@ -33,6 +53,10 @@ class Project {
   final String description;
   final DateTime startDate;
   final DateTime endDate;
+  
+  @ColorConverter()
+  final Color color;              // ← neu
+  
   final List<Task> tasks;
   final List<Member> members;
   
@@ -45,6 +69,7 @@ class Project {
     required this.description,
     required this.startDate,
     required this.endDate,
+    this.color = Colors.purple,   // Default-Farbe
     this.tasks = const [],
     this.members = const [],
     this.stage = ProjectStage.active, // Standard: Aktiv
@@ -59,6 +84,7 @@ class Project {
     String? description,
     DateTime? startDate,
     DateTime? endDate,
+    Color? color,
     List<Task>? tasks,
     List<Member>? members,
     ProjectStage? stage,
@@ -69,6 +95,7 @@ class Project {
       description: description ?? this.description,
       startDate: startDate ?? this.startDate,
       endDate: endDate ?? this.endDate,
+      color: color ?? this.color,
       tasks: tasks ?? this.tasks,
       members: members ?? this.members,
       stage: stage ?? this.stage,
@@ -89,6 +116,7 @@ class Project {
         other.description == description &&
         other.startDate == startDate &&
         other.endDate == endDate &&
+        other.color == color &&
         other.tasks == tasks &&
         other.members == members &&
         other.stage == stage;
@@ -96,6 +124,6 @@ class Project {
 
   @override
   int get hashCode {
-    return Object.hash(id, title, description, startDate, endDate, tasks, members, stage);
+    return Object.hash(id, title, description, startDate, endDate, color, tasks, members, stage);
   }
 }

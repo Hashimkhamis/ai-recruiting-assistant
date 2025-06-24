@@ -2,78 +2,39 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../models/task.dart';
 import '../core/components/status_chip.dart';
-import 'task_detail_modal.dart';
 
 class TaskRowDisplay extends StatelessWidget {
   final Task task;
   final VoidCallback onTap;
   final bool isHovered;
-  final String? token;
-  final VoidCallback? onTaskUpdated;
-  final VoidCallback? onTaskDeleted;
 
   const TaskRowDisplay({
     super.key,
     required this.task,
     required this.onTap,
     this.isHovered = false,
-    this.token,
-    this.onTaskUpdated,
-    this.onTaskDeleted,
   });
-
-  void _showTaskDetail(BuildContext context) {
-    if (token == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Authentifizierung erforderlich')),
-      );
-      return;
-    }
-
-    showTaskDetailModal(
-      context,
-      task: task,
-      token: token!,
-      onTaskUpdated: onTaskUpdated,
-      onTaskDeleted: onTaskDeleted,
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       child: GestureDetector(
-        onTap: () => _showTaskDetail(context),
+        onTap: onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
+          duration: const Duration(milliseconds: 150),
           margin: const EdgeInsets.only(bottom: 16),
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: isHovered 
-                ? [Colors.blue.shade50, Colors.indigo.shade50] 
-                : [Colors.white, Colors.grey.shade50],
-            ),
-            borderRadius: BorderRadius.circular(16),
+            color: isHovered ? Colors.grey.shade100 : Colors.white,
+            borderRadius: BorderRadius.circular(12),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.08),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-              BoxShadow(
-                color: Colors.black.withOpacity(0.04),
-                blurRadius: 1,
-                offset: const Offset(0, 1),
-              ),
+                color: Colors.black12,
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              )
             ],
-            border: Border.all(
-              color: isHovered ? Colors.blue.shade200 : Colors.grey.shade100,
-              width: 1,
-            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -83,11 +44,9 @@ class TaskRowDisplay extends StatelessWidget {
                   Expanded(
                     child: Text(
                       task.title,
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.grey.shade800,
-                        letterSpacing: -0.5,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
@@ -99,82 +58,54 @@ class TaskRowDisplay extends StatelessWidget {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  // Project or Personal Task indicator
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: (task.project?.id == null || task.project?.id == -1) ? Colors.purple.shade50 : Colors.blue.shade50,
+                      color: Colors.blue.shade50,
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          (task.project?.id == null || task.project?.id == -1) ? Icons.person : Icons.folder,
-                          size: 12,
-                                                      color: (task.project?.id == null || task.project?.id == -1) ? Colors.purple : Colors.blue,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                          (task.project?.id == null || task.project?.id == -1) ? 'Personal' : task.project?.title ?? 'Unknown',
-                          style: TextStyle(
-                            fontSize: 12, 
-                            color: (task.project?.id == null || task.project?.id == -1) ? Colors.purple : Colors.blue,
-                          ),
-                        ),
-                      ],
+                    child: Text(
+                      task.project.title,
+                      style: const TextStyle(fontSize: 12, color: Colors.blue),
                     ),
                   ),
                   const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: _getPriorityColor(task.priority?.toLegacyString() ?? 'LOW').withAlpha(25),
+                      color: _getPriorityColor(task.priority).withAlpha(25),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      _getPriorityText(task.priority?.toLegacyString() ?? 'LOW'),
+                      _getPriorityText(task.priority),
                       style: TextStyle(
                         fontSize: 12,
-                        color: _getPriorityColor(task.priority?.toLegacyString() ?? 'LOW'),
+                        color: _getPriorityColor(task.priority),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
                   const Spacer(),
-                  // Comment button
-                  GestureDetector(
-                    onTap: () => _showTaskDetail(context),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: Colors.blue.shade50,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            LucideIcons.messageCircle,
-                            size: 14,
-                            color: Colors.blue,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            '${task.commentCount ?? 0}',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: Colors.blue,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
+                  if (task.owner != null) ...[
+                    Icon(Icons.person, size: 16, color: Colors.black54),
+                    const SizedBox(width: 4),
+                    Text(
+                      task.owner!.fullName,
+                      style: const TextStyle(fontSize: 12, color: Colors.black54),
                     ),
-                  ),
-                  const SizedBox(width: 8),
+                    const SizedBox(width: 12),
+                  ],
+                  if (task.assignees.isNotEmpty) ...[
+                    Icon(Icons.group, size: 16, color: Colors.black54),
+                    const SizedBox(width: 4),
+                    Text(
+                      '${task.assignees.length} Bearbeiter',
+                      style: const TextStyle(fontSize: 12, color: Colors.black54),
+                    ),
+                    const SizedBox(width: 12),
+                  ],
                   Text(
-                    'Due: ${task.dueDate?.toLocal().toString().split(' ')[0] ?? 'No date'}',
+                    'Due: ${task.dueDate.toLocal().toString().split(' ')[0]}',
                     style: const TextStyle(fontSize: 12, color: Colors.black54),
                   )
                 ],

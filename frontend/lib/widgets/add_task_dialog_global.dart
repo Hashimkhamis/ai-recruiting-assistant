@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:frontend/core/components/ui_constants.dart';
 import '../models/task.dart';
 import '../models/project.dart';
-import '../models/task_priority.dart';
 import '../services/project_service.dart';
 import '../services/task_service.dart';
+import 'package:jwt_decoder/jwt_decoder.dart';
+import '../models/member.dart';
 
 class AddTaskDialogGlobal extends StatefulWidget {
   final String token;
@@ -82,7 +83,7 @@ class _AddTaskDialogGlobalState extends State<AddTaskDialogGlobal> {
                     ))
                         .toList(),
                     onChanged: (val) => setState(() => _selectedProject = val),
-                    // Project is now optional - personal tasks are allowed
+                    validator: (value) => value == null ? 'Projekt erforderlich' : null,
                   ),
                   TextFormField(
                     controller: _titleController,
@@ -153,27 +154,33 @@ class _AddTaskDialogGlobalState extends State<AddTaskDialogGlobal> {
         TextButton(onPressed: () => Navigator.pop(context), child: const Text('Abbrechen')),
         ElevatedButton(
           onPressed: () async {
-            if (_formKey.currentState!.validate() && _dueDate != null) {
-              // Create a default "Personal" project if none selected
-              final taskProject = _selectedProject ?? Project(
-                id: -1, // Special ID for personal tasks
-                title: 'Personal',
-                description: 'Personal tasks',
-                startDate: DateTime.now(),
-                endDate: DateTime.now().add(Duration(days: 365)),
-              );
-
+            if (_formKey.currentState!.validate() && _dueDate != null && _selectedProject != null) {
+              final Map<String, dynamic> decodedToken = JwtDecoder.decode(widget.token);
+              final dynamic userIdOrEmail = decodedToken['userId'] ?? decodedToken['sub'];
+              //Member ownerMember;
+              //try {
+              //  ownerMember = _selectedProject!.members.firstWhere(
+              //    (m) =>
+              //      (userIdOrEmail is int && m.userId == userIdOrEmail) ||
+              //      (userIdOrEmail is String && m.email == userIdOrEmail),
+              //  );
+              //} catch (_) {
+              //  ScaffoldMessenger.of(context).showSnackBar(
+              //    const SnackBar(content: Text('Du bist kein Mitglied dieses Projekts!')),
+              //  );
+              //  return;
+              //}
               final task = Task(
                 title: _titleController.text,
                 description: _descriptionController.text,
                 status: _status,
-                priority: TaskPriority.fromLegacyString(_priority),
+                priority: _priority,
                 dueDate: _dueDate!,
-                project: taskProject,
+                project: _selectedProject!,
+                //owner: ownerMember,
               );
-
               try {
-                await TaskService(widget.token).createTask(task);  // token hier übergeben
+                await TaskService(widget.token).createTask(task);
                 Navigator.pop(context, task);
               } catch (e) {
                 ScaffoldMessenger.of(context).showSnackBar(
