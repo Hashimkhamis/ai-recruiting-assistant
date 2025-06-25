@@ -42,7 +42,7 @@ class _InlineTaskEditorState extends State<InlineTaskEditor> {
     _status = widget.task.status;
     _priority = widget.task.priority;
     _titleFocusNode = FocusNode();
-    
+
     // Fokus auf das erste Eingabefeld setzen
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _titleFocusNode.requestFocus();
@@ -79,7 +79,7 @@ class _InlineTaskEditorState extends State<InlineTaskEditor> {
 
       final taskService = TaskService(widget.token);
       await taskService.updateTask(updatedTask);
-      
+
       widget.onSave();
     } catch (e) {
       setState(() {
@@ -144,7 +144,7 @@ class _InlineTaskEditorState extends State<InlineTaskEditor> {
                 children: [
                   const Icon(Icons.person, size: 16, color: Colors.black54),
                   const SizedBox(width: 4),
-                  Text('Owner: ${widget.task.owner!.fullName}', style: TextStyle(fontSize: 12, color: Colors.black54)),
+                  Text('Owner: ${widget.task.owner!.fullName}', style: const TextStyle(fontSize: 12, color: Colors.black54)),
                 ],
               ),
             if (widget.task.assignees.isNotEmpty)
@@ -152,11 +152,11 @@ class _InlineTaskEditorState extends State<InlineTaskEditor> {
                 children: [
                   const Icon(Icons.group, size: 16, color: Colors.black54),
                   const SizedBox(width: 4),
-                  Text('Bearbeiter: ${widget.task.assignees.map((a) => a.fullName).join(", ")}', style: TextStyle(fontSize: 12, color: Colors.black54)),
+                  Text('Bearbeiter: ${widget.task.assignees.map((a) => a.fullName).join(", ")}', style: const TextStyle(fontSize: 12, color: Colors.black54)),
                 ],
               ),
             const SizedBox(height: 8),
-            
+
             // Beschreibung
             TextFormField(
               controller: _descriptionController,
@@ -169,13 +169,14 @@ class _InlineTaskEditorState extends State<InlineTaskEditor> {
               maxLines: 2,
             ),
             const SizedBox(height: 12),
-            
+
             // Status und Priorität in einer Zeile
             Row(
               children: [
                 Expanded(
                   child: DropdownButtonFormField<String>(
                     value: _status,
+                    isExpanded: true, // verhindert Overflow
                     decoration: const InputDecoration(
                       labelText: 'Status',
                       border: OutlineInputBorder(),
@@ -197,6 +198,7 @@ class _InlineTaskEditorState extends State<InlineTaskEditor> {
                 Expanded(
                   child: DropdownButtonFormField<String>(
                     value: _priority,
+                    isExpanded: true, // verhindert Overflow
                     decoration: const InputDecoration(
                       labelText: 'Priorität',
                       border: OutlineInputBorder(),
@@ -204,10 +206,22 @@ class _InlineTaskEditorState extends State<InlineTaskEditor> {
                       fillColor: Colors.white,
                     ),
                     items: const [
-                      DropdownMenuItem(value: 'DRINGEND_WICHTIG', child: Text('Dringend & Wichtig')),
-                      DropdownMenuItem(value: 'DRINGEND_NICHT_WICHTIG', child: Text('Dringend & Nicht wichtig')),
-                      DropdownMenuItem(value: 'NICHT_DRINGEND_WICHTIG', child: Text('Nicht dringend & Wichtig')),
-                      DropdownMenuItem(value: 'NICHT_DRINGEND_NICHT_WICHTIG', child: Text('Nicht dringend & Nicht wichtig')),
+                      DropdownMenuItem(
+                        value: 'DRINGEND_WICHTIG',
+                        child: Text('Dringend & Wichtig', overflow: TextOverflow.ellipsis),
+                      ),
+                      DropdownMenuItem(
+                        value: 'DRINGEND_NICHT_WICHTIG',
+                        child: Text('Dringend & Nicht wichtig', overflow: TextOverflow.ellipsis),
+                      ),
+                      DropdownMenuItem(
+                        value: 'NICHT_DRINGEND_WICHTIG',
+                        child: Text('Nicht dringend & Wichtig', overflow: TextOverflow.ellipsis),
+                      ),
+                      DropdownMenuItem(
+                        value: 'NICHT_DRINGEND_NICHT_WICHTIG',
+                        child: Text('Nicht dringend & Nicht wichtig', overflow: TextOverflow.ellipsis),
+                      ),
                     ],
                     onChanged: (value) => setState(() => _priority = value!),
                   ),
@@ -215,29 +229,31 @@ class _InlineTaskEditorState extends State<InlineTaskEditor> {
               ],
             ),
             const SizedBox(height: 12),
-            
+
             // Fälligkeitsdatum
             Row(
               children: [
                 const Text('Fälligkeitsdatum: '),
                 TextButton.icon(
-                  onPressed: _isLoading ? null : () async {
-                    final picked = await showDatePicker(
-                      context: context,
-                      initialDate: _dueDate,
-                      firstDate: DateTime(2020),
-                      lastDate: DateTime(2100),
-                    );
-                    if (picked != null) {
-                      setState(() => _dueDate = picked);
-                    }
-                  },
+                  onPressed: _isLoading
+                      ? null
+                      : () async {
+                          final picked = await showDatePicker(
+                            context: context,
+                            initialDate: _dueDate,
+                            firstDate: DateTime(2020),
+                            lastDate: DateTime(2100),
+                          );
+                          if (picked != null) {
+                            setState(() => _dueDate = picked);
+                          }
+                        },
                   icon: const Icon(Icons.calendar_today),
                   label: Text(_dueDate.toLocal().toString().split(' ')[0]),
                 ),
               ],
             ),
-            
+
             // Fehlermeldung
             if (_errorMessage != null) ...[
               const SizedBox(height: 8),
@@ -262,9 +278,9 @@ class _InlineTaskEditorState extends State<InlineTaskEditor> {
                 ),
               ),
             ],
-            
+
             const SizedBox(height: 16),
-            
+
             // Aktions-Buttons
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
@@ -303,4 +319,4 @@ class _InlineTaskEditorState extends State<InlineTaskEditor> {
         return 'NICHT_DRINGEND_NICHT_WICHTIG';
     }
   }
-} 
+}

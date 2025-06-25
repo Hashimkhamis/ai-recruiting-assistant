@@ -97,6 +97,7 @@ class _ProjectViewState extends State<ProjectView> {
                   return const Center(child: Text("Keine Projekte vorhanden"));
                 } else {
                   final projects = snapshot.data!;
+                  print('Projects length: ${projects.length}'); // Debug-Ausgabe
                   if (isMobile) {
                     return ListView.builder(
                       itemCount: projects.length,

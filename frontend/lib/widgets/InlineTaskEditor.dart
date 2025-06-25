@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/task.dart';
 import '../services/task_service.dart';
+import '../core/components/ui_constants.dart';
 
 class InlineTaskEditor extends StatefulWidget {
   final Task task;
@@ -96,10 +97,10 @@ class _InlineTaskEditorState extends State<InlineTaskEditor> {
 
   @override
   Widget build(BuildContext context) {
-    return KeyboardListener(
+    return RawKeyboardListener(
       focusNode: FocusNode(),
-      onKeyEvent: (event) {
-        if (event is KeyDownEvent) {
+      onKey: (event) {
+        if (event is RawKeyDownEvent) {
           if (event.logicalKey == LogicalKeyboardKey.enter && !_isLoading) {
             _saveTask();
           } else if (event.logicalKey == LogicalKeyboardKey.escape && !_isLoading) {
@@ -116,7 +117,7 @@ class _InlineTaskEditorState extends State<InlineTaskEditor> {
           border: Border.all(color: Colors.blue.shade200, width: 2),
           boxShadow: [
             BoxShadow(
-              color: Colors.blue.withAlpha(25),
+              color: Colors.blue.withOpacity(0.1),
               blurRadius: 8,
               offset: const Offset(0, 2),
             )
@@ -187,10 +188,9 @@ class _InlineTaskEditorState extends State<InlineTaskEditor> {
                       fillColor: Colors.white,
                     ),
                     items: const [
-                      DropdownMenuItem(value: 'DRINGEND_WICHTIG', child: Text('Dringend & Wichtig')),
-                      DropdownMenuItem(value: 'DRINGEND_NICHT_WICHTIG', child: Text('Dringend & Nicht wichtig')),
-                      DropdownMenuItem(value: 'NICHT_DRINGEND_WICHTIG', child: Text('Nicht dringend & Wichtig')),
-                      DropdownMenuItem(value: 'NICHT_DRINGEND_NICHT_WICHTIG', child: Text('Nicht dringend & Nicht wichtig')),
+                      DropdownMenuItem(value: 'LOW', child: Text('Niedrig')),
+                      DropdownMenuItem(value: 'MEDIUM', child: Text('Mittel')),
+                      DropdownMenuItem(value: 'HIGH', child: Text('Hoch')),
                     ],
                     onChanged: (value) => setState(() => _priority = value!),
                   ),
@@ -274,16 +274,5 @@ class _InlineTaskEditorState extends State<InlineTaskEditor> {
       ),
     );
   }
-
-  String mapPriority(String? value) {
-    switch (value) {
-      case 'DRINGEND_WICHTIG':
-      case 'DRINGEND_NICHT_WICHTIG':
-      case 'NICHT_DRINGEND_WICHTIG':
-      case 'NICHT_DRINGEND_NICHT_WICHTIG':
-        return value!;
-      default:
-        return 'NICHT_DRINGEND_NICHT_WICHTIG';
-    }
-  }
 }
+

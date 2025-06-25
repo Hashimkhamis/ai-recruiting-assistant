@@ -18,29 +18,31 @@ class ProjectCard extends StatelessWidget {
       child: Card(
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(UIConstants.borderRadius),
-          side: const BorderSide(color: Colors.grey, width: 0.5),
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: Colors.grey, width: 1),
         ),
-        color: UIConstants.backgroundCard,
+        color: Colors.white,
         child: Padding(
-          padding: const EdgeInsets.all(UIConstants.padding),
+          padding: const EdgeInsets.all(16.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 project.title,
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
               ),
               const SizedBox(height: 8),
               Text(
                 project.description,
+                style: const TextStyle(fontSize: 16),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
-              const Spacer(),
+              const SizedBox(height: 32),
               Text(
                 'Von ${dateFormat.format(project.startDate)} bis ${dateFormat.format(project.endDate)}',
-                style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                style: const TextStyle(color: Colors.grey, fontSize: 14),
               ),
             ],
           ),
