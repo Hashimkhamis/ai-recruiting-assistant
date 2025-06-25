@@ -78,4 +78,13 @@ public class ProjectController {
             throw e;
         }
     }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<ProjectDto> updateProject(@PathVariable Long id, @Valid @RequestBody ProjectDto projectDto) {
+        if (projectDto.getId() == null) {
+            projectDto.setId(id);
+        }
+        ProjectDto updated = projectService.updateProject(projectDto);
+        return ResponseEntity.ok(updated);
+    }
 }

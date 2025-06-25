@@ -81,6 +81,17 @@ class HabitService {
     }
   }
 
+  Future<void> activateHabit(int id) async {
+    final response = await http.post(
+      Uri.parse('$baseUrl/$id/activate'),
+      headers: _headers,
+    );
+
+    if (response.statusCode != 200) {
+      throw Exception('Failed to activate habit. Status code: ${response.statusCode}');
+    }
+  }
+
   Future<void> completeHabitForDate(int id, DateTime date) async {
     final dateString = '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
     

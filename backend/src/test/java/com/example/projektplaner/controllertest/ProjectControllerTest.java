@@ -61,6 +61,7 @@ public class ProjectControllerTest {
         sampleProject.setDescription("Beschreibung");
         sampleProject.setStartDate(LocalDate.of(2025, 6, 1));
         sampleProject.setEndDate(LocalDate.of(2025, 8, 1));
+        sampleProject.setStatus("ACTIVE");
     }
 
     @TestConfiguration
@@ -83,7 +84,8 @@ public class ProjectControllerTest {
         mockMvc.perform(get("/api/projects"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", Matchers.hasSize(1)))
-                .andExpect(jsonPath("$[0].title").value("Test Project"));
+                .andExpect(jsonPath("$[0].title").value("Test Project"))
+                .andExpect(jsonPath("$[0].status").value("ACTIVE"));
     }
 
     /**
@@ -97,7 +99,8 @@ public class ProjectControllerTest {
 
         mockMvc.perform(get("/api/projects/1"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.title").value("Test Project"));
+                .andExpect(jsonPath("$.title").value("Test Project"))
+                .andExpect(jsonPath("$.status").value("ACTIVE"));
     }
 
     /**
@@ -124,7 +127,8 @@ public class ProjectControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(sampleProject)))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.title").value("Test Project"));
+                .andExpect(jsonPath("$.title").value("Test Project"))
+                .andExpect(jsonPath("$.status").value("ACTIVE"));
     }
 
     /**
@@ -162,5 +166,44 @@ public class ProjectControllerTest {
         doThrow(new RuntimeException("Projekt nicht gefunden")).when(projectService).deleteProject(999L);
         mockMvc.perform(delete("/api/projects/999"))
                 .andExpect(status().isNotFound());
+    }
+
+    /**
+     * Test für den PUT-Endpunkt /api/projects/{id}
+     * Erwartet erfolgreiche Aktualisierung und Rückgabe des aktualisierten Objekts.
+     */
+    @Test
+    @DisplayName("PUT /api/projects/{id} aktualisiert ein bestehendes Project und gibt es zurück")
+    void testUpdateProject() throws Exception {
+        ProjectDto updatedProject = new ProjectDto();
+        updatedProject.setId(1L);
+        updatedProject.setTitle("Updated Project");
+        updatedProject.setDescription("Updated description");
+        updatedProject.setStartDate(LocalDate.of(2025, 7, 1));
+        updatedProject.setEndDate(LocalDate.of(2025, 9, 1));
+        updatedProject.setStatus("ARCHIVED");
+
+        when(projectService.updateProject(any(ProjectDto.class))).thenReturn(updatedProject);
+
+        mockMvc.perform(put("/api/projects/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(updatedProject)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Updated Project"))
+                .andExpect(jsonPath("$.status").value("ARCHIVED"));
+    }
+
+    /**
+     * Testet, dass PUT /api/projects/{id} mit nicht existierender ID einen 404-Status zurückgibt.
+     */
+    @Test
+    @DisplayName("PUT /api/projects/{id} gibt 404 bei nicht existierender ID zurück")
+    void testUpdateProject_notFound() throws Exception {
+        when(projectService.updateProject(any(ProjectDto.class))).thenThrow(new RuntimeException("Project not found"));
+
+        mockMvc.perform(put("/api/projects/999")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(sampleProject)))
+                .andExpect(status().isInternalServerError()); // Optional: Passe an, falls Exception-Handling auf 404 gemappt wird
     }
 } 

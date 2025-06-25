@@ -1,6 +1,8 @@
 // lib/views/calendar_view.dart
 
 import 'dart:async';
+import 'dart:ui';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -88,6 +90,19 @@ class _CalendarViewPageState extends State<CalendarViewPage> {
     });
   }
 
+
+  @override
+  void didUpdateWidget(covariant CalendarViewPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Wenn einer der Filter sich ändert, lade die Termine neu
+    if (widget.selectedProjectIds != oldWidget.selectedProjectIds ||
+        widget.selectedStatuses   != oldWidget.selectedStatuses   ||
+        widget.selectedPriorities != oldWidget.selectedPriorities ||
+        widget.showGoogle         != oldWidget.showGoogle) {
+      _loadAppointments();
+    }
+  }
+
   Future<void> _loadAll() async {
     // Projekte laden
     if (widget.projects != null) {
@@ -99,17 +114,19 @@ class _CalendarViewPageState extends State<CalendarViewPage> {
   }
 
   Future<void> _loadAppointments() async {
-    _tasks = await TaskService(widget.token).fetchTasks();
-    final source = <Appointment>[];
+    // fetch all tasks
+    final allTasks = await TaskService(widget.token).fetchTasks();
 
     // Tasks → Termine
-    for (final t in _tasks) {
+    final source = <Appointment>[];
+    final filteredTasks = <Task>[];
+
+    for (final t in allTasks) {
       final pid = t.project?.id; // Handle nullable project
       
       // Enhanced filtering with null safety
       if (widget.selectedProjectIds?.isNotEmpty == true &&
-          pid != null &&
-          !widget.selectedProjectIds!.contains(pid)) {
+          (pid == null || !widget.selectedProjectIds!.contains(pid))) {
         continue;
       }
       if (widget.selectedStatuses?.isNotEmpty == true &&
@@ -130,14 +147,17 @@ class _CalendarViewPageState extends State<CalendarViewPage> {
                 id: pid,
                 title: 'Unknown Project',
                 description: '',
+                status: 'Aktiv',
                 startDate: DateTime.now(),
                 endDate: DateTime.now(),
                 color: AppColors.primary,
               );
             })
           : Project(
+              id: -1,
               title: 'Personal Task', 
-              description: '', 
+              description: '',
+              status: 'Aktiv',
               startDate: DateTime.now(), 
               endDate: DateTime.now(),
               color: AppColors.primary
@@ -149,13 +169,37 @@ class _CalendarViewPageState extends State<CalendarViewPage> {
         endTime: DateTime(d.year, d.month, d.day, 10, 0),
         subject: t.title,
         color: proj.color,
-        notes: 'Projekt: ${proj.title}\nStatus: ${t.status}\nPriorität: ${t.priorityString ?? 'Keine'}',
+        notes: 'Projekt: ${proj.title}\nStatus: ${t.status}\nPriorität: ${t.priorityString}',
       ));
+      filteredTasks.add(t);
     }
 
-    // TODO: Google-Events hinzufügen, wenn widget.showGoogle == true
+    if (widget.showGoogle && _currentAccount != null) {
+      final authHeaders = await _currentAccount!.authHeaders;
+      final client = GoogleHttpClient(authHeaders);
+      final api = calendar_api.CalendarApi(client);
+      final events = await api.events.list('primary');
+      
+      for (final e in events.items ?? []) {
+        final start = e.start?.dateTime ?? e.start?.date;
+        final end = e.end?.dateTime ?? e.end?.date;
+        if (start != null && end != null) {
+          source.add(Appointment(
+            startTime: start,
+            endTime: end,
+            subject: e.summary ?? 'Ohne Titel',
+            color: Colors.redAccent,
+            notes: e.description,
+            isAllDay: e.start?.date != null,
+          ));
+        }
+      }
+    }
 
-    setState(() => _appointments = source);
+    setState(() {
+      _tasks = filteredTasks;
+      _appointments = source;
+    });
   }
 
   void _initializeGoogle() {
@@ -164,7 +208,8 @@ class _CalendarViewPageState extends State<CalendarViewPage> {
       // clientId für Web falls nötig:
       // clientId: 'YOUR_CLIENT_ID.apps.googleusercontent.com',
     );
-    _googleSignIn!.onCurrentUserChanged
+    _googleSignIn!
+        .onCurrentUserChanged
         .listen((acc) => setState(() => _currentAccount = acc));
     _googleSignIn!.signInSilently();
   }
@@ -191,267 +236,138 @@ class _CalendarViewPageState extends State<CalendarViewPage> {
     return InkWell(
       onTap: () => setState(() {
         _current = view;
-        _controller.view = {
-          MyView.day: CalendarView.day,
-          MyView.week: CalendarView.week,
-          MyView.month: CalendarView.month,
-          MyView.year: CalendarView.month,
-        }[view]!;
+        switch (_current) {
+          case MyView.day: _controller.view = CalendarView.day; break;
+          case MyView.week: _controller.view = CalendarView.week; break;
+          case MyView.month: _controller.view = CalendarView.month; break;
+          case MyView.year: _controller.view = CalendarView.schedule; break;
+        }
       }),
-      child: Container(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: sel ? Colors.grey.shade100 : Colors.transparent,
+          color: sel ? AppColors.primary : Colors.transparent,
           borderRadius: BorderRadius.circular(6),
         ),
         child: Text(
           label,
           style: TextStyle(
-            fontSize: 14,
-            fontWeight: sel ? FontWeight.w600 : FontWeight.normal,
-            color: sel ? Colors.black87 : Colors.grey.shade700,
+            color: sel ? Colors.white : Colors.black87,
+            fontWeight: sel ? FontWeight.bold : FontWeight.normal,
           ),
         ),
       ),
     );
   }
 
-  SfCalendar _buildCalendar() => SfCalendar(
-    backgroundColor: Colors.white,
-    controller: _controller,
-    dataSource: MeetingDataSource(_appointments),
-    headerHeight: 50,
-    headerStyle: const CalendarHeaderStyle(
-      backgroundColor: Colors.transparent,
-      textAlign: TextAlign.center,
-      textStyle: TextStyle(
-        fontSize: 16,
-        fontWeight: FontWeight.w600,
-        color: Colors.black87,
-      ),
-    ),
-    viewHeaderStyle: ViewHeaderStyle(
-      backgroundColor: Colors.grey.shade50,
-      dayTextStyle: TextStyle(
-        fontSize: 12,
-        fontWeight: FontWeight.w500,
-        color: Colors.grey.shade700,
-      ),
-    ),
-    showNavigationArrow: false,
-    showDatePickerButton: false,
-    showWeekNumber: false,
-    allowDragAndDrop: false,
-    allowAppointmentResize: false,
-    cellBorderColor: Colors.grey.shade200,
-    todayHighlightColor: Colors.blue,
-    selectionDecoration: BoxDecoration(
-      color: Colors.transparent,
-      border: Border.all(color: Colors.blue, width: 2),
-      borderRadius: BorderRadius.circular(4),
-    ),
-    // Volle Wochentagsnamen automatisch übernimmt Syncfusion hier leider nicht.
-    monthViewSettings: const MonthViewSettings(
-      showTrailingAndLeadingDates: false, // keine anderen Monate
-      showAgenda: false,
-      appointmentDisplayMode: MonthAppointmentDisplayMode.none,
-      monthCellStyle: MonthCellStyle(
-        textStyle: TextStyle(fontSize: 14, color: Colors.black87),
-        trailingDatesTextStyle:
-        TextStyle(fontSize: 14, color: Colors.transparent),
-        leadingDatesTextStyle:
-        TextStyle(fontSize: 14, color: Colors.transparent),
-      ),
-    ),
-    monthCellBuilder: _monthCellBuilder,
-    appointmentBuilder: _appointmentBuilder,
-    timeSlotViewSettings: const TimeSlotViewSettings(
-      startHour: 6,
-      endHour: 22,
-      timeIntervalHeight: 60,
-      timeFormat: 'h a',
-      timeRulerSize: 50,
-    ),
-    onViewChanged: (details) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _visibleDates = details.visibleDates;
-        _focused = _visibleDates[_visibleDates.length ~/ 2];
-        setState(() {});
-      });
-    },
-    onTap: _onCalendarTap,
-  );
+  void onVisibleDatesChanged(VisibleDatesChangedDetails details) {
+    _visibleDates = details.visibleDates;
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F7),
-      body: Column(
-        children: [
-          // ─── Custom AppBar ─────────────────────────────────────
-          Container(
-            height: 56,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
-                  blurRadius: 1,
-                  offset: const Offset(0, 1),
-                ),
-              ],
+      appBar: AppBar(
+        title: const Text('Kalender'),
+        elevation: 0,
+        backgroundColor: Colors.white,
+        foregroundColor: Colors.black87,
+        actions: [
+          _buildViewToggle(),
+          const SizedBox(width: 16),
+          if (_currentAccount == null)
+            ElevatedButton.icon(
+              onPressed: () => _googleSignIn?.signIn(),
+              icon: const Icon(Icons.login),
+              label: const Text('Login mit Google'),
+            )
+          else
+            ElevatedButton.icon(
+              onPressed: () => _googleSignIn?.signOut(),
+              icon: const Icon(Icons.logout),
+              label: const Text('Logout'),
             ),
-            child: Row(
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.chevron_left),
-                  onPressed: () => _controller.backward!(),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.chevron_right),
-                  onPressed: () => _controller.forward!(),
-                ),
-                const SizedBox(width: 16),
-                Text(
-                  DateFormat('MMMM, yyyy').format(_focused),
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const Spacer(),
-                _buildViewToggle(),
-                const SizedBox(width: 16),
-                // Cloud-Button statt "Today"
-                IconButton(
-                  icon: Icon(
-                    widget.showGoogle
-                        ? Icons.cloud_done
-                        : Icons.cloud_off,
-                    color: Colors.black87,
-                  ),
-                  tooltip: widget.showGoogle
-                      ? 'Google-Termine ausblenden'
-                      : 'Google-Termine einblenden',
-                  onPressed: widget.onShowGoogleChanged != null
-                      ? () => widget.onShowGoogleChanged!(
-                      !widget.showGoogle)
-                      : null,
-                ),
-                const SizedBox(width: 16),
-              ],
-            ),
-          ),
-
-          // ─── Calendar Container ────────────────────────────────
-          Expanded(
-            child: Container(
-              margin: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 10,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: _buildCalendar(),
-              ),
-            ),
-          ),
+          const SizedBox(width: 16),
         ],
+      ),
+      body: SfCalendar(
+        controller: _controller,
+        dataSource: _AppointmentDataSource(_appointments),
+        view: _current == MyView.day ? CalendarView.day :
+              _current == MyView.week ? CalendarView.week :
+              CalendarView.month,
+        onVisibleDatesChanged: onVisibleDatesChanged,
+        monthCellBuilder: _monthCellBuilder,
+        appointmentBuilder: _appointmentBuilder,
+        // ... (weitere Kalender-Einstellungen)
       ),
     );
   }
 
-  //─────────────────────── monthCellBuilder ─────────────────────────
-  Widget _monthCellBuilder(
-      BuildContext ctx, MonthCellDetails details) {
-    final date = details.date;
-    final dayTasks = _tasks.where((t) {
-      final d = t.dueDate;
-      return d.year == date.year &&
-          d.month == date.month &&
-          d.day == date.day;
-    }).toList();
-
-    final isOutside = date.month != _focused.month;
-    final isToday = date.year == DateTime.now().year &&
-        date.month == DateTime.now().month &&
-        date.day == DateTime.now().day;
+  Widget _monthCellBuilder(BuildContext context, MonthCellDetails details) {
+    // Extrahiere Aufgaben für diesen Tag.
+    final daily = _tasks
+        .where((t) =>
+            t.dueDate != null &&
+            t.dueDate!.year == details.date.year &&
+            t.dueDate!.month == details.date.month &&
+            t.dueDate!.day == details.date.day)
+        .toList();
 
     return Container(
       decoration: BoxDecoration(
-        color: isOutside ? Colors.grey.shade50 : Colors.white,
-        border: Border.all(color: Colors.grey.shade200, width: 0.5),
+        border: Border(
+          top: BorderSide(color: Colors.grey.shade200),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Datum
           Padding(
-            padding: const EdgeInsets.all(6),
+            padding: const EdgeInsets.all(4.0),
             child: Text(
-              date.day.toString(),
+              '${details.date.day}',
               style: TextStyle(
-                fontSize: 14,
-                fontWeight:
-                isToday ? FontWeight.bold : FontWeight.normal,
-                color: isOutside ? Colors.grey : Colors.black87,
-              ),
+                  fontWeight: details.date.month == _focused.month
+                      ? FontWeight.bold
+                      : FontWeight.normal,
+                  color: details.date.month == _focused.month
+                      ? Colors.black87
+                      : Colors.grey),
             ),
           ),
-          // Bis zu 2 Tasks, lila mit Pfeil
-          ...dayTasks.take(2).map((t) {
-            return GestureDetector(
-              onTap: () => _showTaskDialog(t),
-              child: Container(
-                margin: const EdgeInsets.symmetric(
-                    horizontal: 4, vertical: 2),
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 6, vertical: 4),
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: Colors.purple.shade600,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        t.title,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+          if (daily.isNotEmpty)
+            Expanded(
+              child: ListView.builder(
+                itemCount: daily.length,
+                itemBuilder: (context, index) {
+                  final task = daily[index];
+                  final proj = _projects.firstWhere(
+                      (p) => p.id == task.project?.id,
+                      orElse: () => Project(
+                          id: -1,
+                          title: 'Unknown',
+                          description: '',
+                          status: 'Aktiv',
+                          startDate: DateTime.now(),
+                          endDate: DateTime.now(),
+                          color: Colors.grey));
+                  return Container(
+                    margin:
+                        const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: proj.color.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(4),
                     ),
-                    const Icon(
-                      Icons.chevron_right,
-                      size: 12,
-                      color: Colors.white70,
+                    child: Text(
+                      task.title,
+                      style: const TextStyle(fontSize: 10),
+                      overflow: TextOverflow.ellipsis,
                     ),
-                  ],
-                ),
-              ),
-            );
-          }),
-          if (dayTasks.length > 2)
-            Padding(
-              padding: const EdgeInsets.only(left: 4, top: 2),
-              child: Text(
-                '+${dayTasks.length - 2} more',
-                style: TextStyle(
-                    fontSize: 10, color: Colors.grey.shade600),
+                  );
+                },
               ),
             ),
         ],
@@ -459,93 +375,72 @@ class _CalendarViewPageState extends State<CalendarViewPage> {
     );
   }
 
-  //─────────────────────── appointmentBuilder ────────────────────────
   Widget _appointmentBuilder(
-      BuildContext context, CalendarAppointmentDetails details) {
-    final a = details.appointments.first as Appointment;
-    return GestureDetector(
-      onTap: () => _showTaskDialog(_tasks.firstWhere(
-              (t) => t.id == a.id,
-          orElse: () => Task.fromJson({}))),
-      child: Container(
-        decoration: BoxDecoration(
-          color: a.color.withOpacity(0.9),
-          borderRadius: BorderRadius.circular(4),
-        ),
-        padding: const EdgeInsets.all(4),
-        child: Text(
-          a.subject,
-          style: const TextStyle(
-            fontSize: 12,
-            color: Colors.white,
-            fontWeight: FontWeight.w600,
+    BuildContext context,
+    CalendarAppointmentDetails details,
+  ) {
+    final appointment = details.appointments.first as Appointment;
+    final isGoogle = appointment.notes?.contains('google.com') ?? false;
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(8),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 5.0, sigmaY: 5.0),
+        child: Container(
+          decoration: BoxDecoration(
+            color: appointment.color.withOpacity(0.7),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: appointment.color,
+              width: 1,
+            ),
           ),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  appointment.subject,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                    fontSize: 14,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                if (appointment.notes != null && appointment.notes!.isNotEmpty)
+                  Text(
+                    appointment.notes!,
+                    style: TextStyle(
+                      color: Colors.white.withOpacity(0.8),
+                      fontSize: 12,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                if (isGoogle)
+                  const Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Icon(
+                        Icons.g_translate,
+                        color: Colors.white,
+                        size: 16,
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
-    );
-  }
-
-  void _onCalendarTap(CalendarTapDetails details) {
-    if (details.targetElement == CalendarElement.appointment &&
-        details.appointments != null &&
-        details.appointments!.isNotEmpty) {
-      final a = details.appointments!.first as Appointment;
-      final task = _tasks.firstWhere((t) => t.id == a.id,
-          orElse: () => Task.fromJson({}));
-      _showTaskDialog(task);
-    }
-  }
-
-  //─────────────────────── Task-Details Dialog ──────────────────────
-  void _showTaskDialog(Task t) {
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: Text(t.title,
-            style:
-            const TextStyle(fontWeight: FontWeight.bold)),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _detailRow(Icons.description, t.description),
-            const SizedBox(height: 8),
-            _detailRow(Icons.calendar_today,
-                DateFormat.yMMMMd().format(t.dueDate)),
-            const SizedBox(height: 8),
-            _detailRow(Icons.work, t.project.title),
-            const SizedBox(height: 8),
-            _detailRow(Icons.check_circle, t.status),
-            const SizedBox(height: 8),
-            _detailRow(Icons.flag, t.priority),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _detailRow(IconData icon, String text) {
-    return Row(
-      children: [
-        Icon(icon, size: 20, color: Colors.grey.shade600),
-        const SizedBox(width: 8),
-        Expanded(child: Text(text)),
-      ],
     );
   }
 }
 
-/// DataSource für SfCalendar
-class MeetingDataSource extends CalendarDataSource {
-  MeetingDataSource(List<Appointment> source) {
+class _AppointmentDataSource extends CalendarDataSource {
+  _AppointmentDataSource(List<Appointment> source) {
     appointments = source;
   }
 }

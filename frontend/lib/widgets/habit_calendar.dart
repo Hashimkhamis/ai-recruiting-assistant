@@ -50,9 +50,46 @@ class _HabitCalendarState extends State<HabitCalendar> {
     return date.weekday == DateTime.monday;
   }
 
+  DateTime _getMondayOfWeek(DateTime date) {
+    return date.subtract(Duration(days: date.weekday - DateTime.monday));
+  }
+
+  bool _isWeekCompleted(DateTime date) {
+    if (widget.frequency.toLowerCase() != 'weekly') return false;
+    final mondayOfWeek = _getMondayOfWeek(date);
+    return _completedDays.any((d) => DateUtils.isSameDay(_getMondayOfWeek(d), mondayOfWeek));
+  }
+
+  DateTime? _getClickedDayOfWeek(DateTime date) {
+    if (widget.frequency.toLowerCase() != 'weekly') return null;
+    final mondayOfWeek = _getMondayOfWeek(date);
+    final weekCompleted = _isWeekCompleted(date);
+    if (!weekCompleted) return null;
+    
+    // Find which day of this week was actually clicked
+    return _completedDays.firstWhere(
+      (d) => DateUtils.isSameDay(_getMondayOfWeek(d), mondayOfWeek),
+      orElse: () => mondayOfWeek,
+    );
+  }
+
+  bool _isClickedDay(DateTime date) {
+    final clickedDay = _getClickedDayOfWeek(date);
+    return clickedDay != null && DateUtils.isSameDay(date, clickedDay);
+  }
+
   bool _isClickable(DateTime date) {
     if (widget.frequency.toLowerCase() == 'weekly') {
-      return _isMonday(date);
+      // For weekly habits, any day is clickable, but if the week is already completed, only the completed day is clickable
+      final mondayOfWeek = _getMondayOfWeek(date);
+      final weekCompleted = _isWeekCompleted(date);
+      if (weekCompleted) {
+        // If week is completed, only the completed day is clickable
+        final clickedDay = _getClickedDayOfWeek(date);
+        return clickedDay != null && DateUtils.isSameDay(date, clickedDay);
+      }
+      // If week is not completed, any day is clickable
+      return true;
     }
     return true;
   }
@@ -66,14 +103,30 @@ class _HabitCalendarState extends State<HabitCalendar> {
 
     try {
       final habitService = HabitService(widget.token);
-      final isCompleted = _completedDays.any((d) => DateUtils.isSameDay(d, date));
+      
+      if (widget.frequency.toLowerCase() == 'weekly') {
+        // For weekly habits, check if any day of this week is completed
+        final mondayOfWeek = _getMondayOfWeek(date);
+        final isCompleted = _completedDays.any((d) => DateUtils.isSameDay(_getMondayOfWeek(d), mondayOfWeek));
 
-      if (isCompleted) {
-        await habitService.removeHabitCompletionForDate(widget.habitId, date);
-        _completedDays.removeWhere((d) => DateUtils.isSameDay(d, date));
+        if (isCompleted) {
+          await habitService.removeHabitCompletionForDate(widget.habitId, date);
+          _completedDays.removeWhere((d) => DateUtils.isSameDay(_getMondayOfWeek(d), mondayOfWeek));
+        } else {
+          await habitService.completeHabitForDate(widget.habitId, date);
+          _completedDays.add(date);
+        }
       } else {
-        await habitService.completeHabitForDate(widget.habitId, date);
-        _completedDays.add(date);
+        // For daily habits, work with the actual date
+        final isCompleted = _completedDays.any((d) => DateUtils.isSameDay(d, date));
+
+        if (isCompleted) {
+          await habitService.removeHabitCompletionForDate(widget.habitId, date);
+          _completedDays.removeWhere((d) => DateUtils.isSameDay(d, date));
+        } else {
+          await habitService.completeHabitForDate(widget.habitId, date);
+          _completedDays.add(date);
+        }
       }
 
       widget.onCompletionChanged?.call(date);
@@ -133,6 +186,8 @@ class _HabitCalendarState extends State<HabitCalendar> {
       final isToday = DateUtils.isSameDay(date, DateTime.now());
       final isClickable = _isClickable(date);
       final isMonday = _isMonday(date);
+      final isWeekCompleted = _isWeekCompleted(date);
+      final isClickedDay = _isClickedDay(date);
 
       dayCells.add(
         GestureDetector(
@@ -140,7 +195,7 @@ class _HabitCalendarState extends State<HabitCalendar> {
           child: Container(
             margin: const EdgeInsets.all(1.5),
             decoration: BoxDecoration(
-              color: _getDayColor(isCompleted, isToday, isClickable, isMonday),
+              color: _getDayColor(isCompleted, isToday, isClickable, isMonday, isWeekCompleted, isClickedDay),
               borderRadius: BorderRadius.circular(8),
               border: isToday ? Border.all(color: const Color(0xFF6A5AE0), width: 2) : null,
             ),
@@ -204,14 +259,19 @@ class _HabitCalendarState extends State<HabitCalendar> {
     );
   }
 
-  Color _getDayColor(bool isCompleted, bool isToday, bool isClickable, bool isMonday) {
+  Color _getDayColor(bool isCompleted, bool isToday, bool isClickable, bool isMonday, bool isWeekCompleted, bool isClickedDay) {
     if (isCompleted) {
       return const Color(0xFF6A5AE0);
     }
     if (isToday) {
       return const Color(0xFF6A5AE0).withValues(alpha: 0.1);
     }
-    if (widget.frequency.toLowerCase() == 'weekly' && isMonday) {
+    if (widget.frequency.toLowerCase() == 'weekly' && isWeekCompleted && !isCompleted) {
+      // If week is completed but this day is not the completed one, show as locked
+      return Colors.grey.shade200;
+    }
+    if (widget.frequency.toLowerCase() == 'weekly' && isClickedDay && !isCompleted) {
+      // Highlight the clicked day for weekly habits (but not if it's completed)
       return Colors.grey.shade100;
     }
     if (!isClickable) {

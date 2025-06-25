@@ -3,7 +3,7 @@ import '../../widgets/modern_project_dialog.dart';
 import '../../views/calendar_view.dart';
 import 'left_sidebar.dart';
 import 'right_sidebar.dart';
-import 'right_sidebar_calendar.dart';
+import 'package:frontend/core/components/right_sidebar_calendar.dart';
 import 'ui_constants.dart';
 import '../config/responsive_config.dart';
 import '../../views/project_view.dart';

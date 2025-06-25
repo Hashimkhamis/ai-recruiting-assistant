@@ -114,7 +114,36 @@ class Task {
     return copyWith(subtasks: updatedSubtasks);
   }
 
-  factory Task.fromJson(Map<String, dynamic> json) => _$TaskFromJson(json);
+  factory Task.fromJson(Map<String, dynamic> json) {
+    // Defensive fromJson logic from teammate's branch
+    final assigneesList = (json['assignees'] as List<dynamic>?)
+        ?.map((e) => Member.fromJson(e as Map<String, dynamic>))
+        .toList() ??
+        [];
+    return Task(
+      id: json['id'],
+      title: json['title'] ?? '',
+      description: json['description'] ?? '',
+      status: json['status'] ?? 'TODO',
+      priority: _priorityFromJson(json['priority']),
+      dueDate: DateTime.tryParse(json['dueDate'] ?? '') ?? DateTime.now(),
+      project: json['project'] != null
+          ? Project.fromJson(json['project'])
+          : Project(
+        id: -1,
+        title: 'Unbekannt',
+        description: '',
+        status: 'Aktiv',
+        startDate: DateTime.now(),
+        endDate: DateTime.now(),
+      ),
+      subtasks: (json['subtasks'] as List<dynamic>?)
+          ?.map((e) => Subtask.fromJson(e))
+          .toList() ?? [],
+      owner: (json['owner'] != null && json['owner'] is Map<String, dynamic>) ? Member.fromJson(json['owner']) : null,
+      assignees: assigneesList,
+    );
+  }
   Map<String, dynamic> toJson() => _$TaskToJson(this);
 
   Task copyWith({

@@ -8,6 +8,7 @@ import com.example.projektplaner.entities.Project;
 import com.example.projektplaner.entities.Task;
 import com.example.projektplaner.entities.User;
 import com.example.projektplaner.entities.Role;
+import com.example.projektplaner.entities.ProjectStatus;
 import com.example.projektplaner.repository.ProjectRepository;
 import com.example.projektplaner.repository.UserRepository;
 import com.example.projektplaner.exception.CustomExceptions.*;
@@ -93,6 +94,25 @@ public class ProjectService {
         projectRepository.deleteById(id);
     }
 
+    public ProjectDto updateProject(ProjectDto dto) {
+        if (dto.getId() == null) throw new RuntimeException("Project ID required");
+        Project project = projectRepository.findById(dto.getId())
+                .orElseThrow(() -> new RuntimeException("Project not found"));
+        project.setTitle(dto.getTitle());
+        project.setDescription(dto.getDescription());
+        project.setStartDate(dto.getStartDate());
+        project.setEndDate(dto.getEndDate());
+        if (dto.getStatus() != null) {
+            try {
+                project.setStatus(ProjectStatus.valueOf(dto.getStatus()));
+            } catch (IllegalArgumentException e) {
+                project.setStatus(ProjectStatus.ACTIVE);
+            }
+        }
+        Project saved = projectRepository.save(project);
+        return convertToDto(saved);
+    }
+
     private ProjectDto convertToDto(Project project) {
         ProjectDto dto = new ProjectDto();
         dto.setId(project.getId());
@@ -100,6 +120,11 @@ public class ProjectService {
         dto.setDescription(project.getDescription());
         dto.setStartDate(project.getStartDate());
         dto.setEndDate(project.getEndDate());
+        if (project.getStatus() != null) {
+            dto.setStatus(project.getStatus().name());
+        } else {
+            dto.setStatus(ProjectStatus.ACTIVE.name());
+        }
 
         if (project.getTasks() != null) {
             dto.setTasks(project.getTasks().stream()
@@ -125,6 +150,15 @@ public class ProjectService {
         project.setDescription(dto.getDescription());
         project.setStartDate(dto.getStartDate());
         project.setEndDate(dto.getEndDate());
+        if (dto.getStatus() != null) {
+            try {
+                project.setStatus(ProjectStatus.valueOf(dto.getStatus()));
+            } catch (IllegalArgumentException e) {
+                project.setStatus(ProjectStatus.ACTIVE);
+            }
+        } else {
+            project.setStatus(ProjectStatus.ACTIVE);
+        }
         return project;
     }
 

@@ -8,7 +8,7 @@ void main() {
     late Project dummyProject;
 
     setUp(() {
-      dummyProject = Project(id: 1, title: 'Test', description: '', startDate: DateTime.now(), endDate: DateTime.now());
+      dummyProject = Project(id: 1, title: 'Test', description: '', status: 'Aktiv', startDate: DateTime.now(), endDate: DateTime.now());
     });
 
     testWidgets('zeigt Validierungsfehler, wenn Felder leer sind', (WidgetTester tester) async {

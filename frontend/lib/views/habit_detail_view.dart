@@ -198,9 +198,9 @@ class _HabitDetailViewState extends State<HabitDetailView> {
           const SizedBox(height: 16),
           Row(
             children: [
-              const Chip(
-                label: Text('Active'),
-                backgroundColor: Colors.greenAccent,
+              Chip(
+                label: Text(habit.active ? 'Active' : 'Inactive'),
+                backgroundColor: habit.active ? Colors.greenAccent : Colors.grey,
               ),
               const Spacer(),
               OutlinedButton(
@@ -327,6 +327,7 @@ class _HabitDetailViewState extends State<HabitDetailView> {
 class EditHabitDialog extends StatefulWidget {
   final String token;
   final Habit habit;
+
   const EditHabitDialog({super.key, required this.token, required this.habit});
 
   @override

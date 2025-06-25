@@ -33,6 +33,7 @@ public class HabitDto {
     // Friends' completion tracking system - preserved
     private String frequency; // "daily" or "weekly"
     private List<LocalDate> completionDates;
+    private boolean active = true; // Whether the habit is active or archived
     
     /**
      * Helper method to check if habit can be completed today

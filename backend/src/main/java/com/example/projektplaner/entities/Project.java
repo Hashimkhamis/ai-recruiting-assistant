@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.*;
 import lombok.Data;
+import com.example.projektplaner.entities.ProjectStatus;
 
 /**
  * Die Klasse repräsentiert ein Projekt, das Aufgaben, Benutzer (über Member) und einen zugehörigen Bericht enthalten kann.
@@ -55,6 +56,9 @@ public class Project {
     @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Member> members;
 
+    @Enumerated(EnumType.STRING)
+    private ProjectStatus status = ProjectStatus.ACTIVE;
+
     public Project(String title, String description, LocalDate startDate, LocalDate endDate) {
         this.title = title;
         this.description = description;
@@ -63,6 +67,7 @@ public class Project {
         this.stage = ProjectStage.ACTIVE; // Default to ACTIVE
         this.tasks = new ArrayList<>();
         this.members = new ArrayList<>();
+        this.status = ProjectStatus.ACTIVE;
     }
 
     public Project() {
@@ -70,6 +75,7 @@ public class Project {
         this.stage = ProjectStage.ACTIVE; // Default to ACTIVE
         this.tasks = new ArrayList<>();
         this.members = new ArrayList<>();
+        this.status = ProjectStatus.ACTIVE;
     }
 
     /**

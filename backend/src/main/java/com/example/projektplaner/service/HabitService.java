@@ -122,9 +122,19 @@ public class HabitService {
         // Update our streak tracking
         habit.completeHabit();
         habit.recalculateStreak();
+        habit.setActive(false);
         
         Habit savedHabit = habitRepository.save(habit);
         return convertToDto(savedHabit);
+    }
+
+    @Transactional
+    public void activateHabit(Long habitId, String username) {
+        Habit habit = habitRepository.findById(habitId)
+                .orElseThrow(() -> new RuntimeException("Habit not found"));
+        // Mark the habit as active again
+        habit.setActive(true);
+        habitRepository.save(habit);
     }
 
     @Transactional
@@ -140,19 +150,28 @@ public class HabitService {
         Habit habit = habitRepository.findById(habitId)
                 .orElseThrow(() -> new CustomExceptions.ResourceNotFoundException("Habit with ID " + habitId + " not found"));
         
-        // Validate weekly habit logic - only allow Monday completions
+        // For weekly habits, check if any day of that week is already completed
+        final LocalDate mondayOfWeek = "weekly".equalsIgnoreCase(habit.getFrequency()) 
+            ? date.with(java.time.DayOfWeek.MONDAY) 
+            : date;
+        
+        // Check if completion already exists for this week (for weekly habits) or this date (for daily)
+        boolean alreadyCompleted;
         if ("weekly".equalsIgnoreCase(habit.getFrequency())) {
-            if (date.getDayOfWeek().getValue() != 1) { // Monday = 1
-                throw new CustomExceptions.ValidationException("Weekly habits can only be completed on Mondays");
-            }
+            // For weekly habits, check if any day of this week is completed
+            alreadyCompleted = habit.getCompletions().stream()
+                .anyMatch(completion -> {
+                    LocalDate completionMonday = completion.getCompletionDate().with(java.time.DayOfWeek.MONDAY);
+                    return completionMonday.equals(mondayOfWeek);
+                });
+        } else {
+            // For daily habits, check if this specific date is completed
+            alreadyCompleted = habit.getCompletions().stream()
+                .anyMatch(completion -> completion.getCompletionDate().equals(date));
         }
         
-        // Check if completion already exists for this date
-        boolean alreadyCompleted = habit.getCompletions().stream()
-                .anyMatch(completion -> completion.getCompletionDate().equals(date));
-        
         if (!alreadyCompleted) {
-            HabitCompletion completion = new HabitCompletion(habit, date);
+            HabitCompletion completion = new HabitCompletion(habit, date); // Store the actual clicked date
             habit.getCompletions().add(completion);
             habit.recalculateStreak();
             habitRepository.save(habit);
@@ -167,7 +186,19 @@ public class HabitService {
         Habit habit = habitRepository.findById(habitId)
                 .orElseThrow(() -> new CustomExceptions.ResourceNotFoundException("Habit with ID " + habitId + " not found"));
         
-        boolean removed = habit.getCompletions().removeIf(completion -> completion.getCompletionDate().equals(date));
+        // For weekly habits, remove any completion from that week
+        boolean removed;
+        if ("weekly".equalsIgnoreCase(habit.getFrequency())) {
+            final LocalDate mondayOfWeek = date.with(java.time.DayOfWeek.MONDAY);
+            removed = habit.getCompletions().removeIf(completion -> {
+                LocalDate completionMonday = completion.getCompletionDate().with(java.time.DayOfWeek.MONDAY);
+                return completionMonday.equals(mondayOfWeek);
+            });
+        } else {
+            // For daily habits, remove the specific date
+            removed = habit.getCompletions().removeIf(completion -> completion.getCompletionDate().equals(date));
+        }
+        
         if (!removed) {
             throw new CustomExceptions.ValidationException("No completion found for the given date");
         }
@@ -296,6 +327,7 @@ public class HabitService {
         dto.setLastCompletionDate(habit.getLastCompletionDate());
         dto.setCreatedDate(habit.getCreatedDate());
         dto.setStreakBroken(habit.isStreakBroken());
+        dto.setActive(habit.isActive());
         dto.setCompletionDates(habit.getCompletions().stream()
                 .map(HabitCompletion::getCompletionDate)
                 .collect(Collectors.toList()));
@@ -313,6 +345,7 @@ public class HabitService {
         habit.setCreatedDate(LocalDate.now());
         habit.setStreak(0);
         habit.setLastCompletionDate(null);
+        habit.setActive(dto.isActive());
         return habit;
     }
 

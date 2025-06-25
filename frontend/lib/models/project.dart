@@ -51,6 +51,7 @@ class Project {
   final int? id;
   final String title;
   final String description;
+  final String status; // z.B. 'Aktiv', 'Archiviert', 'Abgeschlossen'
   final DateTime startDate;
   final DateTime endDate;
   
@@ -67,6 +68,7 @@ class Project {
     this.id,
     required this.title,
     required this.description,
+    required this.status,
     required this.startDate,
     required this.endDate,
     this.color = Colors.purple,   // Default-Farbe
@@ -82,6 +84,7 @@ class Project {
     int? id,
     String? title,
     String? description,
+    String? status,
     DateTime? startDate,
     DateTime? endDate,
     Color? color,
@@ -93,6 +96,7 @@ class Project {
       id: id ?? this.id,
       title: title ?? this.title,
       description: description ?? this.description,
+      status: status ?? this.status,
       startDate: startDate ?? this.startDate,
       endDate: endDate ?? this.endDate,
       color: color ?? this.color,

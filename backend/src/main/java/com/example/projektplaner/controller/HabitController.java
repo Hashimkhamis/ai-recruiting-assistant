@@ -62,6 +62,16 @@ public class HabitController {
         }
     }
 
+    @PostMapping("/{id}/activate")
+    public ResponseEntity<Void> activateHabit(@PathVariable Long id, Principal principal) {
+        try {
+            habitService.activateHabit(id, principal.getName());
+            return ResponseEntity.ok().build();
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+    }
+
     @PostMapping("/{id}/complete/{date}")
     public ResponseEntity<Void> completeHabitForDate(
             @PathVariable Long id, 

@@ -6,6 +6,7 @@ class Habit {
   final int streak;
   final String frequency; // "daily" or "weekly"
   final List<DateTime> completionDates;
+  final bool active;
 
   Habit({
     required this.id, 
@@ -15,6 +16,7 @@ class Habit {
     required this.streak,
     required this.frequency,
     required this.completionDates,
+    required this.active,
   });
 
   factory Habit.fromJson(Map<String, dynamic> json) {
@@ -33,6 +35,7 @@ class Habit {
       streak: json['streak'] ?? 0,
       frequency: json['frequency'] ?? 'daily',
       completionDates: dates,
+      active: json['active'] ?? true,
     );
   }
 }

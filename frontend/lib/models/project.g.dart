@@ -10,6 +10,7 @@ Project _$ProjectFromJson(Map<String, dynamic> json) => Project(
   id: (json['id'] as num?)?.toInt(),
   title: json['title'] as String,
   description: json['description'] as String,
+  status: json['status'] as String,
   startDate: DateTime.parse(json['startDate'] as String),
   endDate: DateTime.parse(json['endDate'] as String),
   color: json['color'] == null
@@ -34,6 +35,7 @@ Map<String, dynamic> _$ProjectToJson(Project instance) => <String, dynamic>{
   'id': instance.id,
   'title': instance.title,
   'description': instance.description,
+  'status': instance.status,
   'startDate': instance.startDate.toIso8601String(),
   'endDate': instance.endDate.toIso8601String(),
   'color': const ColorConverter().toJson(instance.color),

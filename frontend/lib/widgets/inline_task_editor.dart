@@ -41,9 +41,9 @@ class _InlineTaskEditorState extends State<InlineTaskEditor> {
     _descriptionController = TextEditingController(text: widget.task.description);
     _dueDate = widget.task.dueDate;
     _status = widget.task.status;
-    _priority = widget.task.priority?.toLegacyString() ?? 'MEDIUM';
+    _priority = widget.task.priority?.toLegacyString() ?? 'NICHT_DRINGEND_NICHT_WICHTIG';
     _titleFocusNode = FocusNode();
-    
+
     // Fokus auf das erste Eingabefeld setzen
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _titleFocusNode.requestFocus();
@@ -80,7 +80,7 @@ class _InlineTaskEditorState extends State<InlineTaskEditor> {
 
       final taskService = TaskService(widget.token);
       await taskService.updateTask(updatedTask);
-      
+
       widget.onSave();
     } catch (e) {
       setState(() {
@@ -139,8 +139,25 @@ class _InlineTaskEditorState extends State<InlineTaskEditor> {
               ),
               onFieldSubmitted: (_) => _saveTask(),
             ),
-            const SizedBox(height: 12),
-            
+            const SizedBox(height: 8),
+            if (widget.task.owner != null)
+              Row(
+                children: [
+                  const Icon(Icons.person, size: 16, color: Colors.black54),
+                  const SizedBox(width: 4),
+                  Text('Owner: ${widget.task.owner!.fullName}', style: const TextStyle(fontSize: 12, color: Colors.black54)),
+                ],
+              ),
+            if (widget.task.assignees.isNotEmpty)
+              Row(
+                children: [
+                  const Icon(Icons.group, size: 16, color: Colors.black54),
+                  const SizedBox(width: 4),
+                  Text('Bearbeiter: ${widget.task.assignees.map((a) => a.fullName).join(", ")}', style: const TextStyle(fontSize: 12, color: Colors.black54)),
+                ],
+              ),
+            const SizedBox(height: 8),
+
             // Beschreibung
             TextFormField(
               controller: _descriptionController,
@@ -153,13 +170,14 @@ class _InlineTaskEditorState extends State<InlineTaskEditor> {
               maxLines: 2,
             ),
             const SizedBox(height: 12),
-            
+
             // Status und Priorität in einer Zeile
             Row(
               children: [
                 Expanded(
                   child: DropdownButtonFormField<String>(
                     value: _status,
+                    isExpanded: true, // verhindert Overflow
                     decoration: const InputDecoration(
                       labelText: 'Status',
                       border: OutlineInputBorder(),
@@ -181,6 +199,7 @@ class _InlineTaskEditorState extends State<InlineTaskEditor> {
                 Expanded(
                   child: DropdownButtonFormField<String>(
                     value: _priority,
+                    isExpanded: true, // verhindert Overflow
                     decoration: const InputDecoration(
                       labelText: 'Priorität',
                       border: OutlineInputBorder(),
@@ -188,16 +207,22 @@ class _InlineTaskEditorState extends State<InlineTaskEditor> {
                       fillColor: Colors.white,
                     ),
                     items: const [
-<<<<<<< HEAD
-                      DropdownMenuItem(value: 'LOW', child: Text('Niedrig')),
-                      DropdownMenuItem(value: 'MEDIUM', child: Text('Mittel')),
-                      DropdownMenuItem(value: 'HIGH', child: Text('Hoch')),
-=======
-                      DropdownMenuItem(value: 'DRINGEND_WICHTIG', child: Text('Dringend & Wichtig')),
-                      DropdownMenuItem(value: 'DRINGEND_NICHT_WICHTIG', child: Text('Dringend & Nicht wichtig')),
-                      DropdownMenuItem(value: 'NICHT_DRINGEND_WICHTIG', child: Text('Nicht dringend & Wichtig')),
-                      DropdownMenuItem(value: 'NICHT_DRINGEND_NICHT_WICHTIG', child: Text('Nicht dringend & Nicht wichtig')),
->>>>>>> origin/lrbranch1habits
+                      DropdownMenuItem(
+                        value: 'DRINGEND_WICHTIG',
+                        child: Text('Dringend & Wichtig', overflow: TextOverflow.ellipsis),
+                      ),
+                      DropdownMenuItem(
+                        value: 'DRINGEND_NICHT_WICHTIG',
+                        child: Text('Dringend & Nicht wichtig', overflow: TextOverflow.ellipsis),
+                      ),
+                      DropdownMenuItem(
+                        value: 'NICHT_DRINGEND_WICHTIG',
+                        child: Text('Nicht dringend & Wichtig', overflow: TextOverflow.ellipsis),
+                      ),
+                      DropdownMenuItem(
+                        value: 'NICHT_DRINGEND_NICHT_WICHTIG',
+                        child: Text('Nicht dringend & Nicht wichtig', overflow: TextOverflow.ellipsis),
+                      ),
                     ],
                     onChanged: (value) => setState(() => _priority = value!),
                   ),
@@ -205,74 +230,73 @@ class _InlineTaskEditorState extends State<InlineTaskEditor> {
               ],
             ),
             const SizedBox(height: 12),
-            
+
             // Fälligkeitsdatum
-            Row(
-              children: [
-                const Text('Fälligkeitsdatum: '),
-                TextButton.icon(
-                  onPressed: _isLoading ? null : () async {
-                    final picked = await showDatePicker(
-                      context: context,
-                      initialDate: _dueDate ?? DateTime.now(),
-                      firstDate: DateTime(2020),
-                      lastDate: DateTime(2100),
-                    );
-                    if (picked != null) {
-                      setState(() => _dueDate = picked);
-                    }
-                  },
-                  icon: const Icon(Icons.calendar_today),
-                  label: Text(_dueDate?.toLocal().toString().split(' ')[0] ?? 'Kein Datum'),
-                ),
-              ],
-            ),
-            
-            // Fehlermeldung
-            if (_errorMessage != null) ...[
-              const SizedBox(height: 8),
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.red.shade50,
-                  borderRadius: BorderRadius.circular(4),
-                  border: Border.all(color: Colors.red.shade200),
+            InkWell(
+              onTap: () async {
+                final selectedDate = await showDatePicker(
+                  context: context,
+                  initialDate: _dueDate ?? DateTime.now(),
+                  firstDate: DateTime(2000),
+                  lastDate: DateTime(2100),
+                );
+                if (selectedDate != null) {
+                  setState(() => _dueDate = selectedDate);
+                }
+              },
+              child: InputDecorator(
+                decoration: const InputDecoration(
+                  labelText: 'Fälligkeitsdatum',
+                  border: OutlineInputBorder(),
+                  filled: true,
+                  fillColor: Colors.white,
                 ),
                 child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Icon(Icons.error, color: Colors.red.shade700, size: 16),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        _errorMessage!,
-                        style: TextStyle(color: Colors.red.shade700),
-                      ),
-                    ),
+                    Text(_dueDate == null
+                        ? 'Kein Datum gewählt'
+                        : '${_dueDate!.day}.${_dueDate!.month}.${_dueDate!.year}'),
+                    const Icon(Icons.calendar_today),
                   ],
                 ),
               ),
-            ],
-            
+            ),
             const SizedBox(height: 16),
-            
-            // Aktions-Buttons
+
+            // Fehlermeldung
+            if (_errorMessage != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8.0),
+                child: Text(
+                  _errorMessage!,
+                  style: const TextStyle(color: Colors.red, fontSize: 12),
+                ),
+              ),
+
+            // Buttons
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 TextButton(
                   onPressed: _isLoading ? null : _cancel,
-                  child: const Text('Abbrechen (Esc)'),
+                  child: const Text('Abbrechen'),
                 ),
                 const SizedBox(width: 8),
-                ElevatedButton(
+                ElevatedButton.icon(
                   onPressed: _isLoading ? null : _saveTask,
-                  child: _isLoading
+                  icon: _isLoading
                       ? const SizedBox(
                           width: 16,
                           height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                         )
-                      : const Text('Speichern (Enter)'),
+                      : const Icon(Icons.save),
+                  label: Text(_isLoading ? 'Speichern...' : 'Speichern'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.blue,
+                    foregroundColor: Colors.white,
+                  ),
                 ),
               ],
             ),
@@ -281,20 +305,4 @@ class _InlineTaskEditorState extends State<InlineTaskEditor> {
       ),
     );
   }
-<<<<<<< HEAD
 }
-=======
-
-  String mapPriority(String? value) {
-    switch (value) {
-      case 'DRINGEND_WICHTIG':
-      case 'DRINGEND_NICHT_WICHTIG':
-      case 'NICHT_DRINGEND_WICHTIG':
-      case 'NICHT_DRINGEND_NICHT_WICHTIG':
-        return value!;
-      default:
-        return 'NICHT_DRINGEND_NICHT_WICHTIG';
-    }
-  }
-} 
->>>>>>> origin/lrbranch1habits

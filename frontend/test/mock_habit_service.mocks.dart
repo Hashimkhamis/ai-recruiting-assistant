@@ -93,6 +93,15 @@ class MockHabitService extends _i1.Mock implements _i3.HabitService {
           as _i5.Future<void>);
 
   @override
+  _i5.Future<void> activateHabit(int? id) =>
+      (super.noSuchMethod(
+            Invocation.method(#activateHabit, [id]),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
+          )
+          as _i5.Future<void>);
+
+  @override
   _i5.Future<void> completeHabitForDate(int? id, DateTime? date) =>
       (super.noSuchMethod(
             Invocation.method(#completeHabitForDate, [id, date]),
@@ -109,4 +118,17 @@ class MockHabitService extends _i1.Mock implements _i3.HabitService {
             returnValueForMissingStub: _i5.Future<void>.value(),
           )
           as _i5.Future<void>);
+
+  @override
+  _i5.Future<_i2.Habit> updateHabit(int? id, Map<String, dynamic>? habitData) =>
+      (super.noSuchMethod(
+            Invocation.method(#updateHabit, [id, habitData]),
+            returnValue: _i5.Future<_i2.Habit>.value(
+              _FakeHabit_0(
+                this,
+                Invocation.method(#updateHabit, [id, habitData]),
+              ),
+            ),
+          )
+          as _i5.Future<_i2.Habit>);
 }

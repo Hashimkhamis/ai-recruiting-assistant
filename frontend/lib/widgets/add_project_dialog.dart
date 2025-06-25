@@ -7,6 +7,16 @@ import '../services/project_service.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/calendar_theme.dart';
 
+Future<Project?> showAddProjectDialog({required BuildContext context, required String token, Project? project}) {
+  return showDialog<Project?>(
+    context: context,
+    barrierColor: Colors.black.withAlpha(50),
+    builder: (BuildContext context) {
+      return AddProjectDialog(token: token, project: project);
+    },
+  );
+}
+
 class AddProjectDialog extends StatefulWidget {
   final String token;
   final Project? project; // For editing existing projects
@@ -25,6 +35,7 @@ class _AddProjectDialogState extends State<AddProjectDialog> {
   DateTime? _endDate;
   bool _isLoading = false;
   bool _isDeleting = false;
+  Color _selectedColor = AppColors.primary;
 
   bool get _isEditing => widget.project != null;
 
@@ -33,9 +44,10 @@ class _AddProjectDialogState extends State<AddProjectDialog> {
     super.initState();
     if (_isEditing) {
       _titleController.text = widget.project!.title;
-      _descriptionController.text = widget.project!.description ?? '';
+      _descriptionController.text = widget.project!.description;
       _startDate = widget.project!.startDate;
       _endDate = widget.project!.endDate;
+      _selectedColor = widget.project!.color;
     }
   }
 
@@ -81,13 +93,15 @@ class _AddProjectDialogState extends State<AddProjectDialog> {
     setState(() => _isLoading = true);
 
     try {
-              final project = Project(
-          id: _isEditing ? widget.project!.id : null,
-          title: _titleController.text.trim(),
-          description: _descriptionController.text.trim(),
-          startDate: _startDate ?? DateTime.now(),
-          endDate: _endDate ?? DateTime.now().add(Duration(days: 30)),
-        );
+      final project = Project(
+        id: _isEditing ? widget.project!.id : null,
+        title: _titleController.text.trim(),
+        description: _descriptionController.text.trim(),
+        startDate: _startDate ?? DateTime.now(),
+        endDate: _endDate ?? DateTime.now().add(Duration(days: 30)),
+        color: _selectedColor, 
+        status: _isEditing ? widget.project!.status : 'Aktiv',
+      );
 
       final projectService = ProjectService(widget.token);
       final savedProject = _isEditing
@@ -219,13 +233,13 @@ class _AddProjectDialogState extends State<AddProjectDialog> {
                   borderRadius: BorderRadius.circular(20),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.1),
+                      color: Colors.black.withOpacity(0.1),
                       blurRadius: 20,
                       offset: const Offset(0, 8),
                       spreadRadius: 0,
                     ),
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.05),
+                      color: Colors.black.withOpacity(0.05),
                       blurRadius: 10,
                       offset: const Offset(0, 2),
                       spreadRadius: 0,
@@ -257,7 +271,7 @@ class _AddProjectDialogState extends State<AddProjectDialog> {
                             Container(
                               padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.2),
+                                color: Colors.white.withOpacity(0.2),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Icon(
@@ -286,7 +300,7 @@ class _AddProjectDialogState extends State<AddProjectDialog> {
                                         ? 'Update project details or delete it'
                                         : 'Organize your tasks with a new project',
                                     style: TextStyle(
-                                      color: Colors.white.withValues(alpha: 0.85),
+                                      color: Colors.white.withOpacity(0.85),
                                       fontSize: 13,
                                       fontWeight: FontWeight.w400,
                                     ),
@@ -298,7 +312,7 @@ class _AddProjectDialogState extends State<AddProjectDialog> {
                               onPressed: () => Navigator.of(context).pop(),
                               icon: Icon(Icons.close, color: Colors.white),
                               style: IconButton.styleFrom(
-                                backgroundColor: Colors.white.withValues(alpha: 0.1),
+                                backgroundColor: Colors.white.withOpacity(0.1),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(8),
                                 ),
@@ -512,13 +526,13 @@ class _AddProjectDialogState extends State<AddProjectDialog> {
                             Expanded(
                               child: OutlinedButton(
                                 onPressed: _isLoading ? null : () => Navigator.of(context).pop(),
-                                child: Text('Cancel'),
                                 style: OutlinedButton.styleFrom(
                                   padding: const EdgeInsets.symmetric(vertical: 12),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                 ),
+                                child: Text('Cancel'),
                               ),
                             ),
                             const SizedBox(width: 12),

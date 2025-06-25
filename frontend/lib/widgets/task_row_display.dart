@@ -59,9 +59,9 @@ class TaskRowDisplay extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  _ProjectTag(title: task.project.title),
+                  _ProjectTag(title: task.project?.title ?? 'Personal Task'),
                   const SizedBox(width: 6),
-                  _PriorityTag(priority: task.priority),
+                  _PriorityTag(priority: task.priorityString),
                   const SizedBox(width: 6),
                   StatusChip(status: task.status),
                 ],
@@ -73,31 +73,11 @@ class TaskRowDisplay extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-<<<<<<< HEAD
-                      task.project?.title ?? 'Personal',
-                      style: const TextStyle(fontSize: 12, color: Colors.blue),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: _getPriorityColor(task.priority?.toLegacyString() ?? 'LOW').withAlpha(25),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      _getPriorityText(task.priority?.toLegacyString() ?? 'LOW'),
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: _getPriorityColor(task.priority?.toLegacyString() ?? 'LOW'),
-                        fontWeight: FontWeight.w600,
-=======
                       shortDescription,
                       style: TextStyle(
                         fontSize: 12,
                         color: Colors.grey.shade700,
                         overflow: TextOverflow.ellipsis,
->>>>>>> origin/lrbranch1habits
                       ),
                     ),
                   ),
@@ -110,7 +90,6 @@ class TaskRowDisplay extends StatelessWidget {
                       style: const TextStyle(fontSize: 11, color: Colors.black54),
                     ),
                   ],
-<<<<<<< HEAD
                   if (task.assignees.isNotEmpty) ...[
                     Icon(Icons.group, size: 16, color: Colors.black54),
                     const SizedBox(width: 4),
@@ -124,8 +103,6 @@ class TaskRowDisplay extends StatelessWidget {
                     'Due: ${task.dueDate?.toLocal().toString().split(' ')[0] ?? 'No due date'}',
                     style: const TextStyle(fontSize: 12, color: Colors.black54),
                   )
-=======
->>>>>>> origin/lrbranch1habits
                 ],
               ),
             ],
