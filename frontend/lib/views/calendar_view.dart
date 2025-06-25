@@ -89,6 +89,19 @@ class _CalendarScreenState extends State<CalendarScreen> {
     });
   }
 
+
+  @override
+  void didUpdateWidget(covariant CalendarScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Wenn einer der Filter sich ändert, lade die Termine neu
+    if (widget.selectedProjectIds != oldWidget.selectedProjectIds ||
+        widget.selectedStatuses   != oldWidget.selectedStatuses   ||
+        widget.selectedPriorities != oldWidget.selectedPriorities ||
+        widget.showGoogle         != oldWidget.showGoogle) {
+      _loadAppointments();
+    }
+  }
+
   Future<void> _loadAll() async {
     // Projekte laden
     if (widget.projects != null) {
@@ -100,23 +113,27 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   Future<void> _loadAppointments() async {
-    _tasks = await TaskService(widget.token).fetchTasks();
-    final source = <Appointment>[];
+    // fetch all tasks
+    final allTasks = await TaskService(widget.token).fetchTasks();
 
-    // Tasks → Termine
-    for (final t in _tasks) {
-      final pid = t.project.id;
+    // apply filters here so both the calendar and the monthCellBuilder see the same subset
+    final filtered = allTasks.where((t) {
       if (widget.selectedProjectIds?.isNotEmpty == true &&
-          !widget.selectedProjectIds!.contains(pid)) continue;
+          !widget.selectedProjectIds!.contains(t.project.id)) return false;
       if (widget.selectedStatuses?.isNotEmpty == true &&
-          !widget.selectedStatuses!.contains(t.status)) continue;
-      if (widget.selectedPriorities?.isNotEmpty == true &&
-          !widget.selectedPriorities!.contains(t.priority)) continue;
+          !widget.selectedStatuses!.contains(t.status)) return false;
+      // if (widget.selectedPriorities?.isNotEmpty == true &&
+      //     !widget.selectedPriorities!.contains(t.priority)) continue;
+      return true;
+    }).toList();
 
+    // rebuild appointments off that filtered list
+    final source = <Appointment>[];
+    for (final t in filtered) {
       final d = t.dueDate;
-      final proj = _projects.firstWhere((p) => p.id == pid, orElse: () {
+      final proj = _projects.firstWhere((p) => p.id == t.project.id, orElse: () {
         return Project(
-          id: pid,
+          id: t.project.id,
           title: 'Unknown',
           description: '',
           startDate: DateTime.now(),
@@ -124,21 +141,21 @@ class _CalendarScreenState extends State<CalendarScreen> {
           color: Colors.grey,
         );
       });
-
       source.add(Appointment(
         id: t.id,
         startTime: DateTime(d.year, d.month, d.day, 9, 0),
-        endTime: DateTime(d.year, d.month, d.day, 10, 0),
-        subject: t.title,
-        color: proj.color,
+        endTime:   DateTime(d.year, d.month, d.day, 10, 0),
+        subject:   t.title,
+        color:     proj.color,
         notes:
         'Projekt: ${proj.title}\nStatus: ${t.status}\nPriorität: ${t.priority}',
       ));
     }
 
-    // TODO: Google-Events hinzufügen, wenn widget.showGoogle == true
-
-    setState(() => _appointments = source);
+    setState(() {
+      _tasks = filtered;       // monthCellBuilder now only sees filtered tasks
+      _appointments = source;
+    });
   }
 
   void _initializeGoogle() {
@@ -589,7 +606,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final a = details.appointments.first as Appointment;
     return GestureDetector(
       onTap: () {
-         // finde alle Tasks mit passender ID
+        // finde alle Tasks mit passender ID
         final matches = _tasks.where((t) => t.id == a.id).toList();
         if (matches.isNotEmpty) {
           _showTaskDialog(matches.first);

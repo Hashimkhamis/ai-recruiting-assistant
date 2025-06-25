@@ -183,6 +183,8 @@ class RightSidebarCalendar extends StatelessWidget {
         return 'In Progress';
       case 'DONE':
         return 'Done';
+      case 'REVIEW':
+        return 'Review';
       default:
         return status;
     }
@@ -190,12 +192,14 @@ class RightSidebarCalendar extends StatelessWidget {
 
   String _formatPriorityLabel(String priority) {
     switch (priority) {
-      case 'LOW':
-        return 'Low';
-      case 'MEDIUM':
-        return 'Medium';
-      case 'HIGH':
-        return 'High';
+      case 'DRINGEND':
+        return 'Dringend';
+      case 'WICHTIG':
+        return 'Wichtig';
+      case 'NICHT_DRINGEND':
+        return 'Nicht dringend';
+      case 'UNWICHTIG':
+        return 'Unwichtig';
       default:
         return priority;
     }
@@ -209,6 +213,8 @@ class RightSidebarCalendar extends StatelessWidget {
         return Colors.blue;
       case 'DONE':
         return Colors.green;
+      case 'REVIEW':
+        return Colors.purple;
       default:
         return Colors.grey;
     }
@@ -216,12 +222,14 @@ class RightSidebarCalendar extends StatelessWidget {
 
   Color _getPriorityColor(String priority) {
     switch (priority) {
-      case 'LOW':
-        return Colors.grey;
-      case 'MEDIUM':
-        return Colors.amber;
-      case 'HIGH':
+      case 'DRINGEND':
         return Colors.red;
+      case 'WICHTIG':
+        return Colors.orange;
+      case 'NICHT_DRINGEND':
+        return Colors.blue;
+      case 'UNWICHTIG':
+        return Colors.grey;
       default:
         return Colors.grey;
     }
