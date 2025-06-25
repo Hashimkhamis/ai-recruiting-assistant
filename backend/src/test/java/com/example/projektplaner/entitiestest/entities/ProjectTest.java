@@ -33,11 +33,13 @@ public class ProjectTest {
     @Transactional
     void testKonstruktorUndGetter() {
         Project project = new Project("Projekt1", "Beschreibung1", LocalDate.now(), LocalDate.now());
+        project.setStatus(ProjectStatus.ACTIVE);
         assertNull(project.getId());
         assertEquals("Projekt1", project.getTitle());
         assertEquals("Beschreibung1", project.getDescription());
         assertNotNull(project.getTasks());
         assertNotNull(project.getMembers());
+        assertEquals(ProjectStatus.ACTIVE, project.getStatus());
     }
 
     @Test
@@ -47,9 +49,11 @@ public class ProjectTest {
         project.setId(2L);
         project.setTitle("Projekt2");
         project.setDescription("Beschreibung2");
+        project.setStatus(ProjectStatus.ARCHIVED);
         assertEquals(2L, project.getId());
         assertEquals("Projekt2", project.getTitle());
         assertEquals("Beschreibung2", project.getDescription());
+        assertEquals(ProjectStatus.ARCHIVED, project.getStatus());
     }
 
     @Test

@@ -332,6 +332,7 @@ class _HabitDetailViewState extends State<HabitDetailView> {
 class EditHabitDialog extends StatefulWidget {
   final String token;
   final Habit habit;
+
   const EditHabitDialog({super.key, required this.token, required this.habit});
 
   @override

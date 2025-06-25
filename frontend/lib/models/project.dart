@@ -6,6 +6,7 @@ class Project {
   final int? id;
   final String title;
   final String description;
+  final String status; // z.B. 'Aktiv', 'Archiviert', 'Abgeschlossen'
   final DateTime startDate;
   final DateTime endDate;
   final Color color;              // ← neu
@@ -16,6 +17,7 @@ class Project {
     this.id,
     required this.title,
     required this.description,
+    required this.status,
     required this.startDate,
     required this.endDate,
     this.color = Colors.purple,   // Default-Farbe
@@ -37,6 +39,7 @@ class Project {
       id: json['id'],
       title: json['title'] ?? 'Ohne Titel',
       description: json['description'] ?? '',
+      status: json['status'] ?? 'Aktiv',
       startDate:
       DateTime.tryParse(json['startDate'] ?? '') ?? DateTime(2000),
       endDate:
@@ -58,6 +61,7 @@ class Project {
       if (id != null) 'id': id!,
       'title': title,
       'description': description,
+      'status': status,
       'startDate': startDate.toIso8601String(),
       'endDate': endDate.toIso8601String(),
       'color': '#${color.value.toRadixString(16).substring(2)}', // als Hex

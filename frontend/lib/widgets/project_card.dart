@@ -6,8 +6,9 @@ import '../core/components/ui_constants.dart';
 class ProjectCard extends StatelessWidget {
   final Project project;
   final VoidCallback? onTap;
+  final VoidCallback? onEdit;
 
-  const ProjectCard({super.key, required this.project, this.onTap});
+  const ProjectCard({super.key, required this.project, this.onTap, this.onEdit});
 
   @override
   Widget build(BuildContext context) {
@@ -21,31 +22,43 @@ class ProjectCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           side: const BorderSide(color: Colors.grey, width: 1),
         ),
-        color: Colors.white,
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                project.title,
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+        color: UIConstants.backgroundCard,
+        child: Stack(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(UIConstants.padding),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    project.title,
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    project.description,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const Spacer(),
+                  Text(
+                    'Von ${dateFormat.format(project.startDate)} bis ${dateFormat.format(project.endDate)}',
+                    style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                  ),
+                ],
               ),
-              const SizedBox(height: 8),
-              Text(
-                project.description,
-                style: const TextStyle(fontSize: 16),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+            ),
+            if (onEdit != null)
+              Positioned(
+                top: 4,
+                right: 4,
+                child: IconButton(
+                  icon: const Icon(Icons.edit, size: 20),
+                  tooltip: 'Edit project',
+                  onPressed: onEdit,
+                ),
               ),
-              const SizedBox(height: 32),
-              Text(
-                'Von ${dateFormat.format(project.startDate)} bis ${dateFormat.format(project.endDate)}',
-                style: const TextStyle(color: Colors.grey, fontSize: 14),
-              ),
-            ],
-          ),
+          ],
         ),
       ),
     );

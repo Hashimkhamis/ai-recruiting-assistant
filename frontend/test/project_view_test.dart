@@ -24,7 +24,7 @@ void main() {
         home: ProjectView(token: 'dummy', projectService: FakeProjectService()),
       ));
       await tester.pumpAndSettle(const Duration(seconds: 2));
-      expect(find.text('Keine Projekte vorhanden'), findsOneWidget);
+      expect(find.text('No projects available'), findsOneWidget);
     });
   });
 } 

@@ -60,15 +60,6 @@ class MockHabitService extends _i1.Mock implements _i2.HabitService {
           as _i4.Future<dynamic>);
 
   @override
-  _i4.Future<void> updateHabit(int? id, Map<String, dynamic>? habitData) =>
-      (super.noSuchMethod(
-            Invocation.method(#updateHabit, [id, habitData]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
-          )
-          as _i4.Future<void>);
-
-  @override
   _i4.Future<void> deleteHabit(int? id) =>
       (super.noSuchMethod(
             Invocation.method(#deleteHabit, [id]),

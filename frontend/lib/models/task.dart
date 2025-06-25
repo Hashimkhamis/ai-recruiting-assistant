@@ -45,6 +45,7 @@ class Task {
         id: -1,
         title: 'Unbekannt',
         description: '',
+        status: 'Aktiv',
         startDate: DateTime.now(),
         endDate: DateTime.now(),
       ),

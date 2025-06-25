@@ -40,6 +40,7 @@ class _AddProjectDialogState extends State<AddProjectDialog> {
       final newProject = Project(
         title: _titleController.text,
         description: _descriptionController.text,
+        status: 'Aktiv',
         startDate: _startDate!,
         endDate: _endDate!,
       );

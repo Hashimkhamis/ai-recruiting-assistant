@@ -136,6 +136,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           id: t.project.id,
           title: 'Unknown',
           description: '',
+          status: 'Aktiv',
           startDate: DateTime.now(),
           endDate: DateTime.now(),
           color: Colors.grey,
@@ -356,7 +357,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 const Spacer(),
                 _buildViewToggle(),
                 const SizedBox(width: 16),
-                // Cloud-Button statt „Today“
+                // Cloud-Button statt "Today"
                 IconButton(
                   icon: Icon(
                     widget.showGoogle ? Icons.cloud_done : Icons.cloud_off,
@@ -481,6 +482,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
             id: t.project.id,
             title: 'Unknown',
             description: '',
+            status: 'Aktiv',
             startDate: DateTime.now(),
             endDate: DateTime.now(),
             color: Colors.grey));
@@ -563,6 +565,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                             id: task.project.id,
                             title: 'Unknown',
                             description: '',
+                            status: 'Aktiv',
                             startDate: DateTime.now(),
                             endDate: DateTime.now(),
                             color: Colors.grey));
@@ -639,6 +642,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           id: -1,
           title: 'Unknown Project',
           description: '',
+          status: 'Aktiv',
           startDate: DateTime.now(),
           endDate: DateTime.now(),
           color: Colors.grey,
