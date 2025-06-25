@@ -17,4 +17,5 @@ public class HabitDto {
     private int xp;
     private String frequency; // "daily" or "weekly"
     private List<LocalDate> completionDates;
+    private boolean active = true; // Whether the habit is active or archived
 } 

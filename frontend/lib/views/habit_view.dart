@@ -104,26 +104,27 @@ class _HabitViewState extends State<HabitView> {
   }
 
   bool _isCompletedToday(Habit habit) {
-    final today = DateTime.now();
-    return habit.completionDates.any((date) =>
-        date.year == today.year &&
-        date.month == today.month &&
-        date.day == today.day);
+    // For the main habit view, this checks if the habit is marked as completed/archived
+    return !habit.active;
   }
 
   Future<void> _onToggleHabit(Habit habit, bool isCompleted) async {
-    if (isCompleted) {
-      try {
+    try {
+      if (isCompleted) {
+        // Mark the habit as completed (inactive)
         await HabitService(widget.token).completeHabit(habit.id);
-        setState(() {
-          _habitsFuture = HabitService(widget.token).fetchHabits();
-        });
-      } catch (e) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Error completing habit: $e')),
-          );
-        }
+      } else {
+        // Mark the habit as active again
+        await HabitService(widget.token).activateHabit(habit.id);
+      }
+      setState(() {
+        _habitsFuture = HabitService(widget.token).fetchHabits();
+      });
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error ${isCompleted ? 'completing' : 'activating'} habit: $e')),
+        );
       }
     }
   }
@@ -263,9 +264,7 @@ class _HabitViewState extends State<HabitView> {
                       habit: habit,
                       isCompleted: isCompleted,
                       onToggle: (value) {
-                        if (!isCompleted) {
-                          _onToggleHabit(habit, value ?? false);
-                        }
+                        _onToggleHabit(habit, value ?? false);
                       },
                     );
                   },

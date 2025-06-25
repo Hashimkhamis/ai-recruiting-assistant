@@ -203,9 +203,9 @@ class _HabitDetailViewState extends State<HabitDetailView> {
           const SizedBox(height: 16),
           Row(
             children: [
-              const Chip(
-                label: Text('Active'),
-                backgroundColor: Colors.greenAccent,
+              Chip(
+                label: Text(habit.active ? 'Active' : 'Inactive'),
+                backgroundColor: habit.active ? Colors.greenAccent : Colors.grey,
               ),
               const Spacer(),
               OutlinedButton(

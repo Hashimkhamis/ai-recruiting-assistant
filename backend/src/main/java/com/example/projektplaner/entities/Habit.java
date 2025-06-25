@@ -53,6 +53,8 @@ public class Habit {
 
     private String frequency; // "daily" or "weekly"
 
+    private boolean active = true; // Whether the habit is active or archived
+
     /**
      * Standard-Konstruktor für JPA/Hibernate.
      * Initialisiert alle Werte mit Standardwerten.
@@ -63,6 +65,7 @@ public class Habit {
         this.lastCompletionDate = null;
         this.createdDate = LocalDate.now();
         this.frequency = "daily";   
+        this.active = true;
     }
 
     /**
@@ -156,7 +159,7 @@ public class Habit {
     /**
      * Recalculates the streak based on completions and frequency.
      * For daily: counts consecutive days up to today.
-     * For weekly: counts consecutive weeks (Mondays) up to this week.
+     * For weekly: counts consecutive weeks (any day of the week) up to this week.
      */
     public void recalculateStreak() {
         if (completions == null || completions.isEmpty()) {
@@ -164,22 +167,21 @@ public class Habit {
             return;
         }
         if ("weekly".equalsIgnoreCase(this.frequency)) {
-            java.util.Set<LocalDate> mondays = completions.stream()
+            // For weekly habits, group completions by week (Monday of each week)
+            java.util.Set<LocalDate> weekMondays = completions.stream()
                 .map(HabitCompletion::getCompletionDate)
-                .filter(date -> date.getDayOfWeek() == java.time.DayOfWeek.MONDAY)
+                .map(date -> date.with(java.time.DayOfWeek.MONDAY))
                 .collect(java.util.stream.Collectors.toSet());
+            
             int streak = 0;
             LocalDate today = LocalDate.now();
-            LocalDate lastCompletedMonday = mondays.stream()
-                .filter(monday -> !monday.isAfter(today))
-                .max(LocalDate::compareTo)
-                .orElse(null);
-            if (lastCompletedMonday != null) {
-                LocalDate currentMonday = lastCompletedMonday;
-                while (mondays.contains(currentMonday)) {
-                    streak++;
-                    currentMonday = currentMonday.minusWeeks(1);
-                }
+            LocalDate thisWeekMonday = today.with(java.time.DayOfWeek.MONDAY);
+            
+            // Count consecutive weeks backwards from this week
+            LocalDate currentMonday = thisWeekMonday;
+            while (weekMondays.contains(currentMonday)) {
+                streak++;
+                currentMonday = currentMonday.minusWeeks(1);
             }
             this.streak = streak;
         } else {
