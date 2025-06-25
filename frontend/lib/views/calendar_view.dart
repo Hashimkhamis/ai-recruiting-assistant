@@ -1,6 +1,7 @@
 // lib/views/calendar_view.dart
 
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -146,7 +147,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
       // clientId für Web falls nötig:
       // clientId: 'YOUR_CLIENT_ID.apps.googleusercontent.com',
     );
-    _googleSignIn!.onCurrentUserChanged
+    _googleSignIn!
+        .onCurrentUserChanged
         .listen((acc) => setState(() => _currentAccount = acc));
     _googleSignIn!.signInSilently();
   }
@@ -198,28 +200,48 @@ class _CalendarScreenState extends State<CalendarScreen> {
     );
   }
 
+  /// Eigene Wochentags-Labels (voll ausgeschrieben)
+  Widget _buildCustomDayLabels() {
+    final days = [
+      'Sunday',
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday'
+    ];
+    return Container(
+      height: 40,
+      decoration: BoxDecoration(
+        color: Colors.grey.shade50,
+        border: Border(bottom: BorderSide(color: Colors.grey.shade200)),
+      ),
+      child: Row(
+        children: days
+            .map((day) => Expanded(
+          child: Center(
+            child: Text(
+              day,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: Colors.grey.shade700,
+              ),
+            ),
+          ),
+        ))
+            .toList(),
+      ),
+    );
+  }
+
   SfCalendar _buildCalendar() => SfCalendar(
     backgroundColor: Colors.white,
     controller: _controller,
     dataSource: MeetingDataSource(_appointments),
-    headerHeight: 50,
-    headerStyle: const CalendarHeaderStyle(
-      backgroundColor: Colors.transparent,
-      textAlign: TextAlign.center,
-      textStyle: TextStyle(
-        fontSize: 16,
-        fontWeight: FontWeight.w600,
-        color: Colors.black87,
-      ),
-    ),
-    viewHeaderStyle: ViewHeaderStyle(
-      backgroundColor: Colors.grey.shade50,
-      dayTextStyle: TextStyle(
-        fontSize: 12,
-        fontWeight: FontWeight.w500,
-        color: Colors.grey.shade700,
-      ),
-    ),
+    headerHeight: 0, // eigenes Header-Layout
+    viewHeaderHeight: 0,
     showNavigationArrow: false,
     showDatePickerButton: false,
     showWeekNumber: false,
@@ -232,17 +254,15 @@ class _CalendarScreenState extends State<CalendarScreen> {
       border: Border.all(color: Colors.blue, width: 2),
       borderRadius: BorderRadius.circular(4),
     ),
-    // Volle Wochentagsnamen automatisch übernimmt Syncfusion hier leider nicht.
-    monthViewSettings: const MonthViewSettings(
-      showTrailingAndLeadingDates: false, // keine anderen Monate
+    monthViewSettings: MonthViewSettings(
+      showTrailingAndLeadingDates: true,
+      numberOfWeeksInView: 5,
       showAgenda: false,
       appointmentDisplayMode: MonthAppointmentDisplayMode.none,
       monthCellStyle: MonthCellStyle(
         textStyle: TextStyle(fontSize: 14, color: Colors.black87),
-        trailingDatesTextStyle:
-        TextStyle(fontSize: 14, color: Colors.transparent),
-        leadingDatesTextStyle:
-        TextStyle(fontSize: 14, color: Colors.transparent),
+        trailingDatesTextStyle: TextStyle(fontSize: 14, color: Colors.grey),
+        leadingDatesTextStyle: TextStyle(fontSize: 14, color: Colors.grey),
       ),
     ),
     monthCellBuilder: _monthCellBuilder,
@@ -288,11 +308,25 @@ class _CalendarScreenState extends State<CalendarScreen> {
               children: [
                 IconButton(
                   icon: const Icon(Icons.chevron_left),
-                  onPressed: () => _controller.backward!(),
+                  onPressed: () {
+                    // Always show week containing first day of previous month
+                    final prevMonthFirst = DateTime(_focused.year, _focused.month - 1, 1);
+                    _controller.displayDate = prevMonthFirst;
+                    setState(() {
+                      _focused = prevMonthFirst;
+                    });
+                  },
                 ),
                 IconButton(
                   icon: const Icon(Icons.chevron_right),
-                  onPressed: () => _controller.forward!(),
+                  onPressed: () {
+                    // Always show week containing first day of next month
+                    final nextMonthFirst = DateTime(_focused.year, _focused.month + 1, 1);
+                    _controller.displayDate = nextMonthFirst;
+                    setState(() {
+                      _focused = nextMonthFirst;
+                    });
+                  },
                 ),
                 const SizedBox(width: 16),
                 Text(
@@ -305,20 +339,17 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 const Spacer(),
                 _buildViewToggle(),
                 const SizedBox(width: 16),
-                // Cloud-Button statt “Today”
+                // Cloud-Button statt „Today“
                 IconButton(
                   icon: Icon(
-                    widget.showGoogle
-                        ? Icons.cloud_done
-                        : Icons.cloud_off,
+                    widget.showGoogle ? Icons.cloud_done : Icons.cloud_off,
                     color: Colors.black87,
                   ),
                   tooltip: widget.showGoogle
                       ? 'Google-Termine ausblenden'
                       : 'Google-Termine einblenden',
                   onPressed: widget.onShowGoogleChanged != null
-                      ? () => widget.onShowGoogleChanged!(
-                      !widget.showGoogle)
+                      ? () => widget.onShowGoogleChanged!(!widget.showGoogle)
                       : null,
                 ),
                 const SizedBox(width: 16),
@@ -343,7 +374,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(16),
-                child: _buildCalendar(),
+                child: Column(
+                  children: [
+                    _buildCustomDayLabels(),
+                    Expanded(child: _buildCalendar()),
+                  ],
+                ),
               ),
             ),
           ),
@@ -353,14 +389,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   //─────────────────────── monthCellBuilder ─────────────────────────
-  Widget _monthCellBuilder(
-      BuildContext ctx, MonthCellDetails details) {
+  Widget _monthCellBuilder(BuildContext ctx, MonthCellDetails details) {
     final date = details.date;
     final dayTasks = _tasks.where((t) {
       final d = t.dueDate;
-      return d.year == date.year &&
-          d.month == date.month &&
-          d.day == date.day;
+      return d.year == date.year && d.month == date.month && d.day == date.day;
     }).toList();
 
     final isOutside = date.month != _focused.month;
@@ -368,87 +401,200 @@ class _CalendarScreenState extends State<CalendarScreen> {
         date.month == DateTime.now().month &&
         date.day == DateTime.now().day;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: isOutside ? Colors.grey.shade50 : Colors.white,
-        border: Border.all(color: Colors.grey.shade200, width: 0.5),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Datum
-          Padding(
-            padding: const EdgeInsets.all(6),
-            child: Text(
-              date.day.toString(),
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight:
-                isToday ? FontWeight.bold : FontWeight.normal,
-                color: isOutside ? Colors.grey : Colors.black87,
-              ),
-            ),
-          ),
-          // Bis zu 2 Tasks, lila mit Pfeil
-          ...dayTasks.take(2).map((t) {
-            return GestureDetector(
-              onTap: () => _showTaskDialog(t),
-              child: Container(
-                margin: const EdgeInsets.symmetric(
-                    horizontal: 4, vertical: 2),
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 6, vertical: 4),
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: Colors.purple.shade600,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        t.title,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    const Icon(
-                      Icons.chevron_right,
-                      size: 12,
-                      color: Colors.white70,
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }),
-          if (dayTasks.length > 2)
+    return LayoutBuilder(builder: (context, constraints) {
+      final cellHeight = constraints.maxHeight;
+      final maxShow = ((cellHeight - 30) / 25).floor().clamp(0, dayTasks.length);
+
+      return Container(
+        decoration: BoxDecoration(
+          color: isOutside ? Colors.grey.shade50 : Colors.white,
+          border: Border.all(color: Colors.grey.shade200, width: 0.5),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Datum
             Padding(
-              padding: const EdgeInsets.only(left: 4, top: 2),
+              padding: const EdgeInsets.all(6),
               child: Text(
-                '+${dayTasks.length - 2} more',
+                date.day.toString(),
                 style: TextStyle(
-                    fontSize: 10, color: Colors.grey.shade600),
+                  fontSize: 14,
+                  fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
+                  color: isOutside ? Colors.grey : Colors.black87,
+                ),
               ),
             ),
-        ],
+            // Tasks
+            if (dayTasks.isNotEmpty)
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      ...dayTasks.take(maxShow).map((t) {
+                        return _buildTaskItem(t);
+                      }),
+                      if (dayTasks.length > maxShow)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 4, top: 2),
+                          child: InkWell(
+                            onTap: () => _showAllTasksForDay(date, dayTasks),
+                            child: Text(
+                              '+${dayTasks.length - maxShow} more',
+                              style: TextStyle(
+                                fontSize: 10,
+                                color: Colors.blue.shade600,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      );
+    });
+  }
+
+  Widget _buildTaskItem(Task t) {
+    final proj = _projects.firstWhere((p) => p.id == t.project.id,
+        orElse: () => Project(
+            id: t.project.id,
+            title: 'Unknown',
+            description: '',
+            startDate: DateTime.now(),
+            endDate: DateTime.now(),
+            color: Colors.grey));
+    return GestureDetector(
+      onTap: () => _showTaskDialog(t),
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: Colors.purple.shade600,
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                t.title,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w500,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const Icon(
+              Icons.chevron_right,
+              size: 12,
+              color: Colors.white70,
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  //─────────────────────── appointmentBuilder ────────────────────────
+  void _showAllTasksForDay(DateTime date, List<Task> tasks) {
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        child: Container(
+          width: 400,
+          constraints:
+          BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.7),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade50,
+                  borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(20)),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.calendar_today, color: Colors.grey.shade700),
+                    const SizedBox(width: 12),
+                    Text(
+                      DateFormat('EEEE, MMMM d, y').format(date),
+                      style: const TextStyle(
+                          fontSize: 18, fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ),
+              ),
+              Flexible(
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  padding: const EdgeInsets.all(16),
+                  itemCount: tasks.length,
+                  itemBuilder: (c, i) {
+                    final task = tasks[i];
+                    final project = _projects.firstWhere(
+                            (p) => p.id == task.project.id,
+                        orElse: () => Project(
+                            id: task.project.id,
+                            title: 'Unknown',
+                            description: '',
+                            startDate: DateTime.now(),
+                            endDate: DateTime.now(),
+                            color: Colors.grey));
+                    return Card(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      child: ListTile(
+                        leading: Container(
+                          width: 4,
+                          height: 40,
+                          color: project.color,
+                        ),
+                        title: Text(task.title),
+                        subtitle: Text(project.title),
+                        trailing: Icon(Icons.chevron_right,
+                            color: Colors.grey.shade400),
+                        onTap: () {
+                          Navigator.pop(context);
+                          _showTaskDialog(task);
+                        },
+                      ),
+                    );
+                  },
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Close'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _appointmentBuilder(
       BuildContext context, CalendarAppointmentDetails details) {
     final a = details.appointments.first as Appointment;
     return GestureDetector(
-      onTap: () => _showTaskDialog(_tasks.firstWhere(
-              (t) => t.id == a.id,
-          orElse: () => Task.fromJson({}))),
+      onTap: () {
+         // finde alle Tasks mit passender ID
+        final matches = _tasks.where((t) => t.id == a.id).toList();
+        if (matches.isNotEmpty) {
+          _showTaskDialog(matches.first);
+        }
+      },
       child: Container(
         decoration: BoxDecoration(
           color: a.color.withOpacity(0.9),
@@ -458,10 +604,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
         child: Text(
           a.subject,
           style: const TextStyle(
-            fontSize: 12,
-            color: Colors.white,
-            fontWeight: FontWeight.w600,
-          ),
+              fontSize: 12, color: Colors.white, fontWeight: FontWeight.w600),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
@@ -469,47 +612,232 @@ class _CalendarScreenState extends State<CalendarScreen> {
     );
   }
 
-  //─────────────────────── Task-Details Dialog ──────────────────────
-  void _showTaskDialog(Task t) {
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: Text(t.title,
-            style:
-            const TextStyle(fontWeight: FontWeight.bold)),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _detailRow(Icons.description, t.description),
-            const SizedBox(height: 8),
-            _detailRow(Icons.calendar_today,
-                DateFormat.yMMMMd().format(t.dueDate)),
-            const SizedBox(height: 8),
-            _detailRow(Icons.work, t.project.title),
-            const SizedBox(height: 8),
-            _detailRow(Icons.check_circle, t.status),
-            const SizedBox(height: 8),
-            _detailRow(Icons.flag, t.priority),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
-          ),
-        ],
-      ),
-    );
+  void _editTask(Task task) {
+    // TODO: navigate to your task editing screen
   }
 
-  Widget _detailRow(IconData icon, String text) {
-    return Row(
-      children: [
-        Icon(icon, size: 20, color: Colors.grey.shade600),
-        const SizedBox(width: 8),
-        Expanded(child: Text(text)),
-      ],
+  void _showTaskDialog(Task task) {
+    final project = task.project ??
+        Project(
+          id: -1,
+          title: 'Unknown Project',
+          description: '',
+          startDate: DateTime.now(),
+          endDate: DateTime.now(),
+          color: Colors.grey,
+        );
+    final priorityColor = {
+      'DRINGEND': Colors.red,
+      'WICHTIG': Colors.orange,
+      'NICHT_DRINGEND': Colors.blue,
+      'UNWICHTIG': Colors.grey,
+    }[task.priority] ?? Colors.grey;
+    final statusColor = {
+      'TODO': Colors.orange,
+      'IN_PROGRESS': Colors.blue,
+      'REVIEW': Colors.purple,
+      'DONE': Colors.green,
+    }[task.status] ?? Colors.grey;
+    showDialog(
+      context: context,
+      barrierColor: Colors.black.withOpacity(0.3),
+      builder: (c) => BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+        child: Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          child: Container(
+            width: MediaQuery.of(context).size.width * 0.6,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    blurRadius: 20,
+                    offset: const Offset(0, 10)),
+              ],
+            ),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              // Header
+              Container(
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                      colors: [
+                        project.color.withOpacity(0.8),
+                        project.color
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight),
+                  borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(20)),
+                ),
+                child: Row(children: [
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(12)),
+                    child:
+                    const Icon(Icons.task_alt, color: Colors.white),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(task.title,
+                              style: const TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white)),
+                          const SizedBox(height: 4),
+                          Text(project.title,
+                              style: TextStyle(
+                                  fontSize: 14,
+                                  color: Colors.white.withOpacity(0.9))),
+                        ],
+                      ))
+                ]),
+              ),
+              // Content
+              Container(
+                padding: const EdgeInsets.all(24),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Left: Description & Due Date
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (task.description.isNotEmpty) ...[
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Icon(Icons.description_outlined, size: 20, color: Colors.grey.shade600),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text('Description', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.grey.shade600)),
+                                      const SizedBox(height: 4),
+                                      Text(task.description, style: const TextStyle(fontSize: 14)),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 20),
+                          ],
+                          Row(
+                            children: [
+                              Icon(Icons.calendar_today_outlined, size: 20, color: Colors.grey.shade600),
+                              const SizedBox(width: 12),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('Due Date', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.grey.shade600)),
+                                  const SizedBox(height: 2),
+                                  Text(DateFormat('EEEE, MMMM d, y').format(task.dueDate), style: const TextStyle(fontSize: 14)),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 32),
+                    // Right: Status & Priority
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(Icons.assignment_turned_in_outlined, size: 20, color: Colors.grey.shade600),
+                              const SizedBox(width: 12),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('Status', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.grey.shade600)),
+                                  const SizedBox(height: 2),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                    decoration: BoxDecoration(color: statusColor.withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
+                                    child: Text(task.status.replaceAll('_', ' '), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: statusColor)),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 20),
+                          Row(
+                            children: [
+                              Icon(Icons.flag_outlined, size: 20, color: Colors.grey.shade600),
+                              const SizedBox(width: 12),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('Priority', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.grey.shade600)),
+                                  const SizedBox(height: 2),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                    decoration: BoxDecoration(color: priorityColor.withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
+                                    child: Text(task.priority.replaceAll('_', ' '), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: priorityColor)),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              // Footer
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                    color: Colors.grey.shade50,
+                    borderRadius: const BorderRadius.vertical(
+                        bottom: Radius.circular(20))),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    TextButton(
+                      onPressed: () {
+                        Navigator.pop(context);
+                        // TODO: implement task editing flow
+                        _editTask(task);
+                      },
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                      ),
+                      child: const Text(
+                        'Edit',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 24, vertical: 12)),
+                        child: const Text('Close',
+                            style:
+                            TextStyle(fontWeight: FontWeight.w600))),
+                  ],
+                ),
+              )
+            ]),
+          ),
+        ),
+      ),
     );
   }
 
