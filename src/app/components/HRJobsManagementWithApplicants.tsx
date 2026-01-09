@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useJobs } from "../context/JobsContext";
 import { 
   Eye, 
   EyeOff, 
@@ -384,7 +385,7 @@ const statusColors = {
 };
 
 export function HRJobsManagementWithApplicants() {
-  const [jobs, setJobs] = useState<JobPosting[]>(initialJobs);
+  const { jobs, applicants, addJob, updateJob, deleteJob: deleteJobFromContext, updateApplicantStatus: updateApplicantStatusInContext } = useJobs();
   const [searchTerm, setSearchTerm] = useState("");
   const [filterDepartment, setFilterDepartment] = useState("all");
   const [filterStatus, setFilterStatus] = useState("all");
@@ -430,7 +431,7 @@ export function HRJobsManagementWithApplicants() {
 
   // Get applicants for selected job
   const getApplicantsForJob = (jobId: string): Applicant[] => {
-    return applicantsData[jobId] || [];
+    return applicants[jobId] || [];
   };
 
   // Filter applicants with skills (AND logic - must have ALL selected skills)
@@ -514,29 +515,26 @@ HR Team`;
 
   // Toggle visibility
   const toggleVisibility = (jobId: string) => {
-    setJobs(jobs.map(job => {
-      if (job.id === jobId) {
-        const newVisibility = !job.visibleToApplicants;
-        toast.success(
-          newVisibility 
-            ? `${job.title} is now visible to applicants` 
-            : `${job.title} is now hidden from applicants`
-        );
-        return {
-          ...job,
-          visibleToApplicants: newVisibility,
-          status: newVisibility ? "active" : "hidden"
-        };
-      }
-      return job;
-    }));
+    const job = jobs.find(j => j.id === jobId);
+    if (job) {
+      const newVisibility = !job.visibleToApplicants;
+      updateJob(jobId, {
+        visibleToApplicants: newVisibility,
+        status: newVisibility ? "active" : "hidden"
+      });
+      toast.success(
+        newVisibility 
+          ? `${job.title} is now visible to applicants` 
+          : `${job.title} is now hidden from applicants`
+      );
+    }
   };
 
   // Delete job
   const deleteJob = () => {
     if (deletingJobId) {
       const job = jobs.find(j => j.id === deletingJobId);
-      setJobs(jobs.filter(j => j.id !== deletingJobId));
+      deleteJobFromContext(deletingJobId);
       toast.success(`${job?.title} has been deleted`);
       setIsDeleteDialogOpen(false);
       setDeletingJobId(null);
@@ -546,7 +544,7 @@ HR Team`;
   // Save edited job
   const saveEditedJob = () => {
     if (editingJob) {
-      setJobs(jobs.map(job => job.id === editingJob.id ? editingJob : job));
+      updateJob(editingJob.id, editingJob);
       toast.success(`${editingJob.title} has been updated`);
       setIsEditDialogOpen(false);
       setEditingJob(null);
@@ -580,7 +578,7 @@ HR Team`;
       )
     };
 
-    setJobs([jobToCreate, ...jobs]);
+    addJob(jobToCreate);
     toast.success(`${jobToCreate.title} has been created`);
     setIsNewJobDialogOpen(false);
     setNewJob({
@@ -631,9 +629,7 @@ HR Team`;
   // Update applicant status
   const updateApplicantStatus = (applicantId: string, newStatus: Applicant["status"]) => {
     if (selectedJob) {
-      applicantsData[selectedJob.id] = applicantsData[selectedJob.id].map(app =>
-        app.id === applicantId ? { ...app, status: newStatus } : app
-      );
+      updateApplicantStatusInContext(selectedJob.id, applicantId, newStatus);
       if (selectedApplicant && selectedApplicant.id === applicantId) {
         setSelectedApplicant({ ...selectedApplicant, status: newStatus });
       }
