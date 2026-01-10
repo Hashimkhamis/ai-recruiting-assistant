@@ -1,5 +1,12 @@
 import { createContext, useContext, useState, ReactNode } from "react";
 
+export type LanguageProficiency = "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+
+export interface Language {
+  language: string;
+  proficiency: LanguageProficiency;
+}
+
 interface JobPosting {
   id: string;
   title: string;
@@ -14,6 +21,7 @@ interface JobPosting {
   salary: string;
   visibleToApplicants: boolean;
   suggestedSkills?: string[];
+  requiredLanguages?: Language[];
 }
 
 interface Applicant {
@@ -34,6 +42,7 @@ interface Applicant {
   currentCompany?: string;
   expectedSalary?: string;
   noticePeriod?: string;
+  languages?: Language[];
 }
 
 interface JobsContextType {
@@ -159,7 +168,10 @@ const initialJobs: JobPosting[] = [
     ],
     salary: "$60,000 - $80,000",
     visibleToApplicants: true,
-    suggestedSkills: ["SEO", "Content Marketing", "Social Media", "Google Analytics", "Email Marketing", "Copywriting"]
+    suggestedSkills: ["SEO", "Content Marketing", "Social Media", "Google Analytics", "Email Marketing", "Copywriting"],
+    requiredLanguages: [
+      { language: "English", proficiency: "C1" }
+    ]
   }
 ];
 
@@ -182,7 +194,11 @@ const initialApplicants: Record<string, Applicant[]> = {
       portfolio: "sarahjohnson.dev",
       currentCompany: "Tech Corp",
       expectedSalary: "$140,000",
-      noticePeriod: "2 weeks"
+      noticePeriod: "2 weeks",
+      languages: [
+        { language: "English", proficiency: "C2" },
+        { language: "Spanish", proficiency: "B2" }
+      ]
     },
     {
       id: "a2",
@@ -198,7 +214,11 @@ const initialApplicants: Record<string, Applicant[]> = {
       skills: ["React", "Vue", "Angular", "TypeScript", "Redux"],
       location: "Oakland, CA",
       linkedin: "linkedin.com/in/michaelchen",
-      currentCompany: "StartupXYZ"
+      currentCompany: "StartupXYZ",
+      languages: [
+        { language: "English", proficiency: "C1" },
+        { language: "Mandarin", proficiency: "C2" }
+      ]
     },
     {
       id: "a3",
@@ -213,7 +233,11 @@ const initialApplicants: Record<string, Applicant[]> = {
       education: "BS Computer Science, UC Berkeley",
       skills: ["React", "TypeScript", "GraphQL", "Next.js", "Testing"],
       location: "San Francisco, CA",
-      portfolio: "emilydavis.com"
+      portfolio: "emilydavis.com",
+      languages: [
+        { language: "English", proficiency: "C2" },
+        { language: "French", proficiency: "B1" }
+      ]
     }
   ],
   "2": [

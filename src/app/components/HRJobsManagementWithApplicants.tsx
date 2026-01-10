@@ -24,7 +24,12 @@ import {
   Sparkles,
   Send,
   Clock,
-  XCircle
+  XCircle,
+  MoreVertical,
+  StickyNote,
+  ArrowUpDown,
+  ArrowUp,
+  ArrowDown
 } from "lucide-react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
@@ -76,6 +81,7 @@ import { Switch } from "./ui/switch";
 import { Separator } from "./ui/separator";
 import { toast } from "sonner";
 import { MultiSelectSkills } from "./MultiSelectSkills";
+import type { Language, LanguageProficiency } from "../context/JobsContext";
 
 interface Applicant {
   id: string;
@@ -95,6 +101,10 @@ interface Applicant {
   expectedSalary: string;
   noticePeriod: string;
   location: string;
+  aiScore?: number; // AI-generated score (0-100)
+  notes?: string; // HR notes about the applicant
+  languages?: Language[];
+  aiReasoning?: string; // AI-generated reasoning for the candidate match
 }
 
 interface JobPosting {
@@ -111,6 +121,7 @@ interface JobPosting {
   salary: string;
   visibleToApplicants: boolean;
   suggestedSkills?: string[]; // AI-generated skills based on job description
+  requiredLanguages?: Language[];
 }
 
 // Mock function to generate AI skills based on job description and requirements
@@ -175,7 +186,10 @@ const applicantsData: Record<string, Applicant[]> = {
       currentCompany: "Tech Innovations Inc.",
       expectedSalary: "$145,000",
       noticePeriod: "2 weeks",
-      location: "San Francisco, CA"
+      location: "San Francisco, CA",
+      aiScore: 92,
+      notes: "Strong technical background. Interview scheduled for Jan 15th. Very impressed with portfolio projects.",
+      aiReasoning: "Sarah demonstrates exceptional alignment with the Senior Frontend Developer role. Her 6 years of experience with React and TypeScript directly matches our core requirements. The portfolio showcases advanced proficiency in Next.js and modern web development practices. Strong academic background from Stanford and current role at a tech-focused company indicate cultural fit and ability to work in fast-paced environments."
     },
     {
       id: "a2",
@@ -194,7 +208,9 @@ const applicantsData: Record<string, Applicant[]> = {
       currentCompany: "Digital Solutions",
       expectedSalary: "$140,000",
       noticePeriod: "1 month",
-      location: "Remote"
+      location: "Remote",
+      aiScore: 88,
+      aiReasoning: "Michael brings solid frontend development experience with a focus on performance optimization and accessibility. His MS in Software Engineering from MIT demonstrates strong theoretical foundations. Experience with both React and Vue.js shows adaptability. However, the 1-month notice period is longer than ideal."
     },
     {
       id: "a3",
@@ -213,7 +229,9 @@ const applicantsData: Record<string, Applicant[]> = {
       currentCompany: "Creative Tech",
       expectedSalary: "$150,000",
       noticePeriod: "3 weeks",
-      location: "San Francisco, CA"
+      location: "San Francisco, CA",
+      aiScore: 95,
+      aiReasoning: "Emily is an outstanding candidate with 7 years of comprehensive frontend experience. Her expertise in React, TypeScript, and design systems (Figma, Storybook) is particularly valuable for our needs. Local to San Francisco eliminates relocation concerns. Strong salary expectations are justified by experience level and local market rates."
     }
   ],
   "2": [ // Product Manager
@@ -234,7 +252,8 @@ const applicantsData: Record<string, Applicant[]> = {
       currentCompany: "Global Tech Corp",
       expectedSalary: "$135,000",
       noticePeriod: "1 month",
-      location: "Remote"
+      location: "Remote",
+      aiScore: 85
     },
     {
       id: "a5",
@@ -253,7 +272,8 @@ const applicantsData: Record<string, Applicant[]> = {
       currentCompany: "Innovation Labs",
       expectedSalary: "$140,000",
       noticePeriod: "2 weeks",
-      location: "Remote"
+      location: "Remote",
+      aiScore: 90
     }
   ],
   "3": [ // UX Designer
@@ -274,7 +294,28 @@ const applicantsData: Record<string, Applicant[]> = {
       currentCompany: "Design Studio",
       expectedSalary: "$110,000",
       noticePeriod: "2 weeks",
-      location: "New York, NY"
+      location: "New York, NY",
+      aiScore: 87
+    },
+    {
+      id: "a7",
+      name: "Hashim Al-Farsi",
+      email: "hashim.alfarsi@email.com",
+      phone: "+1 (555) 789-1234",
+      appliedDate: "2026-01-09",
+      status: "new",
+      resumeUrl: "#",
+      coverLetter: "With extensive experience in user-centered design and a strong portfolio of successful projects, I'm excited about the opportunity to contribute to your design team. My approach combines data-driven insights with creative problem-solving.",
+      experience: "6 years",
+      education: "MA Human-Computer Interaction, Carnegie Mellon",
+      skills: ["Figma", "Sketch", "User Research", "Design Systems", "Prototyping", "Wireframing"],
+      linkedin: "linkedin.com/in/hashimalfarsi",
+      portfolio: "https://hashimdesigns.com",
+      currentCompany: "Innovation Studio",
+      expectedSalary: "$115,000",
+      noticePeriod: "3 weeks",
+      location: "New York, NY",
+      aiScore: 93
     }
   ],
   "4": [], // Data Analyst
@@ -412,6 +453,18 @@ export function HRJobsManagementWithApplicants() {
   const [applicantSearchTerm, setApplicantSearchTerm] = useState("");
   const [applicantStatusFilter, setApplicantStatusFilter] = useState("all");
   const [selectedSkillsFilter, setSelectedSkillsFilter] = useState<string[]>([]);
+  
+  // Sorting states
+  const [sortBy, setSortBy] = useState<"aiScore" | "experience" | "location" | "date" | null>(null);
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  const [locationSortInput, setLocationSortInput] = useState("");
+  const [locationSuggestions, setLocationSuggestions] = useState<string[]>([]);
+  
+  // CV viewing and notes states
+  const [isViewCVDialogOpen, setIsViewCVDialogOpen] = useState(false);
+  const [isNotesDialogOpen, setIsNotesDialogOpen] = useState(false);
+  const [currentNotes, setCurrentNotes] = useState("");
+  const [deletingApplicantId, setDeletingApplicantId] = useState<string | null>(null);
 
   // Get unique departments for filter
   const departments = Array.from(new Set(jobs.map(job => job.department)));
@@ -434,31 +487,191 @@ export function HRJobsManagementWithApplicants() {
     return applicants[jobId] || [];
   };
 
-  // Filter applicants with skills (AND logic - must have ALL selected skills)
-  const filteredApplicants = selectedJob 
-    ? getApplicantsForJob(selectedJob.id).filter(applicant => {
-        const matchesSearch = 
-          applicant.name.toLowerCase().includes(applicantSearchTerm.toLowerCase()) ||
-          applicant.email.toLowerCase().includes(applicantSearchTerm.toLowerCase());
-        
-        const matchesStatus = applicantStatusFilter === "all" || applicant.status === applicantStatusFilter;
-        
-        // Skills filter: ALL selected skills must match (AND logic)
-        const matchesSkills = selectedSkillsFilter.length === 0 || 
-          selectedSkillsFilter.every(skill => 
-            applicant.skills.some(appSkill => 
-              appSkill.toLowerCase().includes(skill.toLowerCase())
-            )
-          );
+  // Parse experience years from string (e.g., "6 years" -> 6)
+  const parseExperienceYears = (experience: string): number => {
+    const match = experience.match(/(\d+)/);
+    return match ? parseInt(match[1], 10) : 0;
+  };
 
-        return matchesSearch && matchesStatus && matchesSkills;
-      })
+  // Handle location input for autocomplete
+  const handleLocationInputChange = (value: string) => {
+    setLocationSortInput(value);
+    
+    if (value.length > 0 && selectedJob) {
+      // Get unique locations from applicants
+      const allLocations = getApplicantsForJob(selectedJob.id).map(a => a.location);
+      const uniqueLocations = Array.from(new Set(allLocations));
+      
+      // Filter locations that match the input
+      const suggestions = uniqueLocations.filter(loc => 
+        loc.toLowerCase().includes(value.toLowerCase())
+      ).slice(0, 5);
+      
+      setLocationSuggestions(suggestions);
+    } else {
+      setLocationSuggestions([]);
+    }
+  };
+
+  // Handle sort toggle
+  const handleSortToggle = (field: "aiScore" | "experience" | "date") => {
+    if (sortBy === field) {
+      // Toggle order
+      setSortOrder(sortOrder === "asc" ? "desc" : "asc");
+    } else {
+      // New sort field
+      setSortBy(field);
+      setSortOrder(field === "date" ? "desc" : "asc"); // Default to desc for date (latest first)
+    }
+  };
+
+  // Handle location sort
+  const handleLocationSort = (location: string) => {
+    setLocationSortInput(location);
+    setSortBy("location");
+    setLocationSuggestions([]);
+  };
+
+  // Filter and sort applicants
+  const filteredApplicants = selectedJob 
+    ? (() => {
+        // First, filter
+        let result = getApplicantsForJob(selectedJob.id).filter(applicant => {
+          const matchesSearch = 
+            applicant.name.toLowerCase().includes(applicantSearchTerm.toLowerCase()) ||
+            applicant.email.toLowerCase().includes(applicantSearchTerm.toLowerCase());
+          
+          const matchesStatus = applicantStatusFilter === "all" || applicant.status === applicantStatusFilter;
+          
+          // Skills filter: ALL selected skills must match (AND logic)
+          const matchesSkills = selectedSkillsFilter.length === 0 || 
+            selectedSkillsFilter.every(skill => 
+              applicant.skills.some(appSkill => 
+                appSkill.toLowerCase().includes(skill.toLowerCase())
+              )
+            );
+
+          return matchesSearch && matchesStatus && matchesSkills;
+        });
+
+        // Then, sort
+        if (sortBy) {
+          result = [...result].sort((a, b) => {
+            let comparison = 0;
+
+            switch (sortBy) {
+              case "aiScore":
+                comparison = (a.aiScore || 0) - (b.aiScore || 0);
+                break;
+              case "experience":
+                comparison = parseExperienceYears(a.experience) - parseExperienceYears(b.experience);
+                break;
+              case "location":
+                if (locationSortInput) {
+                  // Sort by proximity to input location (exact match first, then contains)
+                  const aExact = a.location.toLowerCase() === locationSortInput.toLowerCase() ? 2 : 0;
+                  const bExact = b.location.toLowerCase() === locationSortInput.toLowerCase() ? 2 : 0;
+                  const aContains = a.location.toLowerCase().includes(locationSortInput.toLowerCase()) ? 1 : 0;
+                  const bContains = b.location.toLowerCase().includes(locationSortInput.toLowerCase()) ? 1 : 0;
+                  comparison = (bExact + bContains) - (aExact + aContains);
+                } else {
+                  comparison = a.location.localeCompare(b.location);
+                }
+                break;
+              case "date":
+                comparison = new Date(a.appliedDate).getTime() - new Date(b.appliedDate).getTime();
+                break;
+            }
+
+            return sortOrder === "asc" ? comparison : -comparison;
+          });
+        }
+
+        return result;
+      })()
     : [];
 
   // Match all skills handler
   const handleMatchAll = () => {
     if (selectedJob?.suggestedSkills) {
       setSelectedSkillsFilter(selectedJob.suggestedSkills);
+    }
+  };
+
+  // Remove all skills handler
+  const handleRemoveAll = () => {
+    setSelectedSkillsFilter([]);
+  };
+
+  // View CV handler
+  const handleViewCV = (applicant: Applicant) => {
+    setSelectedApplicant(applicant);
+    setIsViewCVDialogOpen(true);
+  };
+
+  // Handle notes
+  const handleOpenNotes = (applicant: Applicant) => {
+    setSelectedApplicant(applicant);
+    setCurrentNotes(applicant.notes || "");
+    setIsNotesDialogOpen(true);
+  };
+
+  const handleSaveNotes = () => {
+    if (selectedApplicant && selectedJob) {
+      // Update notes in the applicant data
+      const updatedApplicant = { ...selectedApplicant, notes: currentNotes };
+      setSelectedApplicant(updatedApplicant);
+      
+      // Update in mock data (in a real app, this would update the backend)
+      const jobApplicants = applicantsData[selectedJob.id];
+      if (jobApplicants) {
+        const applicantIndex = jobApplicants.findIndex(a => a.id === selectedApplicant.id);
+        if (applicantIndex !== -1) {
+          jobApplicants[applicantIndex] = updatedApplicant;
+        }
+      }
+      
+      toast.success("Notes saved successfully");
+      setIsNotesDialogOpen(false);
+    }
+  };
+
+  const handleDeleteNotes = () => {
+    if (selectedApplicant && selectedJob) {
+      // Clear notes
+      const updatedApplicant = { ...selectedApplicant, notes: "" };
+      setSelectedApplicant(updatedApplicant);
+      setCurrentNotes("");
+      
+      // Update in mock data (in a real app, this would update the backend)
+      const jobApplicants = applicantsData[selectedJob.id];
+      if (jobApplicants) {
+        const applicantIndex = jobApplicants.findIndex(a => a.id === selectedApplicant.id);
+        if (applicantIndex !== -1) {
+          jobApplicants[applicantIndex] = updatedApplicant;
+        }
+      }
+      
+      toast.success("Notes deleted successfully");
+      setIsNotesDialogOpen(false);
+    }
+  };
+
+  const handleDownloadCV = () => {
+    if (selectedApplicant) {
+      // In a real app, this would download the actual CV file
+      toast.success(`Downloading CV for ${selectedApplicant.name}`);
+      // Simulate download
+      // window.open(selectedApplicant.resumeUrl, '_blank');
+    }
+  };
+
+  // Delete applicant handler
+  const handleDeleteApplicant = (applicantId: string) => {
+    if (selectedJob) {
+      // In a real app, this would delete from backend
+      toast.success("Applicant deleted successfully");
+      setDeletingApplicantId(null);
     }
   };
 
@@ -693,9 +906,11 @@ HR Team`;
                 
                 {/* Email Actions Dropdown */}
                 <DropdownMenu>
-                  <DropdownMenuTrigger className="w-48 inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-950 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-gray-900 text-gray-50 hover:bg-gray-900/90 h-10 px-4 py-2">
-                    <Mail size={16} />
-                    Send Email
+                  <DropdownMenuTrigger asChild>
+                    <Button className="w-48">
+                      <Mail size={16} className="mr-2" />
+                      Send Email
+                    </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent className="w-56">
                     <DropdownMenuLabel>Email Templates</DropdownMenuLabel>
@@ -714,6 +929,26 @@ HR Team`;
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
+
+                {/* View CV Button */}
+                <Button 
+                  variant="outline" 
+                  className="w-48"
+                  onClick={() => handleViewCV(selectedApplicant)}
+                >
+                  <FileText size={16} className="mr-2" />
+                  View CV
+                </Button>
+
+                {/* Notes Button */}
+                <Button 
+                  variant="outline" 
+                  className="w-48"
+                  onClick={() => handleOpenNotes(selectedApplicant)}
+                >
+                  <StickyNote size={16} className="mr-2" />
+                  {selectedApplicant.notes ? "Edit Notes" : "Create Note"}
+                </Button>
               </div>
             </div>
 
@@ -791,6 +1026,20 @@ HR Team`;
                 </div>
               </div>
 
+              {/* Languages */}
+              {selectedApplicant.languages && selectedApplicant.languages.length > 0 && (
+                <div>
+                  <h3 className="text-lg mb-3">Languages</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {selectedApplicant.languages.map((lang, index) => (
+                      <Badge key={index} variant="outline" className="px-3 py-1.5">
+                        {lang.language}: {lang.proficiency}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {/* Additional Info */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="p-4 border rounded-lg">
@@ -803,33 +1052,177 @@ HR Team`;
                 </div>
               </div>
 
-              {/* Links */}
+              {/* Links and Resume */}
               <div>
-                <h3 className="text-lg mb-3">Links</h3>
+                <h3 className="text-lg mb-3">Links & Documents</h3>
                 <div className="flex flex-wrap gap-3">
-                  <Button variant="outline" asChild>
-                    <a href={`https://${selectedApplicant.linkedin}`} target="_blank" rel="noopener noreferrer">
-                      <ExternalLink size={16} className="mr-2" />
-                      LinkedIn
-                    </a>
-                  </Button>
+                  {selectedApplicant.linkedin && (
+                    <Button variant="outline" asChild>
+                      <a 
+                        href={selectedApplicant.linkedin.startsWith('http') ? selectedApplicant.linkedin : `https://${selectedApplicant.linkedin}`} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                      >
+                        <ExternalLink size={16} className="mr-2" />
+                        LinkedIn
+                      </a>
+                    </Button>
+                  )}
                   {selectedApplicant.portfolio && (
                     <Button variant="outline" asChild>
-                      <a href={`https://${selectedApplicant.portfolio}`} target="_blank" rel="noopener noreferrer">
+                      <a 
+                        href={selectedApplicant.portfolio.startsWith('http') ? selectedApplicant.portfolio : `https://${selectedApplicant.portfolio}`} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                      >
                         <ExternalLink size={16} className="mr-2" />
                         Portfolio
                       </a>
                     </Button>
                   )}
-                  <Button variant="outline">
-                    <Download size={16} className="mr-2" />
-                    Download Resume
+                  <Button variant="outline" onClick={() => handleViewCV(selectedApplicant)}>
+                    <Eye size={16} className="mr-2" />
+                    View Resume
                   </Button>
                 </div>
+              </div>
+              
+              {/* AI Reasoning */}
+              {selectedApplicant.aiReasoning && (
+                <div>
+                  <h3 className="text-lg mb-3 flex items-center gap-2">
+                    <Sparkles size={20} className="text-purple-500" />
+                    AI Analysis
+                  </h3>
+                  <div className="bg-purple-50 p-4 rounded-lg border border-purple-200">
+                    <p className="text-gray-700 leading-relaxed whitespace-pre-line">{selectedApplicant.aiReasoning}</p>
+                  </div>
+                </div>
+              )}
+              
+              {/* AI Score */}
+              {selectedApplicant.aiScore !== undefined && (
+                <div>
+                  <h3 className="text-lg mb-3 flex items-center gap-2">
+                    <Sparkles size={20} className="text-purple-500" />
+                    AI Match Score
+                  </h3>
+                  <div className="p-4 border rounded-lg bg-gradient-to-r from-purple-50 to-blue-50">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm text-gray-600 mb-1">Compatibility Score</p>
+                        <p className="text-3xl font-bold text-purple-600">{selectedApplicant.aiScore}/100</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-sm text-gray-600">
+                          {selectedApplicant.aiScore >= 90 ? "Excellent Match" : 
+                           selectedApplicant.aiScore >= 80 ? "Good Match" :
+                           selectedApplicant.aiScore >= 70 ? "Fair Match" : "Needs Review"}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+              
+              {/* Notes */}
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-lg flex items-center gap-2">
+                    <StickyNote size={20} />
+                    HR Notes
+                  </h3>
+                  <Button variant="outline" size="sm" onClick={() => handleOpenNotes(selectedApplicant)}>
+                    {selectedApplicant.notes ? "Edit Notes" : "Add Notes"}
+                  </Button>
+                </div>
+                {selectedApplicant.notes && (
+                  <div className="bg-yellow-50 p-4 rounded-lg border border-yellow-200">
+                    <p className="text-gray-700 whitespace-pre-line">{selectedApplicant.notes}</p>
+                  </div>
+                )}
               </div>
             </div>
           </div>
         </div>
+
+        {/* CV Viewing Dialog */}
+        <Dialog open={isViewCVDialogOpen} onOpenChange={setIsViewCVDialogOpen}>
+          <DialogContent className="max-w-4xl max-h-[90vh]">
+            <DialogHeader>
+              <DialogTitle>Resume - {selectedApplicant?.name}</DialogTitle>
+              <DialogDescription>
+                Viewing resume for {selectedJob?.title} application
+              </DialogDescription>
+            </DialogHeader>
+            <div className="py-4">
+              <div className="border rounded-lg p-8 bg-white min-h-[600px]">
+                <div className="text-center text-gray-500 py-12">
+                  <FileText size={64} className="mx-auto mb-4 opacity-50" />
+                  <p className="text-lg mb-2">Resume Preview</p>
+                  <p className="text-sm">
+                    In a production environment, this would display the actual resume PDF or document.
+                  </p>
+                  <p className="text-sm mt-4">
+                    Resume file: <span className="font-medium">{selectedApplicant?.resumeUrl}</span>
+                  </p>
+                </div>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setIsViewCVDialogOpen(false)}>
+                Close
+              </Button>
+              <Button onClick={handleDownloadCV}>
+                <Download size={16} className="mr-2" />
+                Download Resume
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Notes Dialog */}
+        <Dialog open={isNotesDialogOpen} onOpenChange={setIsNotesDialogOpen}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>HR Notes - {selectedApplicant?.name}</DialogTitle>
+              <DialogDescription>
+                Add or edit notes about this applicant for internal reference
+              </DialogDescription>
+            </DialogHeader>
+            <div className="py-4">
+              <Label htmlFor="notes" className="mb-2">Notes</Label>
+              <Textarea
+                id="notes"
+                value={currentNotes}
+                onChange={(e) => setCurrentNotes(e.target.value)}
+                placeholder="Add notes about the candidate, interview feedback, concerns, or next steps..."
+                rows={10}
+                className="resize-none"
+              />
+            </div>
+            <DialogFooter>
+              <div className="flex justify-between w-full">
+                <Button 
+                  variant="destructive" 
+                  onClick={handleDeleteNotes}
+                  disabled={!currentNotes || currentNotes.trim() === ""}
+                >
+                  <Trash2 size={16} className="mr-2" />
+                  Delete Notes
+                </Button>
+                <div className="flex gap-2">
+                  <Button variant="outline" onClick={() => setIsNotesDialogOpen(false)}>
+                    Cancel
+                  </Button>
+                  <Button onClick={handleSaveNotes}>
+                    Save Notes
+                  </Button>
+                </div>
+              </div>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     );
   }
@@ -838,7 +1231,7 @@ HR Team`;
   if (selectedJob) {
     return (
       <div className="min-h-screen bg-gray-50 p-8">
-        <div className="max-w-7xl mx-auto">
+        <div className="max-w-[1800px] mx-auto">
           <Button 
             variant="ghost" 
             onClick={backToJobsList}
@@ -848,133 +1241,267 @@ HR Team`;
             Back to Jobs
           </Button>
 
-          {/* Job Header with Full Information */}
-          <div className="bg-white p-6 rounded-lg border border-gray-200 mb-6">
-            <div className="flex items-start justify-between mb-4">
-              <div>
-                <h1 className="text-3xl mb-2">{selectedJob.title}</h1>
-                <div className="flex items-center gap-4 text-gray-600 mb-4">
-                  <div className="flex items-center gap-1">
-                    <Building size={16} />
-                    {selectedJob.department}
+          {/* Split Layout: Job Description (Left) | Applicants (Right) */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Left Side: Job Description */}
+            <div className="lg:col-span-1">
+              <div className="bg-white p-6 rounded-lg border border-gray-200 sticky top-8">
+                <div className="mb-4">
+                  <h2 className="text-2xl mb-2">{selectedJob.title}</h2>
+                  <Badge 
+                    variant={
+                      selectedJob.status === "active" ? "default" : 
+                      selectedJob.status === "hidden" ? "secondary" : 
+                      "outline"
+                    }
+                    className="mb-4"
+                  >
+                    {selectedJob.status}
+                  </Badge>
+                </div>
+
+                <div className="space-y-4">
+                  <div className="flex items-center gap-2 text-sm text-gray-600">
+                    <Building size={16} className="flex-shrink-0" />
+                    <span>{selectedJob.department}</span>
                   </div>
-                  <div className="flex items-center gap-1">
-                    <MapPin size={16} />
-                    {selectedJob.location}
+                  <div className="flex items-center gap-2 text-sm text-gray-600">
+                    <MapPin size={16} className="flex-shrink-0" />
+                    <span>{selectedJob.location}</span>
                   </div>
-                  <div className="flex items-center gap-1">
-                    <Briefcase size={16} />
-                    {selectedJob.type}
+                  <div className="flex items-center gap-2 text-sm text-gray-600">
+                    <Briefcase size={16} className="flex-shrink-0" />
+                    <span>{selectedJob.type}</span>
                   </div>
-                  <div className="flex items-center gap-1">
-                    <Users size={16} />
-                    {getApplicantsForJob(selectedJob.id).length} Applicants
+                  <div className="flex items-center gap-2 text-sm text-gray-600">
+                    <Users size={16} className="flex-shrink-0" />
+                    <span>{getApplicantsForJob(selectedJob.id).length} Applicants</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm text-gray-600">
+                    <Calendar size={16} className="flex-shrink-0" />
+                    <span>Posted {new Date(selectedJob.postedDate).toLocaleDateString()}</span>
                   </div>
                 </div>
-              </div>
-              <Badge 
-                variant={
-                  selectedJob.status === "active" ? "default" : 
-                  selectedJob.status === "hidden" ? "secondary" : 
-                  "outline"
-                }
-              >
-                {selectedJob.status}
-              </Badge>
-            </div>
 
-            <Separator className="my-4" />
-
-            {/* Job Details */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <h3 className="font-semibold mb-2">Description</h3>
-                <p className="text-gray-700">{selectedJob.description}</p>
-              </div>
-              <div>
-                <h3 className="font-semibold mb-2">Salary Range</h3>
-                <p className="text-gray-700">{selectedJob.salary}</p>
-                <h3 className="font-semibold mb-2 mt-4">Posted Date</h3>
-                <p className="text-gray-700">{new Date(selectedJob.postedDate).toLocaleDateString()}</p>
-              </div>
-            </div>
-
-            {selectedJob.requirements.length > 0 && (
-              <>
                 <Separator className="my-4" />
-                <div>
-                  <h3 className="font-semibold mb-2">Requirements</h3>
-                  <ul className="list-disc list-inside space-y-1">
-                    {selectedJob.requirements.map((req, idx) => (
-                      <li key={idx} className="text-gray-700">{req}</li>
-                    ))}
-                  </ul>
-                </div>
-              </>
-            )}
-          </div>
 
-          {/* Applicants Filters */}
-          <div className="bg-white p-6 rounded-lg border border-gray-200 mb-6">
-            <div className="flex flex-col gap-4">
-              <div className="flex flex-col md:flex-row gap-4">
-                <div className="flex-1 relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
-                  <Input
-                    placeholder="Search applicants by name or email..."
-                    value={applicantSearchTerm}
-                    onChange={(e) => setApplicantSearchTerm(e.target.value)}
-                    className="pl-10"
-                  />
-                </div>
-                <Select value={applicantStatusFilter} onValueChange={setApplicantStatusFilter}>
-                  <SelectTrigger className="w-full md:w-48">
-                    <SelectValue placeholder="Filter by status" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Status</SelectItem>
-                    <SelectItem value="new">New</SelectItem>
-                    <SelectItem value="reviewing">Reviewing</SelectItem>
-                    <SelectItem value="interview">Interview</SelectItem>
-                    <SelectItem value="offer">Offer</SelectItem>
-                    <SelectItem value="hired">Hired</SelectItem>
-                    <SelectItem value="rejected">Rejected</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              
-              {/* Skills Filter */}
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-2">
-                    <Sparkles size={16} className="text-purple-500" />
-                    <Label className="text-sm">Preferred skills</Label>
+                <div className="space-y-4">
+                  <div>
+                    <h3 className="font-semibold mb-2 text-sm">Description</h3>
+                    <p className="text-sm text-gray-700">{selectedJob.description}</p>
                   </div>
-                  {selectedJob.suggestedSkills && selectedJob.suggestedSkills.length > 0 && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={handleMatchAll}
-                    >
-                      Match all
-                    </Button>
+
+                  <div>
+                    <h3 className="font-semibold mb-2 text-sm">Salary Range</h3>
+                    <p className="text-sm text-gray-700">{selectedJob.salary}</p>
+                  </div>
+
+                  {selectedJob.requirements.length > 0 && (
+                    <div>
+                      <h3 className="font-semibold mb-2 text-sm">Requirements</h3>
+                      <ul className="list-disc list-inside space-y-1 text-sm text-gray-700">
+                        {selectedJob.requirements.map((req, idx) => (
+                          <li key={idx}>{req}</li>
+                        ))}
+                      </ul>
+                    </div>
                   )}
                 </div>
-                <p className="text-sm text-gray-600 mb-3">
-                  All selected skills must appear in candidates' applications.
-                </p>
-                <MultiSelectSkills
-                  selectedSkills={selectedSkillsFilter}
-                  onSkillsChange={setSelectedSkillsFilter}
-                  suggestions={selectedJob.suggestedSkills || []}
-                  placeholder="Type a skill and press Enter..."
-                />
               </div>
             </div>
-          </div>
 
-          {/* Applicants Table */}
-          <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+            {/* Right Side: Applicants List */}
+            <div className="lg:col-span-2 space-y-6">
+              {/* Filters and Search */}
+              <div className="bg-white p-6 rounded-lg border border-gray-200">
+                <div className="flex flex-col gap-4">
+                  {/* Search and Status Filter */}
+                  <div className="flex flex-col md:flex-row gap-4">
+                    <div className="flex-1 relative">
+                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
+                      <Input
+                        placeholder="Search applicants by name or email..."
+                        value={applicantSearchTerm}
+                        onChange={(e) => setApplicantSearchTerm(e.target.value)}
+                        className="pl-10"
+                      />
+                    </div>
+                    <Select value={applicantStatusFilter} onValueChange={setApplicantStatusFilter}>
+                      <SelectTrigger className="w-full md:w-48">
+                        <SelectValue placeholder="Filter by status" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Status</SelectItem>
+                        <SelectItem value="new">New</SelectItem>
+                        <SelectItem value="reviewing">Reviewing</SelectItem>
+                        <SelectItem value="interview">Interview</SelectItem>
+                        <SelectItem value="offer">Offer</SelectItem>
+                        <SelectItem value="hired">Hired</SelectItem>
+                        <SelectItem value="rejected">Rejected</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <Separator />
+
+                  {/* Sorting Controls */}
+                  <div>
+                    <Label className="text-sm mb-3 block">Sort Applicants</Label>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                      {/* AI Score Sort */}
+                      <Button
+                        variant={sortBy === "aiScore" ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => handleSortToggle("aiScore")}
+                        className="justify-between"
+                      >
+                        <span className="flex items-center gap-1">
+                          <Sparkles size={14} />
+                          AI Score
+                        </span>
+                        {sortBy === "aiScore" && (
+                          sortOrder === "asc" ? <ArrowUp size={14} /> : <ArrowDown size={14} />
+                        )}
+                      </Button>
+
+                      {/* Experience Sort */}
+                      <Button
+                        variant={sortBy === "experience" ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => handleSortToggle("experience")}
+                        className="justify-between"
+                      >
+                        <span className="flex items-center gap-1">
+                          <Briefcase size={14} />
+                          Experience
+                        </span>
+                        {sortBy === "experience" && (
+                          sortOrder === "asc" ? <ArrowUp size={14} /> : <ArrowDown size={14} />
+                        )}
+                      </Button>
+
+                      {/* Date Sort */}
+                      <Button
+                        variant={sortBy === "date" ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => handleSortToggle("date")}
+                        className="justify-between"
+                      >
+                        <span className="flex items-center gap-1">
+                          <Calendar size={14} />
+                          {sortBy === "date" && sortOrder === "desc" ? "Latest" : "Oldest"}
+                        </span>
+                        {sortBy === "date" && (
+                          sortOrder === "asc" ? <ArrowUp size={14} /> : <ArrowDown size={14} />
+                        )}
+                      </Button>
+
+                      {/* Clear Sort */}
+                      {sortBy && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            setSortBy(null);
+                            setLocationSortInput("");
+                            setLocationSuggestions([]);
+                          }}
+                        >
+                          <X size={14} className="mr-1" />
+                          Clear
+                        </Button>
+                      )}
+                    </div>
+
+                    {/* Location Sort with Autocomplete */}
+                    <div className="mt-3 relative">
+                      <div className="flex gap-2">
+                        <div className="flex-1 relative">
+                          <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
+                          <Input
+                            placeholder="Type location to sort..."
+                            value={locationSortInput}
+                            onChange={(e) => handleLocationInputChange(e.target.value)}
+                            className="pl-9 text-sm"
+                          />
+                        </div>
+                        {locationSortInput && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                              setLocationSortInput("");
+                              setLocationSuggestions([]);
+                              if (sortBy === "location") setSortBy(null);
+                            }}
+                          >
+                            <X size={16} />
+                          </Button>
+                        )}
+                      </div>
+                      {/* Autocomplete Suggestions */}
+                      {locationSuggestions.length > 0 && (
+                        <div className="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg">
+                          {locationSuggestions.map((location, idx) => (
+                            <button
+                              key={idx}
+                              onClick={() => handleLocationSort(location)}
+                              className="w-full text-left px-4 py-2 text-sm hover:bg-gray-50 first:rounded-t-lg last:rounded-b-lg"
+                            >
+                              <MapPin size={14} className="inline mr-2 text-gray-400" />
+                              {location}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <Separator />
+                  
+                  {/* Skills Filter */}
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-2">
+                        <Sparkles size={16} className="text-purple-500" />
+                        <Label className="text-sm">Filter by Skills</Label>
+                      </div>
+                      <div className="flex gap-2">
+                        {selectedJob.suggestedSkills && selectedJob.suggestedSkills.length > 0 && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={handleMatchAll}
+                          >
+                            Match all
+                          </Button>
+                        )}
+                        {selectedSkillsFilter.length > 0 && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={handleRemoveAll}
+                          >
+                            Remove all
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                    <p className="text-sm text-gray-600 mb-3">
+                      All selected skills must appear in candidates' applications.
+                    </p>
+                    <MultiSelectSkills
+                      selectedSkills={selectedSkillsFilter}
+                      onSkillsChange={setSelectedSkillsFilter}
+                      suggestions={selectedJob.suggestedSkills || []}
+                      placeholder="Type a skill and press Enter..."
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Applicants Table */}
+              <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -986,13 +1513,19 @@ HR Team`;
                   <TableHead>Skills</TableHead>
                   <TableHead>Location</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead className="text-center">
+                    <div className="flex items-center justify-center gap-1">
+                      <Sparkles size={14} className="text-purple-500" />
+                      AI Score
+                    </div>
+                  </TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredApplicants.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={9} className="text-center py-8 text-gray-500">
+                    <TableCell colSpan={10} className="text-center py-8 text-gray-500">
                       {getApplicantsForJob(selectedJob.id).length === 0 
                         ? "No applicants yet for this position"
                         : "No applicants found matching your filters"}
@@ -1050,25 +1583,123 @@ HR Team`;
                           {applicant.status}
                         </Badge>
                       </TableCell>
+                      <TableCell className="text-center">
+                        {applicant.aiScore !== undefined ? (
+                          <div className="flex items-center justify-center">
+                            <Badge 
+                              variant="outline" 
+                              className={
+                                applicant.aiScore >= 90 ? "bg-green-50 text-green-700 border-green-300" :
+                                applicant.aiScore >= 80 ? "bg-blue-50 text-blue-700 border-blue-300" :
+                                applicant.aiScore >= 70 ? "bg-yellow-50 text-yellow-700 border-yellow-300" :
+                                "bg-gray-50 text-gray-700 border-gray-300"
+                              }
+                            >
+                              {applicant.aiScore}
+                            </Badge>
+                          </div>
+                        ) : (
+                          <span className="text-gray-400 text-sm">-</span>
+                        )}
+                      </TableCell>
                       <TableCell>
-                        <div className="flex items-center justify-end gap-2">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedApplicant(applicant);
-                            }}
-                          >
-                            <Eye size={16} />
-                          </Button>
+                        <div className="flex items-center justify-end">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                <MoreVertical size={16} />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-48">
+                              <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setSelectedApplicant(applicant);
+                                }}
+                              >
+                                <Eye size={16} className="mr-2" />
+                                View Details
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleViewCV(applicant);
+                                }}
+                              >
+                                <FileText size={16} className="mr-2" />
+                                View CV
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleOpenNotes(applicant);
+                                }}
+                              >
+                                <StickyNote size={16} className="mr-2" />
+                                {applicant.notes ? "Edit Notes" : "Add Note"}
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuLabel className="text-xs text-gray-500">Change Status</DropdownMenuLabel>
+                              <DropdownMenuItem
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  updateApplicantStatus(applicant.id, "reviewing");
+                                }}
+                              >
+                                Set to Reviewing
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  updateApplicantStatus(applicant.id, "interview");
+                                }}
+                              >
+                                Set to Interview
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  updateApplicantStatus(applicant.id, "offer");
+                                }}
+                              >
+                                Set to Offer
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  updateApplicantStatus(applicant.id, "rejected");
+                                }}
+                              >
+                                Set to Rejected
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem
+                                className="text-red-600"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setDeletingApplicantId(applicant.id);
+                                }}
+                              >
+                                <Trash2 size={16} className="mr-2" />
+                                Delete Application
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         </div>
                       </TableCell>
                     </TableRow>
                   ))
                 )}
-              </TableBody>
-            </Table>
+                </TableBody>
+              </Table>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -1555,6 +2186,105 @@ HR Team`;
             <AlertDialogFooter>
               <AlertDialogCancel>Cancel</AlertDialogCancel>
               <AlertDialogAction onClick={deleteJob} className="bg-red-500 hover:bg-red-600">
+                Delete
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
+        {/* CV Viewing Dialog */}
+        <Dialog open={isViewCVDialogOpen} onOpenChange={setIsViewCVDialogOpen}>
+          <DialogContent className="max-w-4xl max-h-[90vh]">
+            <DialogHeader>
+              <DialogTitle>Resume - {selectedApplicant?.name}</DialogTitle>
+              <DialogDescription>
+                Viewing resume for {selectedJob?.title} application
+              </DialogDescription>
+            </DialogHeader>
+            <div className="py-4">
+              <div className="border rounded-lg p-8 bg-white min-h-[600px]">
+                <div className="text-center text-gray-500 py-12">
+                  <FileText size={64} className="mx-auto mb-4 opacity-50" />
+                  <p className="text-lg mb-2">Resume Preview</p>
+                  <p className="text-sm">
+                    In a production environment, this would display the actual resume PDF or document.
+                  </p>
+                  <p className="text-sm mt-4">
+                    Resume file: <span className="font-medium">{selectedApplicant?.resumeUrl}</span>
+                  </p>
+                </div>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setIsViewCVDialogOpen(false)}>
+                Close
+              </Button>
+              <Button onClick={handleDownloadCV}>
+                <Download size={16} className="mr-2" />
+                Download Resume
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Notes Dialog */}
+        <Dialog open={isNotesDialogOpen} onOpenChange={setIsNotesDialogOpen}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>HR Notes - {selectedApplicant?.name}</DialogTitle>
+              <DialogDescription>
+                Add or edit notes about this applicant for internal reference
+              </DialogDescription>
+            </DialogHeader>
+            <div className="py-4">
+              <Label htmlFor="notes" className="mb-2">Notes</Label>
+              <Textarea
+                id="notes"
+                value={currentNotes}
+                onChange={(e) => setCurrentNotes(e.target.value)}
+                placeholder="Add notes about the candidate, interview feedback, concerns, or next steps..."
+                rows={10}
+                className="resize-none"
+              />
+            </div>
+            <DialogFooter>
+              <div className="flex justify-between w-full">
+                <Button 
+                  variant="destructive" 
+                  onClick={handleDeleteNotes}
+                  disabled={!currentNotes || currentNotes.trim() === ""}
+                >
+                  <Trash2 size={16} className="mr-2" />
+                  Delete Notes
+                </Button>
+                <div className="flex gap-2">
+                  <Button variant="outline" onClick={() => setIsNotesDialogOpen(false)}>
+                    Cancel
+                  </Button>
+                  <Button onClick={handleSaveNotes}>
+                    Save Notes
+                  </Button>
+                </div>
+              </div>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Delete Applicant Confirmation Dialog */}
+        <AlertDialog open={deletingApplicantId !== null} onOpenChange={(open) => !open && setDeletingApplicantId(null)}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete Application?</AlertDialogTitle>
+              <AlertDialogDescription>
+                This action cannot be undone. This will permanently delete this application.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction 
+                onClick={() => deletingApplicantId && handleDeleteApplicant(deletingApplicantId)} 
+                className="bg-red-500 hover:bg-red-600"
+              >
                 Delete
               </AlertDialogAction>
             </AlertDialogFooter>

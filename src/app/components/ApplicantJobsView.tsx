@@ -13,7 +13,8 @@ import {
   ExternalLink,
   X,
   CheckCircle2,
-  ArrowRight
+  ArrowRight,
+  Globe
 } from "lucide-react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
@@ -21,6 +22,13 @@ import { Badge } from "./ui/badge";
 import { Card, CardContent } from "./ui/card";
 import { Label } from "./ui/label";
 import { Textarea } from "./ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "./ui/select";
 import {
   Dialog,
   DialogContent,
@@ -33,6 +41,7 @@ import { Separator } from "./ui/separator";
 import { ScrollArea } from "./ui/scroll-area";
 import { toast } from "sonner";
 import { useJobs } from "../context/JobsContext";
+import type { Language, LanguageProficiency } from "../context/JobsContext";
 
 interface ApplicationFormData {
   name: string;
@@ -49,6 +58,7 @@ interface ApplicationFormData {
   noticePeriod: string;
   location: string;
   resumeFile?: File;
+  languages: Language[];
 }
 
 export function ApplicantJobsView() {
@@ -66,6 +76,8 @@ export function ApplicantJobsView() {
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [isApplyDialogOpen, setIsApplyDialogOpen] = useState(false);
   const [skillInput, setSkillInput] = useState("");
+  const [languageInput, setLanguageInput] = useState("");
+  const [languageProficiency, setLanguageProficiency] = useState<LanguageProficiency>("B1");
   const [applicationForm, setApplicationForm] = useState<ApplicationFormData>({
     name: "",
     email: "",
@@ -80,6 +92,7 @@ export function ApplicantJobsView() {
     expectedSalary: "",
     noticePeriod: "",
     location: "",
+    languages: [],
   });
 
   // Filter only visible jobs
@@ -145,6 +158,7 @@ export function ApplicantJobsView() {
       expectedSalary: "",
       noticePeriod: "",
       location: "",
+      languages: [],
     });
   };
 
@@ -170,6 +184,52 @@ export function ApplicantJobsView() {
       e.preventDefault();
       addSkill();
     }
+  };
+
+  const addLanguage = () => {
+    if (languageInput.trim()) {
+      const languageExists = applicationForm.languages.some(
+        lang => lang.language.toLowerCase() === languageInput.trim().toLowerCase()
+      );
+      
+      if (languageExists) {
+        toast.error("This language has already been added");
+        return;
+      }
+
+      setApplicationForm({
+        ...applicationForm,
+        languages: [...applicationForm.languages, { language: languageInput.trim(), proficiency: languageProficiency }]
+      });
+      setLanguageInput("");
+      setLanguageProficiency("B1");
+    }
+  };
+
+  const removeLanguage = (languageToRemove: string) => {
+    setApplicationForm({
+      ...applicationForm,
+      languages: applicationForm.languages.filter(lang => lang.language !== languageToRemove)
+    });
+  };
+
+  const handleLanguageKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      addLanguage();
+    }
+  };
+
+  const getProficiencyLabel = (proficiency: LanguageProficiency): string => {
+    const labels: Record<LanguageProficiency, string> = {
+      "A1": "A1 – Beginner",
+      "A2": "A2 – Elementary",
+      "B1": "B1 – Intermediate",
+      "B2": "B2 – Upper-Intermediate",
+      "C1": "C1 – Advanced",
+      "C2": "C2 – Proficient / Native-like"
+    };
+    return labels[proficiency];
   };
 
   const handleSubmitApplication = () => {
@@ -207,6 +267,7 @@ export function ApplicantJobsView() {
       currentCompany: applicationForm.currentCompany,
       expectedSalary: applicationForm.expectedSalary,
       noticePeriod: applicationForm.noticePeriod,
+      languages: applicationForm.languages,
     };
 
     // Add application to context
@@ -743,6 +804,61 @@ export function ApplicantJobsView() {
                   <p className="text-sm text-green-600 mt-2">
                     ✓ {applicationForm.resumeFile.name}
                   </p>
+                )}
+              </div>
+            </div>
+
+            <Separator />
+
+            {/* Languages */}
+            <div>
+              <h3 className="font-semibold mb-4 flex items-center gap-2">
+                <Globe size={18} />
+                Languages
+              </h3>
+              <div>
+                <Label htmlFor="language">Add a language</Label>
+                <div className="flex gap-2 mb-3">
+                  <Input
+                    id="language"
+                    value={languageInput}
+                    onChange={(e) => setLanguageInput(e.target.value)}
+                    onKeyDown={handleLanguageKeyDown}
+                    placeholder="Type a language and press Enter"
+                  />
+                  <Select
+                    value={languageProficiency}
+                    onValueChange={(value) => setLanguageProficiency(value as LanguageProficiency)}
+                  >
+                    <SelectTrigger className="w-40">
+                      <SelectValue placeholder="Select proficiency">{getProficiencyLabel(languageProficiency)}</SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="A1">A1 – Beginner</SelectItem>
+                      <SelectItem value="A2">A2 – Elementary</SelectItem>
+                      <SelectItem value="B1">B1 – Intermediate</SelectItem>
+                      <SelectItem value="B2">B2 – Upper-Intermediate</SelectItem>
+                      <SelectItem value="C1">C1 – Advanced</SelectItem>
+                      <SelectItem value="C2">C2 – Proficient / Native-like</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <Button type="button" onClick={addLanguage} variant="outline">Add</Button>
+                </div>
+                {applicationForm.languages.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {applicationForm.languages.map((lang, idx) => (
+                      <Badge key={idx} variant="secondary" className="px-3 py-1.5">
+                        {lang.language} ({getProficiencyLabel(lang.proficiency)})
+                        <button
+                          type="button"
+                          onClick={() => removeLanguage(lang.language)}
+                          className="ml-2 hover:bg-gray-400 rounded-full p-0.5"
+                        >
+                          <X size={12} />
+                        </button>
+                      </Badge>
+                    ))}
+                  </div>
                 )}
               </div>
             </div>
