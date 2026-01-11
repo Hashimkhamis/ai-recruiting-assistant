@@ -59,5 +59,71 @@
       "Agile",
       "Data Analysis"
     ]
+  },
+  {
+    "id": "e5a6ff8d",
+    "title": "Junior Data Analyst",
+    "department": "IT",
+    "location": "Hamburg, Germany",
+    "type": "Full-time",
+    "status": "hidden",
+    "postedDate": "2026-01-11",
+    "applicants": 1,
+    "description": "Moin, we’re Spaceteams! We build high-quality software and data-driven solutions with real value — pragmatic, fast, and without unnecessary fluff. Our projects span different industries like e-commerce, gaming, health, and more, and we’re always looking for new challenges.\nWe live a culture that celebrates teamwork, fast iterations, and measurable results. Our way of working is direct, solution-oriented, authentic, and customer-centric.\nAbout your role\nWith us, you will…\nhelp turn data into clear insights and actionable recommendations for product and business teams.\nbuild and maintain dashboards and recurring reports that stakeholders actually use.\nclean, validate, and combine data from multiple sources to make it analysis-ready.\ndefine and track KPIs together with Product Owners and stakeholders.\ninvestigate trends, anomalies, and user behavior (funnels, retention, cohorts) and summarize findings clearly.\nsupport experimentation (A/B tests) with tracking checks and post-analysis.\ndocument definitions, analyses, and processes to improve our analytics foundation over time.\nlearn fast through feedback, pairing, and knowledge sharing — and contribute to our culture through internal initiatives.",
+    "requirements": [
+      "We’re looking for someone with:",
+      "first hands-on experience in data analysis (internship, working student role, bootcamp, or personal projects).",
+      "confidence with SQL and a strong interest in working with data daily.",
+      "solid analytical thinking and a basic understanding of statistics (e.g., distributions, correlation, significance basics).",
+      "a structured approach to solving problems and translating business questions into analysis steps.",
+      "a careful mindset around data quality, definitions, and reproducibility.",
+      "good communication skills in German (B2/C1 — adjust as needed) and English.",
+      "a valid EU work permit (if required for your hiring setup).",
+      "Nice to have:",
+      "experience with a BI tool (e.g., Looker, Power BI, Tableau, Metabase).",
+      "basic Python skills (pandas) or willingness to learn.",
+      "familiarity with product analytics concepts (events, tracking plans, funnels, cohorts).",
+      "experience in agile environments and iterating quickly based on feedback.",
+      "comfort working remotely and excitement for monthly onsites in Hamburg."
+    ],
+    "salary": "50,000 - 70,000",
+    "visibleToApplicants": false,
+    "suggestedSkills": [
+      "Python",
+      "SQL",
+      "R",
+      "Tableau",
+      "Power BI",
+      "Excel",
+      "Data Visualization",
+      "Statistics",
+      "Machine Learning",
+      "Data Analysis",
+      "Agile"
+    ],
+    "requiredLanguages": null,
+    "jobProfile": {
+      "must": [
+        "first hands-on experience in data analysis (internship, working student role, bootcamp, or personal projects)",
+        "confidence with SQL and a strong interest in working with data daily",
+        "solid analytical thinking and a basic understanding of statistics (e.g., distributions, correlation, significance basics)",
+        "a structured approach to solving problems and translating business questions into analysis steps",
+        "a careful mindset around data quality, definitions, and reproducibility",
+        "good communication skills in German (B2/C1 — adjust as needed) and English",
+        "a valid EU work permit (if required for your hiring setup)"
+      ],
+      "good": [],
+      "nice": [
+        "experience with a BI tool (e.g., Looker, Power BI, Tableau, Metabase)",
+        "basic Python skills (pandas) or willingness to learn",
+        "familiarity with product analytics concepts (events, tracking plans, funnels, cohorts)",
+        "experience in agile environments and iterating quickly based on feedback",
+        "comfort working remotely and excitement for monthly onsites in Hamburg"
+      ],
+      "notes": "",
+      "version": "v1"
+    },
+    "jobProfileHash": "41c5196de976534a",
+    "jobProfileUpdatedAt": "2026-01-11T23:34:42.266313"
   }
 ]

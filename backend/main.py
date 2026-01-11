@@ -410,6 +410,16 @@ async def apply_to_job(
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to save file: {str(e)}")
     
+    # Extract text from CV for AI scoring
+    resume_text = ""
+    try:
+        from utils.cv_extraction import extract_cv_text
+        resume_text = extract_cv_text(file_path)
+        if resume_text:
+            logging.info(f"Extracted {len(resume_text)} chars from resume")
+    except Exception as e:
+        logging.warning(f"CV extraction failed: {e}")
+    
     # Parse skills and languages
     skills_list = [s.strip() for s in skills.split(",") if s.strip()] if skills else []
     
@@ -446,7 +456,7 @@ async def apply_to_job(
     
     # Try AI scoring
     try:
-        ai_score = await score_applicant(job, applicant_data, file_path)
+        ai_score = await score_applicant(job, applicant_data, file_path, resume_text=resume_text)
         applicant_data["aiScore"] = ai_score
     except Exception as e:
         logging.error(f"AI scoring failed: {e}")
@@ -507,13 +517,14 @@ async def get_uploaded_file(filename: str):
 # AI SCORING INTEGRATION
 # ============================================================================
 
-async def score_applicant(job: Dict, applicant: Dict, resume_path: Path) -> Optional[Dict]:
+async def score_applicant(job: Dict, applicant: Dict, resume_path: Path, resume_text: str = "") -> Optional[Dict]:
     """Score an applicant using AI with structured job profile."""
     try:
         # Try to import AI scoring module
         from utils.ai_scoring import score_candidate
         from utils.schemas import ScoreResultV1, JobProfileV1
         from utils.job_analysis import analyze_job_profile, compute_job_profile_hash
+        from utils.cv_extraction import extract_evidence_snippets
         
         # Get job profile (or generate fallback if missing)
         job_profile = job.get("jobProfile")
@@ -578,13 +589,20 @@ Requirements:
             "coverLetter": applicant.get("coverLetter", ""),
         }
         
+        # Add resume text if available (for AI to cite evidence)
+        evidence_snippets = None
+        if resume_text:
+            candidate_profile["resume_text_excerpt"] = resume_text[:12000]
+            evidence_snippets = extract_evidence_snippets(resume_text, max_snippets=25)
+        
         # Call AI scoring with job profile
         result: ScoreResultV1 = score_candidate(
             job_id=str(job.get("id", "")),
             candidate_id=str(applicant.get("id", "")),
             job_profile=job_profile,
             job_profile_hash=job_profile_hash,
-            candidate_profile=candidate_profile
+            candidate_profile=candidate_profile,
+            evidence_snippets=evidence_snippets
         )
         
         return {

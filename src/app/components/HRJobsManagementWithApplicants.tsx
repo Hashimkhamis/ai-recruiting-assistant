@@ -29,7 +29,9 @@ import {
   StickyNote,
   ArrowUpDown,
   ArrowUp,
-  ArrowDown
+  ArrowDown,
+  ChevronDown,
+  ChevronUp
 } from "lucide-react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
@@ -79,6 +81,7 @@ import { Label } from "./ui/label";
 import { Textarea } from "./ui/textarea";
 import { Switch } from "./ui/switch";
 import { Separator } from "./ui/separator";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./ui/collapsible";
 import { toast } from "sonner";
 import { MultiSelectSkills } from "./MultiSelectSkills";
 import type { Language, LanguageProficiency } from "../context/JobsContext";
@@ -818,10 +821,10 @@ HR Team`;
   };
 
   // Delete job
-  const deleteJob = () => {
+  const deleteJob = async () => {
     if (deletingJobId) {
       const job = jobs.find(j => j.id === deletingJobId);
-      deleteJobFromContext(deletingJobId);
+      await deleteJobFromContext(deletingJobId);
       toast.success(`${job?.title} has been deleted`);
       setIsDeleteDialogOpen(false);
       setDeletingJobId(null);
@@ -829,9 +832,9 @@ HR Team`;
   };
 
   // Save edited job
-  const saveEditedJob = () => {
+  const saveEditedJob = async () => {
     if (editingJob) {
-      updateJob(editingJob.id, editingJob);
+      await updateJob(editingJob.id, editingJob);
       toast.success(`${editingJob.title} has been updated`);
       setIsEditDialogOpen(false);
       setEditingJob(null);
@@ -839,14 +842,14 @@ HR Team`;
   };
 
   // Create new job
-  const createNewJob = () => {
+  const createNewJob = async () => {
     if (!newJob.title || !newJob.department || !newJob.location) {
       toast.error("Please fill in all required fields");
       return;
     }
 
     const jobToCreate: JobPosting = {
-      id: String(Date.now()),
+      id: String(Date.now()), // Temporary ID, backend will assign real one
       title: newJob.title,
       department: newJob.department,
       location: newJob.location,
@@ -865,7 +868,7 @@ HR Team`;
       )
     };
 
-    addJob(jobToCreate);
+    await addJob(jobToCreate);
     toast.success(`${jobToCreate.title} has been created`);
     setIsNewJobDialogOpen(false);
     setNewJob({
@@ -1185,6 +1188,68 @@ HR Team`;
                     )}
                   </div>
                 </div>
+              )}
+
+              {/* Extracted CV Evidence (transparency) */}
+              {selectedApplicant.aiScore !== undefined && (
+                <Collapsible className="w-full">
+                  <CollapsibleTrigger asChild>
+                    <Button variant="ghost" className="w-full justify-between p-0 h-auto hover:bg-transparent">
+                      <h3 className="text-lg flex items-center gap-2">
+                        <FileText size={20} className="text-gray-500" />
+                        Extracted CV Evidence (transparency)
+                      </h3>
+                      <ChevronDown className="h-5 w-5 text-gray-500 transition-transform duration-200 data-[state=open]:rotate-180" />
+                    </Button>
+                  </CollapsibleTrigger>
+                  <CollapsibleContent className="mt-3">
+                    <div className="p-4 border rounded-lg bg-gray-100 text-sm">
+                      {(() => {
+                        // Extract evidence from aiScore.reasons
+                        if (typeof selectedApplicant.aiScore !== "object" || !selectedApplicant.aiScore.reasons) {
+                          return <p className="text-gray-500 italic">No CV evidence extracted.</p>;
+                        }
+                        
+                        // Flatten all evidence strings
+                        const allEvidence: string[] = [];
+                        for (const reason of selectedApplicant.aiScore.reasons) {
+                          if (reason.evidence) {
+                            if (Array.isArray(reason.evidence)) {
+                              allEvidence.push(...reason.evidence);
+                            } else if (typeof reason.evidence === 'string') {
+                              allEvidence.push(reason.evidence);
+                            }
+                          }
+                        }
+                        
+                        // Trim, deduplicate (case-insensitive), keep first 8
+                        const seen = new Set<string>();
+                        const uniqueEvidence: string[] = [];
+                        for (const ev of allEvidence) {
+                          const trimmed = ev.trim();
+                          const lower = trimmed.toLowerCase();
+                          if (trimmed && !seen.has(lower)) {
+                            seen.add(lower);
+                            uniqueEvidence.push(trimmed);
+                            if (uniqueEvidence.length >= 8) break;
+                          }
+                        }
+                        
+                        if (uniqueEvidence.length === 0) {
+                          return <p className="text-gray-500 italic">No CV evidence extracted.</p>;
+                        }
+                        
+                        return (
+                          <ul className="list-disc list-inside space-y-1 text-gray-700">
+                            {uniqueEvidence.map((ev, idx) => (
+                              <li key={idx}>{ev}</li>
+                            ))}
+                          </ul>
+                        );
+                      })()}
+                    </div>
+                  </CollapsibleContent>
+                </Collapsible>
               )}
 
               {/* Cover Letter */}

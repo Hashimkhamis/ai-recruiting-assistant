@@ -69,9 +69,9 @@ interface Applicant {
 interface JobsContextType {
   jobs: JobPosting[];
   applicants: Record<string, Applicant[]>;
-  addJob: (job: JobPosting) => void;
-  updateJob: (jobId: string, updates: Partial<JobPosting>) => void;
-  deleteJob: (jobId: string) => void;
+  addJob: (job: JobPosting) => Promise<void>;
+  updateJob: (jobId: string, updates: Partial<JobPosting>) => Promise<void>;
+  deleteJob: (jobId: string) => Promise<void>;
   addApplication: (jobId: string, applicant: Applicant) => void;
   updateApplicantStatus: (jobId: string, applicantId: string, status: Applicant["status"]) => void;
 }
@@ -431,22 +431,89 @@ export function JobsProvider({ children }: { children: ReactNode }) {
     fetchData();
   }, []);
 
-  const addJob = (job: JobPosting) => {
-    setJobs(prev => [...prev, job]);
+  const addJob = async (job: JobPosting) => {
+    try {
+      // Call backend API to create job
+      const response = await fetch(`${API_BASE_URL}/api/jobs`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          title: job.title,
+          department: job.department,
+          location: job.location,
+          type: job.type,
+          status: job.status,
+          description: job.description,
+          requirements: job.requirements,
+          salary: job.salary,
+          visibleToApplicants: job.visibleToApplicants,
+          suggestedSkills: job.suggestedSkills,
+          requiredLanguages: job.requiredLanguages,
+        }),
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        // Use the job returned from backend (has correct ID)
+        setJobs(prev => [...prev, data.job]);
+      } else {
+        console.error("Failed to create job on backend");
+        // Fallback: still add locally for demo purposes
+        setJobs(prev => [...prev, job]);
+      }
+    } catch (error) {
+      console.error("Failed to create job:", error);
+      // Fallback: still add locally for demo purposes
+      setJobs(prev => [...prev, job]);
+    }
   };
 
-  const updateJob = (jobId: string, updates: Partial<JobPosting>) => {
+  const updateJob = async (jobId: string, updates: Partial<JobPosting>) => {
+    // Optimistically update local state
     setJobs(prev => prev.map(job => 
       job.id === jobId ? { ...job, ...updates } : job
     ));
+    
+    try {
+      // Call backend API to update job
+      const response = await fetch(`${API_BASE_URL}/api/jobs/${jobId}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(updates),
+      });
+      
+      if (!response.ok) {
+        console.error("Failed to update job on backend");
+      }
+    } catch (error) {
+      console.error("Failed to update job:", error);
+    }
   };
 
-  const deleteJob = (jobId: string) => {
+  const deleteJob = async (jobId: string) => {
+    // Optimistically update local state
     setJobs(prev => prev.filter(job => job.id !== jobId));
     setApplicants(prev => {
       const { [jobId]: _, ...rest } = prev;
       return rest;
     });
+    
+    try {
+      // Call backend API to delete job
+      const response = await fetch(`${API_BASE_URL}/api/jobs/${jobId}`, {
+        method: 'DELETE',
+      });
+      
+      if (!response.ok) {
+        console.error("Failed to delete job on backend");
+      }
+    } catch (error) {
+      console.error("Failed to delete job:", error);
+    }
   };
 
   const addApplication = (jobId: string, applicant: Applicant) => {
