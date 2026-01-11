@@ -4,7 +4,7 @@ import {
   MapPin,
   Briefcase,
   Building,
-  DollarSign,
+  Euro,
   Calendar,
   Upload,
   User,
@@ -42,6 +42,23 @@ import { ScrollArea } from "./ui/scroll-area";
 import { toast } from "sonner";
 import { useJobs } from "../context/JobsContext";
 import type { Language, LanguageProficiency } from "../context/JobsContext";
+
+// API Base URL
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8001";
+
+// Helper function to format salary with commas (e.g., 60000 -> 60,000)
+const formatSalaryInput = (value: string): string => {
+  // Remove all non-digit characters except dash and space (for ranges)
+  const cleaned = value.replace(/[^\d\s-]/g, '');
+  // Split by dash to handle ranges like "60000 - 80000"
+  const parts = cleaned.split(/\s*-\s*/);
+  const formatted = parts.map(part => {
+    const digits = part.replace(/\D/g, '');
+    if (!digits) return '';
+    return Number(digits).toLocaleString('en-US');
+  }).join(' - ');
+  return formatted;
+};
 
 interface ApplicationFormData {
   name: string;
@@ -232,7 +249,7 @@ export function ApplicantJobsView() {
     return labels[proficiency];
   };
 
-  const handleSubmitApplication = () => {
+  const handleSubmitApplication = async () => {
     // Validate required fields
     if (!applicationForm.name || !applicationForm.email || !applicationForm.phone) {
       toast.error("Please fill in all required fields");
@@ -246,35 +263,98 @@ export function ApplicantJobsView() {
       return;
     }
 
+    if (!applicationForm.resumeFile) {
+      toast.error("Please upload your resume");
+      return;
+    }
+
     if (!selectedJob) return;
 
-    // Create applicant object
-    const newApplicant = {
-      id: `a${Date.now()}`,
-      name: applicationForm.name,
-      email: applicationForm.email,
-      phone: applicationForm.phone,
-      status: "new" as const,
-      appliedDate: new Date().toISOString().split('T')[0],
-      resume: applicationForm.resumeFile?.name || "resume.pdf",
-      coverLetter: applicationForm.coverLetter,
-      experience: applicationForm.experience,
-      education: applicationForm.education,
-      skills: applicationForm.skills,
-      location: applicationForm.location,
-      linkedin: applicationForm.linkedin,
-      portfolio: applicationForm.portfolio,
-      currentCompany: applicationForm.currentCompany,
-      expectedSalary: applicationForm.expectedSalary,
-      noticePeriod: applicationForm.noticePeriod,
-      languages: applicationForm.languages,
-    };
+    // Submit to backend API
+    try {
+      const formData = new FormData();
+      formData.append("name", applicationForm.name);
+      formData.append("email", applicationForm.email);
+      formData.append("phone", applicationForm.phone);
+      formData.append("coverLetter", applicationForm.coverLetter);
+      formData.append("experience", applicationForm.experience);
+      formData.append("education", applicationForm.education);
+      formData.append("skills", applicationForm.skills.join(","));
+      formData.append("location", applicationForm.location);
+      formData.append("linkedin", applicationForm.linkedin || "");
+      formData.append("portfolio", applicationForm.portfolio || "");
+      formData.append("currentCompany", applicationForm.currentCompany || "");
+      formData.append("expectedSalary", applicationForm.expectedSalary || "");
+      formData.append("noticePeriod", applicationForm.noticePeriod || "");
+      formData.append("languages", JSON.stringify(applicationForm.languages));
+      formData.append("resume", applicationForm.resumeFile);
 
-    // Add application to context
-    addApplication(selectedJob.id, newApplicant);
+      const response = await fetch(`${API_BASE_URL}/api/jobs/${selectedJob.id}/apply`, {
+        method: "POST",
+        body: formData,
+      });
 
-    toast.success(`Application submitted successfully for ${selectedJob.title}!`);
-    setIsApplyDialogOpen(false);
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.detail || "Failed to submit application");
+      }
+
+      const result = await response.json();
+      
+      // Also add to local context for immediate UI update
+      const newApplicant = {
+        id: result.applicantId,
+        name: applicationForm.name,
+        email: applicationForm.email,
+        phone: applicationForm.phone,
+        status: "new" as const,
+        appliedDate: new Date().toISOString().split('T')[0],
+        resume: result.resume || applicationForm.resumeFile.name, // Use UUID filename from backend
+        coverLetter: applicationForm.coverLetter,
+        experience: applicationForm.experience,
+        education: applicationForm.education,
+        skills: applicationForm.skills,
+        location: applicationForm.location,
+        linkedin: applicationForm.linkedin,
+        portfolio: applicationForm.portfolio,
+        currentCompany: applicationForm.currentCompany,
+        expectedSalary: applicationForm.expectedSalary,
+        noticePeriod: applicationForm.noticePeriod,
+        languages: applicationForm.languages,
+        aiScore: result.aiScore, // Include AI score from backend
+      };
+      addApplication(selectedJob.id, newApplicant);
+
+      // Show success with AI score info if available
+      if (result.aiScore) {
+        toast.success(`Application submitted! AI Score: ${result.aiScore.overall_score}/100 (${result.aiScore.bucket})`);
+      } else {
+        toast.success(`Application submitted successfully for ${selectedJob.title}!`);
+      }
+      
+      setIsApplyDialogOpen(false);
+      
+      // Reset form
+      setApplicationForm({
+        name: "",
+        email: "",
+        phone: "",
+        coverLetter: "",
+        experience: "",
+        education: "",
+        skills: [],
+        linkedin: "",
+        portfolio: "",
+        currentCompany: "",
+        expectedSalary: "",
+        noticePeriod: "",
+        location: "",
+        languages: [],
+      });
+    } catch (error) {
+      console.error("Application error:", error);
+      toast.error(error instanceof Error ? error.message : "Failed to submit application. Please try again.");
+    }
   };
 
   const handleFileUpload = (e: ChangeEvent<HTMLInputElement>) => {
@@ -446,7 +526,7 @@ export function ApplicantJobsView() {
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-sm font-medium text-green-600">{job.salary}</span>
+                      <span className="text-sm font-medium text-green-600">€{job.salary.replace(/[$€£]/g, '').trim()}</span>
                       <span className="text-xs text-gray-400">
                         {new Date(job.postedDate).toLocaleDateString()}
                       </span>
@@ -480,8 +560,8 @@ export function ApplicantJobsView() {
                       {selectedJob.type}
                     </div>
                     <div className="flex items-center gap-2">
-                      <DollarSign size={18} />
-                      {selectedJob.salary}
+                      <Euro size={18} />
+                      {selectedJob.salary.replace(/[$€£]/g, '').trim()}
                     </div>
                   </div>
                   <div className="flex items-center gap-2 text-sm text-gray-500">
@@ -657,12 +737,12 @@ export function ApplicantJobsView() {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="expectedSalary">Expected Salary</Label>
+                  <Label htmlFor="expectedSalary">Expected Salary (€)</Label>
                   <Input
                     id="expectedSalary"
                     value={applicationForm.expectedSalary}
-                    onChange={(e) => setApplicationForm({...applicationForm, expectedSalary: e.target.value})}
-                    placeholder="$120,000"
+                    onChange={(e) => setApplicationForm({...applicationForm, expectedSalary: formatSalaryInput(e.target.value)})}
+                    placeholder="€120,000"
                   />
                 </div>
                 <div>

@@ -520,15 +520,15 @@ export function HRJobsManagement() {
                   />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="requirements">Requirements (comma-separated)</Label>
+                  <Label htmlFor="requirements">Requirements (paste any format)</Label>
                   <Textarea
                     id="requirements"
-                    value={editingJob.requirements.join(", ")}
+                    value={editingJob.requirements.join("\n")}
                     onChange={(e) => setEditingJob({ 
                       ...editingJob, 
-                      requirements: e.target.value.split(",").map(r => r.trim()) 
+                      requirements: e.target.value.split("\n").filter(r => r.trim()) 
                     })}
-                    rows={3}
+                    rows={5}
                   />
                 </div>
                 <div className="grid gap-2">

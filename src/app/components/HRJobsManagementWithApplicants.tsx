@@ -83,6 +83,18 @@ import { toast } from "sonner";
 import { MultiSelectSkills } from "./MultiSelectSkills";
 import type { Language, LanguageProficiency } from "../context/JobsContext";
 
+// API base URL for file downloads
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8001';
+
+// Helper to get resume download URL
+const getResumeUrl = (resume: string): string => {
+  if (!resume || resume === '#') return '';
+  // If it's already a full URL, return as-is
+  if (resume.startsWith('http')) return resume;
+  // Otherwise, construct URL from backend
+  return `${API_BASE_URL}/uploads/${resume}`;
+};
+
 interface Applicant {
   id: string;
   name: string;
@@ -90,7 +102,7 @@ interface Applicant {
   phone: string;
   appliedDate: string;
   status: "new" | "reviewing" | "interview" | "offer" | "rejected" | "hired";
-  resumeUrl: string;
+  resume: string; // filename stored in uploads folder
   coverLetter: string;
   experience: string;
   education: string;
@@ -101,10 +113,39 @@ interface Applicant {
   expectedSalary: string;
   noticePeriod: string;
   location: string;
-  aiScore?: number; // AI-generated score (0-100)
+  aiScore?: AIScore; // AI-generated score - can be number (legacy) or rich object
   notes?: string; // HR notes about the applicant
   languages?: Language[];
   aiReasoning?: string; // AI-generated reasoning for the candidate match
+}
+
+// AI Score types - supports both legacy number and new rich object format
+type Bucket = "PASS" | "REVIEW" | "REJECT";
+
+type AIScoreObject = {
+  bucket: Bucket;
+  overall_score: number;
+  confidence: number;
+  reasons: Array<{ claim: string; evidence: string[] | string }>;
+  missing_info: string[];
+  red_flags?: string[];
+};
+
+type AIScore = number | AIScoreObject;
+
+// Helper functions to safely access AI score data regardless of format
+function getOverallScore(aiScore?: AIScore): number {
+  if (aiScore === undefined || aiScore === null) return 0;
+  if (typeof aiScore === "number") return aiScore;
+  return aiScore?.overall_score ?? 0;
+}
+
+function getBucket(aiScore?: AIScore): Bucket {
+  if (aiScore === undefined || aiScore === null) return "REVIEW";
+  if (typeof aiScore === "number") {
+    return aiScore >= 70 ? "PASS" : aiScore >= 40 ? "REVIEW" : "REJECT";
+  }
+  return aiScore?.bucket ?? "REVIEW";
 }
 
 interface JobPosting {
@@ -123,6 +164,20 @@ interface JobPosting {
   suggestedSkills?: string[]; // AI-generated skills based on job description
   requiredLanguages?: Language[];
 }
+
+// Helper function to format salary with commas (e.g., 60000 -> 60,000)
+const formatSalaryInput = (value: string): string => {
+  // Remove all non-digit characters except dash and space (for ranges)
+  const cleaned = value.replace(/[^\d\s-]/g, '');
+  // Split by dash to handle ranges like "60000 - 80000"
+  const parts = cleaned.split(/\s*-\s*/);
+  const formatted = parts.map(part => {
+    const digits = part.replace(/\D/g, '');
+    if (!digits) return '';
+    return Number(digits).toLocaleString('en-US');
+  }).join(' - ');
+  return formatted;
+};
 
 // Mock function to generate AI skills based on job description and requirements
 const generateAISkills = (title: string, description: string, requirements: string[]): string[] => {
@@ -176,7 +231,7 @@ const applicantsData: Record<string, Applicant[]> = {
       phone: "+1 (555) 123-4567",
       appliedDate: "2026-01-08",
       status: "interview",
-      resumeUrl: "#",
+      resume: "sarah_chen_resume.pdf",
       coverLetter: "I am excited to apply for the Senior Frontend Developer position. With over 6 years of experience in React and TypeScript, I've led multiple projects that improved user experience and performance. My passion for clean code and modern web technologies aligns perfectly with your team's goals.",
       experience: "6 years",
       education: "BS Computer Science, Stanford University",
@@ -184,7 +239,7 @@ const applicantsData: Record<string, Applicant[]> = {
       linkedin: "linkedin.com/in/sarahchen",
       portfolio: "sarahchen.dev",
       currentCompany: "Tech Innovations Inc.",
-      expectedSalary: "$145,000",
+      expectedSalary: "145,000",
       noticePeriod: "2 weeks",
       location: "San Francisco, CA",
       aiScore: 92,
@@ -198,7 +253,7 @@ const applicantsData: Record<string, Applicant[]> = {
       phone: "+1 (555) 234-5678",
       appliedDate: "2026-01-07",
       status: "reviewing",
-      resumeUrl: "#",
+      resume: "sarah_chen_resume.pdf",
       coverLetter: "As a frontend developer with a strong focus on performance optimization and accessibility, I believe I would be a great fit for this role. I've consistently delivered high-quality applications that users love.",
       experience: "5 years",
       education: "MS Software Engineering, MIT",
@@ -206,7 +261,7 @@ const applicantsData: Record<string, Applicant[]> = {
       linkedin: "linkedin.com/in/mrodriguez",
       portfolio: "michaelr.io",
       currentCompany: "Digital Solutions",
-      expectedSalary: "$140,000",
+      expectedSalary: "140,000",
       noticePeriod: "1 month",
       location: "Remote",
       aiScore: 88,
@@ -219,7 +274,7 @@ const applicantsData: Record<string, Applicant[]> = {
       phone: "+1 (555) 345-6789",
       appliedDate: "2026-01-06",
       status: "new",
-      resumeUrl: "#",
+      resume: "sarah_chen_resume.pdf",
       coverLetter: "I'm passionate about creating beautiful, accessible user interfaces. My experience with modern frontend frameworks and design systems would allow me to contribute immediately to your team.",
       experience: "7 years",
       education: "BA Computer Science, UC Berkeley",
@@ -227,7 +282,7 @@ const applicantsData: Record<string, Applicant[]> = {
       linkedin: "linkedin.com/in/emilywatson",
       portfolio: "emilywatson.com",
       currentCompany: "Creative Tech",
-      expectedSalary: "$150,000",
+      expectedSalary: "150,000",
       noticePeriod: "3 weeks",
       location: "San Francisco, CA",
       aiScore: 95,
@@ -242,7 +297,7 @@ const applicantsData: Record<string, Applicant[]> = {
       phone: "+1 (555) 456-7890",
       appliedDate: "2026-01-07",
       status: "interview",
-      resumeUrl: "#",
+      resume: "sarah_chen_resume.pdf",
       coverLetter: "With 4 years of product management experience at leading tech companies, I've successfully launched products that have impacted millions of users. I'm excited about the opportunity to drive product strategy at your company.",
       experience: "4 years",
       education: "MBA, Harvard Business School",
@@ -250,7 +305,7 @@ const applicantsData: Record<string, Applicant[]> = {
       linkedin: "linkedin.com/in/davidkim",
       portfolio: "davidkim.pm",
       currentCompany: "Global Tech Corp",
-      expectedSalary: "$135,000",
+      expectedSalary: "135,000",
       noticePeriod: "1 month",
       location: "Remote",
       aiScore: 85
@@ -262,7 +317,7 @@ const applicantsData: Record<string, Applicant[]> = {
       phone: "+1 (555) 567-8901",
       appliedDate: "2026-01-05",
       status: "offer",
-      resumeUrl: "#",
+      resume: "sarah_chen_resume.pdf",
       coverLetter: "I bring a unique combination of technical background and product thinking. Having worked as an engineer before transitioning to product management, I can effectively bridge the gap between technical teams and business stakeholders.",
       experience: "5 years",
       education: "BS Computer Engineering, Georgia Tech",
@@ -270,7 +325,7 @@ const applicantsData: Record<string, Applicant[]> = {
       linkedin: "linkedin.com/in/jessicamartinez",
       portfolio: "",
       currentCompany: "Innovation Labs",
-      expectedSalary: "$140,000",
+      expectedSalary: "140,000",
       noticePeriod: "2 weeks",
       location: "Remote",
       aiScore: 90
@@ -284,7 +339,7 @@ const applicantsData: Record<string, Applicant[]> = {
       phone: "+1 (555) 678-9012",
       appliedDate: "2026-01-04",
       status: "reviewing",
-      resumeUrl: "#",
+      resume: "sarah_chen_resume.pdf",
       coverLetter: "I'm a UX designer with a passion for creating intuitive, user-centered experiences. My background in psychology helps me understand user behavior and design solutions that truly meet their needs.",
       experience: "5 years",
       education: "MFA Interaction Design, Parsons",
@@ -292,7 +347,7 @@ const applicantsData: Record<string, Applicant[]> = {
       linkedin: "linkedin.com/in/alexthompson",
       portfolio: "alexthompson.design",
       currentCompany: "Design Studio",
-      expectedSalary: "$110,000",
+      expectedSalary: "110,000",
       noticePeriod: "2 weeks",
       location: "New York, NY",
       aiScore: 87
@@ -304,7 +359,7 @@ const applicantsData: Record<string, Applicant[]> = {
       phone: "+1 (555) 789-1234",
       appliedDate: "2026-01-09",
       status: "new",
-      resumeUrl: "#",
+      resume: "sarah_chen_resume.pdf",
       coverLetter: "With extensive experience in user-centered design and a strong portfolio of successful projects, I'm excited about the opportunity to contribute to your design team. My approach combines data-driven insights with creative problem-solving.",
       experience: "6 years",
       education: "MA Human-Computer Interaction, Carnegie Mellon",
@@ -312,7 +367,7 @@ const applicantsData: Record<string, Applicant[]> = {
       linkedin: "linkedin.com/in/hashimalfarsi",
       portfolio: "https://hashimdesigns.com",
       currentCompany: "Innovation Studio",
-      expectedSalary: "$115,000",
+      expectedSalary: "115,000",
       noticePeriod: "3 weeks",
       location: "New York, NY",
       aiScore: 93
@@ -335,7 +390,7 @@ const initialJobs: JobPosting[] = [
     applicants: 3,
     description: "We're looking for an experienced Frontend Developer to join our engineering team.",
     requirements: ["5+ years React experience", "TypeScript proficiency", "Strong CSS skills"],
-    salary: "$120,000 - $160,000",
+    salary: "120,000 - 160,000",
     visibleToApplicants: true,
     suggestedSkills: generateAISkills("Senior Frontend Developer", "We're looking for an experienced Frontend Developer to join our engineering team.", ["5+ years React experience", "TypeScript proficiency", "Strong CSS skills"])
   },
@@ -350,7 +405,7 @@ const initialJobs: JobPosting[] = [
     applicants: 2,
     description: "Lead product strategy and development for our core platform.",
     requirements: ["3+ years PM experience", "Technical background", "Strong communication skills"],
-    salary: "$110,000 - $145,000",
+    salary: "110,000 - 145,000",
     visibleToApplicants: true,
     suggestedSkills: generateAISkills("Product Manager", "Lead product strategy and development for our core platform.", ["3+ years PM experience", "Technical background", "Strong communication skills"])
   },
@@ -365,7 +420,7 @@ const initialJobs: JobPosting[] = [
     applicants: 1,
     description: "Create exceptional user experiences for our products.",
     requirements: ["Portfolio required", "Figma expertise", "User research experience"],
-    salary: "$90,000 - $125,000",
+    salary: "90,000 - 125,000",
     visibleToApplicants: false,
     suggestedSkills: generateAISkills("UX Designer", "Create exceptional user experiences for our products.", ["Portfolio required", "Figma expertise", "User research experience"])
   },
@@ -380,7 +435,7 @@ const initialJobs: JobPosting[] = [
     applicants: 0,
     description: "Analyze data to drive business insights and decision-making.",
     requirements: ["SQL proficiency", "Python/R experience", "Data visualization skills"],
-    salary: "$75,000 - $100,000",
+    salary: "75,000 - 100,000",
     visibleToApplicants: true,
     suggestedSkills: generateAISkills("Data Analyst", "Analyze data to drive business insights and decision-making.", ["SQL proficiency", "Python/R experience", "Data visualization skills"])
   },
@@ -395,7 +450,7 @@ const initialJobs: JobPosting[] = [
     applicants: 0,
     description: "Drive marketing campaigns and brand awareness.",
     requirements: ["Digital marketing experience", "SEO knowledge", "Content creation skills"],
-    salary: "$60,000 - $80,000",
+    salary: "60,000 - 80,000",
     visibleToApplicants: true,
     suggestedSkills: generateAISkills("Marketing Specialist", "Drive marketing campaigns and brand awareness.", ["Digital marketing experience", "SEO knowledge", "Content creation skills"])
   },
@@ -410,7 +465,7 @@ const initialJobs: JobPosting[] = [
     applicants: 0,
     description: "Manage infrastructure and deployment pipelines.",
     requirements: ["AWS/GCP experience", "Kubernetes knowledge", "CI/CD expertise"],
-    salary: "$115,000 - $150,000",
+    salary: "115,000 - 150,000",
     visibleToApplicants: false,
     suggestedSkills: generateAISkills("DevOps Engineer", "Manage infrastructure and deployment pipelines.", ["AWS/GCP experience", "Kubernetes knowledge", "CI/CD expertise"])
   },
@@ -561,7 +616,16 @@ export function HRJobsManagementWithApplicants() {
 
             switch (sortBy) {
               case "aiScore":
-                comparison = (a.aiScore || 0) - (b.aiScore || 0);
+                // Bucket-first sorting: PASS > REVIEW > REJECT, then by score descending
+                const bucketOrder = { PASS: 0, REVIEW: 1, REJECT: 2 } as const;
+                const bucketA = getBucket(a.aiScore);
+                const bucketB = getBucket(b.aiScore);
+                if (bucketA !== bucketB) {
+                  comparison = bucketOrder[bucketA] - bucketOrder[bucketB];
+                } else {
+                  // Within same bucket: higher score first (descending)
+                  comparison = getOverallScore(b.aiScore) - getOverallScore(a.aiScore);
+                }
                 break;
               case "experience":
                 comparison = parseExperienceYears(a.experience) - parseExperienceYears(b.experience);
@@ -658,11 +722,21 @@ export function HRJobsManagementWithApplicants() {
   };
 
   const handleDownloadCV = () => {
-    if (selectedApplicant) {
-      // In a real app, this would download the actual CV file
-      toast.success(`Downloading CV for ${selectedApplicant.name}`);
-      // Simulate download
-      // window.open(selectedApplicant.resumeUrl, '_blank');
+    if (selectedApplicant && selectedApplicant.resume) {
+      const url = getResumeUrl(selectedApplicant.resume);
+      if (url) {
+        // Create a temporary link and trigger download
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = selectedApplicant.resume;
+        link.target = '_blank';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        toast.success(`Downloading CV for ${selectedApplicant.name}`);
+      } else {
+        toast.error('Resume file not available');
+      }
     }
   };
 
@@ -870,6 +944,29 @@ HR Team`;
               <div>
                 <h1 className="text-3xl mb-2">{selectedApplicant.name}</h1>
                 <p className="text-gray-600">Applied for: {selectedJob?.title}</p>
+                {/* AI Score Summary */}
+                {selectedApplicant.aiScore !== undefined && (
+                  <div className="flex items-center gap-3 mt-2">
+                    <Badge 
+                      variant="outline" 
+                      className={
+                        getBucket(selectedApplicant.aiScore) === "PASS" ? "bg-green-100 text-green-800 border-green-400 font-semibold" :
+                        getBucket(selectedApplicant.aiScore) === "REVIEW" ? "bg-yellow-100 text-yellow-800 border-yellow-400 font-semibold" :
+                        "bg-red-100 text-red-800 border-red-400 font-semibold"
+                      }
+                    >
+                      AI: {getBucket(selectedApplicant.aiScore)}
+                    </Badge>
+                    <span className="text-sm text-gray-600">
+                      Score: <span className="font-semibold">{getOverallScore(selectedApplicant.aiScore)}</span>/100
+                      {typeof selectedApplicant.aiScore === "object" && selectedApplicant.aiScore?.confidence !== undefined && (
+                        <span className="ml-2 text-gray-400">
+                          (Confidence: {(selectedApplicant.aiScore.confidence * 100).toFixed(0)}%)
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                )}
                 <div className="flex items-center gap-4 mt-3">
                   <div className="flex items-center gap-2 text-gray-600">
                     <Mail size={16} />
@@ -981,16 +1078,114 @@ HR Team`;
 
             {/* Details Sections */}
             <div className="space-y-6">
-              {/* AI Reasoning */}
-              <div>
-                <h3 className="text-lg mb-3 flex items-center gap-2">
-                  <Sparkles size={20} />
-                  AI Score Reasoning
-                </h3>
-                <div className="bg-gray-50 p-4 rounded-lg">
-                  <p className="text-gray-700 leading-relaxed">{selectedApplicant.aiReasoning || 'AI analysis will be generated...'}</p>
+              {/* AI Match Score */}
+              {selectedApplicant.aiScore !== undefined && (
+                <div>
+                  <h3 className="text-lg mb-3 flex items-center gap-2">
+                    <Sparkles size={20} className="text-purple-500" />
+                    AI Match Score
+                  </h3>
+                  <div className="p-4 border rounded-lg bg-gradient-to-r from-purple-50 to-blue-50">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm text-gray-600 mb-1">Compatibility Score</p>
+                        <p className="text-3xl font-bold text-purple-600">{getOverallScore(selectedApplicant.aiScore)}/100</p>
+                      </div>
+                      <div className="text-right">
+                        <Badge 
+                          variant="outline" 
+                          className={
+                            getBucket(selectedApplicant.aiScore) === "PASS" ? "bg-green-100 text-green-800 border-green-400 font-semibold text-lg px-4 py-1" :
+                            getBucket(selectedApplicant.aiScore) === "REVIEW" ? "bg-yellow-100 text-yellow-800 border-yellow-400 font-semibold text-lg px-4 py-1" :
+                            "bg-red-100 text-red-800 border-red-400 font-semibold text-lg px-4 py-1"
+                          }
+                        >
+                          {getBucket(selectedApplicant.aiScore)}
+                        </Badge>
+                        {typeof selectedApplicant.aiScore === "object" && selectedApplicant.aiScore?.confidence !== undefined && (
+                          <p className="text-sm text-gray-500 mt-1" title="How confident the AI model is in its assessment based on the available information">
+                            AI Certainty: {(selectedApplicant.aiScore.confidence * 100).toFixed(0)}%
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
                 </div>
-              </div>
+              )}
+
+              {/* AI Explanation - directly below AI Match Score */}
+              {selectedApplicant.aiScore !== undefined && (
+                <div>
+                  <h3 className="text-lg mb-3 flex items-center gap-2">
+                    <Sparkles size={20} className="text-purple-500" />
+                    AI Explanation
+                  </h3>
+                  <div className="p-4 border rounded-lg bg-gray-50 space-y-4">
+                    {typeof selectedApplicant.aiScore !== "object" ? (
+                      <p className="text-sm text-gray-500 italic">
+                        AI reasons are not available for legacy scores.
+                      </p>
+                    ) : (
+                      <>
+                        {/* Reasons */}
+                        {(!selectedApplicant.aiScore.reasons || selectedApplicant.aiScore.reasons.length === 0) ? (
+                          <p className="text-sm text-gray-500 italic">No detailed reasons provided.</p>
+                        ) : (
+                          <div className="space-y-3">
+                            <h4 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">Reasons</h4>
+                            {selectedApplicant.aiScore.reasons.map((reason, idx) => (
+                              <div key={idx} className="pl-3 border-l-2 border-purple-300">
+                                <p className="font-medium text-gray-800">{reason.claim}</p>
+                                {reason.evidence && (
+                                  <div className="mt-1 text-sm text-gray-500">
+                                    {Array.isArray(reason.evidence) ? (
+                                      <ul className="list-disc list-inside space-y-0.5">
+                                        {reason.evidence.map((ev, evIdx) => (
+                                          <li key={evIdx}>{ev}</li>
+                                        ))}
+                                      </ul>
+                                    ) : (
+                                      <p>"{reason.evidence}"</p>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        {/* Missing Info */}
+                        {selectedApplicant.aiScore.missing_info && selectedApplicant.aiScore.missing_info.length > 0 && (
+                          <div className="pt-3 border-t border-gray-200">
+                            <h4 className="text-sm font-semibold text-yellow-700 uppercase tracking-wide mb-2">
+                              Missing / Unclear Info
+                            </h4>
+                            <ul className="list-disc list-inside text-sm text-gray-600 space-y-1">
+                              {selectedApplicant.aiScore.missing_info.map((info, idx) => (
+                                <li key={idx}>{info}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+
+                        {/* Red Flags */}
+                        {selectedApplicant.aiScore.red_flags && selectedApplicant.aiScore.red_flags.length > 0 && (
+                          <div className="pt-3 border-t border-gray-200">
+                            <h4 className="text-sm font-semibold text-red-700 uppercase tracking-wide mb-2">
+                              Red Flags
+                            </h4>
+                            <ul className="list-disc list-inside text-sm text-red-600 space-y-1">
+                              {selectedApplicant.aiScore.red_flags.map((flag, idx) => (
+                                <li key={idx}>{flag}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+                </div>
+              )}
 
               {/* Cover Letter */}
               <div>
@@ -1055,7 +1250,7 @@ HR Team`;
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="p-4 border rounded-lg">
                   <p className="text-sm text-gray-600 mb-1">Expected Salary</p>
-                  <p className="font-medium">{selectedApplicant.expectedSalary}</p>
+                  <p className="font-medium">{selectedApplicant.expectedSalary ? `€${selectedApplicant.expectedSalary.replace(/[^0-9.,]/g, '')}` : 'Not specified'}</p>
                 </div>
                 <div className="p-4 border rounded-lg">
                   <p className="text-sm text-gray-600 mb-1">Notice Period</p>
@@ -1091,52 +1286,10 @@ HR Team`;
                       </a>
                     </Button>
                   )}
-                  <Button variant="outline" onClick={() => handleViewCV(selectedApplicant)}>
-                    <Eye size={16} className="mr-2" />
-                    View Resume
-                  </Button>
                 </div>
               </div>
               
-              {/* AI Reasoning */}
-              {selectedApplicant.aiReasoning && (
-                <div>
-                  <h3 className="text-lg mb-3 flex items-center gap-2">
-                    <Sparkles size={20} className="text-purple-500" />
-                    AI Analysis
-                  </h3>
-                  <div className="bg-purple-50 p-4 rounded-lg border border-purple-200">
-                    <p className="text-gray-700 leading-relaxed whitespace-pre-line">{selectedApplicant.aiReasoning}</p>
-                  </div>
-                </div>
-              )}
-              
-              {/* AI Score */}
-              {selectedApplicant.aiScore !== undefined && (
-                <div>
-                  <h3 className="text-lg mb-3 flex items-center gap-2">
-                    <Sparkles size={20} className="text-purple-500" />
-                    AI Match Score
-                  </h3>
-                  <div className="p-4 border rounded-lg bg-gradient-to-r from-purple-50 to-blue-50">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm text-gray-600 mb-1">Compatibility Score</p>
-                        <p className="text-3xl font-bold text-purple-600">{selectedApplicant.aiScore}/100</p>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-sm text-gray-600">
-                          {selectedApplicant.aiScore >= 90 ? "Excellent Match" : 
-                           selectedApplicant.aiScore >= 80 ? "Good Match" :
-                           selectedApplicant.aiScore >= 70 ? "Fair Match" : "Needs Review"}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-              
-              {/* Notes */}
+              {/* HR Notes */}
               <div>
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="text-lg flex items-center gap-2">
@@ -1159,32 +1312,36 @@ HR Team`;
 
         {/* CV Viewing Dialog */}
         <Dialog open={isViewCVDialogOpen} onOpenChange={setIsViewCVDialogOpen}>
-          <DialogContent className="max-w-4xl max-h-[90vh]">
-            <DialogHeader>
+          <DialogContent className="sm:max-w-[90vw] max-w-[95vw] w-[90vw] h-[90vh] max-h-[90vh] flex flex-col">
+            <DialogHeader className="flex-shrink-0">
               <DialogTitle>Resume - {selectedApplicant?.name}</DialogTitle>
               <DialogDescription>
                 Viewing resume for {selectedJob?.title} application
               </DialogDescription>
             </DialogHeader>
-            <div className="py-4">
-              <div className="border rounded-lg p-8 bg-white min-h-[600px]">
-                <div className="text-center text-gray-500 py-12">
-                  <FileText size={64} className="mx-auto mb-4 opacity-50" />
-                  <p className="text-lg mb-2">Resume Preview</p>
-                  <p className="text-sm">
-                    In a production environment, this would display the actual resume PDF or document.
-                  </p>
-                  <p className="text-sm mt-4">
-                    Resume file: <span className="font-medium">{selectedApplicant?.resumeUrl}</span>
-                  </p>
-                </div>
+            <div className="flex-1 min-h-0 py-2">
+              <div className="border rounded-lg bg-gray-100 h-full w-full overflow-hidden">
+                {selectedApplicant?.resume && selectedApplicant.resume !== '#' ? (
+                  <iframe
+                    src={getResumeUrl(selectedApplicant.resume)}
+                    className="w-full h-full"
+                    title={`Resume - ${selectedApplicant.name}`}
+                    style={{ border: 'none' }}
+                  />
+                ) : (
+                  <div className="text-center text-gray-500 py-12">
+                    <FileText size={64} className="mx-auto mb-4 opacity-50" />
+                    <p className="text-lg mb-2">No Resume Available</p>
+                    <p className="text-sm">Resume file has not been uploaded for this applicant.</p>
+                  </div>
+                )}
               </div>
             </div>
-            <DialogFooter>
+            <DialogFooter className="flex-shrink-0">
               <Button variant="outline" onClick={() => setIsViewCVDialogOpen(false)}>
                 Close
               </Button>
-              <Button onClick={handleDownloadCV}>
+              <Button onClick={handleDownloadCV} disabled={!selectedApplicant?.resume || selectedApplicant.resume === '#'}>
                 <Download size={16} className="mr-2" />
                 Download Resume
               </Button>
@@ -1304,7 +1461,7 @@ HR Team`;
 
                   <div>
                     <h3 className="font-semibold mb-2 text-sm">Salary Range</h3>
-                    <p className="text-sm text-gray-700">{selectedJob.salary}</p>
+                    <p className="text-sm text-gray-700">€{selectedJob.salary.replace(/[$€£]/g, '').trim()}</p>
                   </div>
 
                   {selectedJob.requirements.length > 0 && (
@@ -1596,18 +1753,20 @@ HR Team`;
                       </TableCell>
                       <TableCell className="text-center">
                         {applicant.aiScore !== undefined ? (
-                          <div className="flex items-center justify-center">
+                          <div className="flex items-center justify-center gap-1">
                             <Badge 
                               variant="outline" 
                               className={
-                                applicant.aiScore >= 90 ? "bg-green-50 text-green-700 border-green-300" :
-                                applicant.aiScore >= 80 ? "bg-blue-50 text-blue-700 border-blue-300" :
-                                applicant.aiScore >= 70 ? "bg-yellow-50 text-yellow-700 border-yellow-300" :
-                                "bg-gray-50 text-gray-700 border-gray-300"
+                                getBucket(applicant.aiScore) === "PASS" ? "bg-green-50 text-green-700 border-green-300" :
+                                getBucket(applicant.aiScore) === "REVIEW" ? "bg-yellow-50 text-yellow-700 border-yellow-300" :
+                                "bg-red-50 text-red-700 border-red-300"
                               }
                             >
-                              {applicant.aiScore}
+                              {getBucket(applicant.aiScore)}
                             </Badge>
+                            <span className="text-sm font-medium text-gray-600">
+                              {getOverallScore(applicant.aiScore)}
+                            </span>
                           </div>
                         ) : (
                           <span className="text-gray-400 text-sm">-</span>
@@ -1986,13 +2145,16 @@ HR Team`;
                   />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="new-salary">Salary Range</Label>
-                  <Input
-                    id="new-salary"
-                    value={newJob.salary}
-                    onChange={(e) => setNewJob({ ...newJob, salary: e.target.value })}
-                    placeholder="e.g. $120,000 - $160,000"
-                  />
+                  <Label htmlFor="new-salary">Salary Range (€)</Label>
+                  <div className="flex items-center gap-2">
+                    <span className="text-gray-500">€</span>
+                    <Input
+                      id="new-salary"
+                      value={newJob.salary}
+                      onChange={(e) => setNewJob({ ...newJob, salary: formatSalaryInput(e.target.value) })}
+                      placeholder="e.g. 50,000 - 70,000"
+                    />
+                  </div>
                 </div>
               </div>
               <div className="grid gap-2">
@@ -2006,16 +2168,16 @@ HR Team`;
                 />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="new-requirements">Requirements (comma-separated)</Label>
+                <Label htmlFor="new-requirements">Requirements (paste any format)</Label>
                 <Textarea
                   id="new-requirements"
-                  value={newJob.requirements?.join(", ")}
+                  value={newJob.requirements?.join("\n")}
                   onChange={(e) => setNewJob({ 
                     ...newJob, 
-                    requirements: e.target.value.split(",").map(r => r.trim()).filter(r => r) 
+                    requirements: e.target.value.split("\n").filter(r => r.trim()) 
                   })}
-                  placeholder="e.g. 5+ years experience, Bachelor's degree, Strong communication skills"
-                  rows={3}
+                  placeholder="Paste requirements in any format:\n• 5+ years experience\n- Bachelor's degree in CS\n* Strong communication skills\nOr plain text paragraphs..."
+                  rows={5}
                 />
               </div>
               <div className="flex items-center justify-between p-4 border rounded-lg">
@@ -2106,12 +2268,15 @@ HR Team`;
                     />
                   </div>
                   <div className="grid gap-2">
-                    <Label htmlFor="salary">Salary Range</Label>
-                    <Input
-                      id="salary"
-                      value={editingJob.salary}
-                      onChange={(e) => setEditingJob({ ...editingJob, salary: e.target.value })}
-                    />
+                    <Label htmlFor="salary">Salary Range (€)</Label>
+                    <div className="flex items-center gap-2">
+                      <span className="text-gray-500">€</span>
+                      <Input
+                        id="salary"
+                        value={editingJob.salary}
+                        onChange={(e) => setEditingJob({ ...editingJob, salary: formatSalaryInput(e.target.value) })}
+                      />
+                    </div>
                   </div>
                 </div>
                 <div className="grid gap-2">
@@ -2124,15 +2289,15 @@ HR Team`;
                   />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="requirements">Requirements (comma-separated)</Label>
+                  <Label htmlFor="requirements">Requirements (paste any format)</Label>
                   <Textarea
                     id="requirements"
-                    value={editingJob.requirements.join(", ")}
+                    value={editingJob.requirements.join("\n")}
                     onChange={(e) => setEditingJob({ 
                       ...editingJob, 
-                      requirements: e.target.value.split(",").map(r => r.trim()) 
+                      requirements: e.target.value.split("\n").filter(r => r.trim()) 
                     })}
-                    rows={3}
+                    rows={5}
                   />
                 </div>
                 <div className="grid gap-2">
@@ -2205,32 +2370,36 @@ HR Team`;
 
         {/* CV Viewing Dialog */}
         <Dialog open={isViewCVDialogOpen} onOpenChange={setIsViewCVDialogOpen}>
-          <DialogContent className="max-w-4xl max-h-[90vh]">
-            <DialogHeader>
+          <DialogContent className="sm:max-w-[90vw] max-w-[95vw] w-[90vw] h-[90vh] max-h-[90vh] flex flex-col">
+            <DialogHeader className="flex-shrink-0">
               <DialogTitle>Resume - {selectedApplicant?.name}</DialogTitle>
               <DialogDescription>
                 Viewing resume for {selectedJob?.title} application
               </DialogDescription>
             </DialogHeader>
-            <div className="py-4">
-              <div className="border rounded-lg p-8 bg-white min-h-[600px]">
-                <div className="text-center text-gray-500 py-12">
-                  <FileText size={64} className="mx-auto mb-4 opacity-50" />
-                  <p className="text-lg mb-2">Resume Preview</p>
-                  <p className="text-sm">
-                    In a production environment, this would display the actual resume PDF or document.
-                  </p>
-                  <p className="text-sm mt-4">
-                    Resume file: <span className="font-medium">{selectedApplicant?.resumeUrl}</span>
-                  </p>
-                </div>
+            <div className="flex-1 min-h-0 py-2">
+              <div className="border rounded-lg bg-gray-100 h-full w-full overflow-hidden">
+                {selectedApplicant?.resume && selectedApplicant.resume !== '#' ? (
+                  <iframe
+                    src={getResumeUrl(selectedApplicant.resume)}
+                    className="w-full h-full"
+                    title={`Resume - ${selectedApplicant.name}`}
+                    style={{ border: 'none' }}
+                  />
+                ) : (
+                  <div className="text-center text-gray-500 py-12">
+                    <FileText size={64} className="mx-auto mb-4 opacity-50" />
+                    <p className="text-lg mb-2">No Resume Available</p>
+                    <p className="text-sm">Resume file has not been uploaded for this applicant.</p>
+                  </div>
+                )}
               </div>
             </div>
-            <DialogFooter>
+            <DialogFooter className="flex-shrink-0">
               <Button variant="outline" onClick={() => setIsViewCVDialogOpen(false)}>
                 Close
               </Button>
-              <Button onClick={handleDownloadCV}>
+              <Button onClick={handleDownloadCV} disabled={!selectedApplicant?.resume || selectedApplicant.resume === '#'}>
                 <Download size={16} className="mr-2" />
                 Download Resume
               </Button>

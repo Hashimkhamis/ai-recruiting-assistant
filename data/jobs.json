@@ -1,0 +1,63 @@
+[
+  {
+    "id": "1",
+    "title": "Senior Frontend Developer",
+    "department": "Engineering",
+    "location": "San Francisco, CA, USA",
+    "type": "Full-time",
+    "status": "active",
+    "postedDate": "2026-01-05",
+    "applicants": 5,
+    "description": "We're looking for an experienced Frontend Developer to join our engineering team.",
+    "requirements": [
+      "5+ years of professional React experience",
+      "Strong proficiency in TypeScript and modern JavaScript",
+      "Expert knowledge of HTML5, CSS3, and responsive design"
+    ],
+    "salary": "$120,000 - $160,000",
+    "visibleToApplicants": true,
+    "suggestedSkills": [
+      "React",
+      "TypeScript",
+      "JavaScript",
+      "CSS",
+      "HTML"
+    ],
+    "jobProfile": {
+      "must": [
+        "5+ years of professional React experience",
+        "Strong proficiency in TypeScript and modern JavaScript",
+        "Expert knowledge of HTML5, CSS3, and responsive design"
+      ],
+      "good": [],
+      "nice": [],
+      "notes": "",
+      "version": "v1"
+    },
+    "jobProfileHash": "5f6264b6684c5dc5",
+    "jobProfileUpdatedAt": "2026-01-11T20:17:27.363428"
+  },
+  {
+    "id": "2",
+    "title": "Product Manager",
+    "department": "Product",
+    "location": "Remote",
+    "type": "Full-time",
+    "status": "active",
+    "postedDate": "2026-01-03",
+    "applicants": 0,
+    "description": "Lead product strategy and development for our core platform.",
+    "requirements": [
+      "3+ years of product management experience",
+      "Technical background with understanding of software development",
+      "Strong analytical and data-driven decision making skills"
+    ],
+    "salary": "$110,000 - $145,000",
+    "visibleToApplicants": true,
+    "suggestedSkills": [
+      "Product Strategy",
+      "Agile",
+      "Data Analysis"
+    ]
+  }
+]

@@ -1,0 +1,14 @@
+# Local env files (never commit secrets)
+.env
+.env.*.local
+
+# Python virtualenvs
+.venv/
+venv/
+
+# Node
+node_modules/
+
+# Logs
+*.log
+

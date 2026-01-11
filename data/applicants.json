@@ -1,0 +1,308 @@
+[
+  {
+    "id": "b297221b",
+    "jobId": "1",
+    "name": "Hashim Khamis",
+    "email": "wwx928@haw-hamburg.de",
+    "phone": "017656826611",
+    "status": "new",
+    "appliedDate": "2026-01-11",
+    "resume": "b1b53963-ee99-4b57-8d43-b5cb90918774.pdf",
+    "coverLetter": "Hello Dear Cover Letter",
+    "experience": "5 years",
+    "education": "BS CS",
+    "skills": [
+      "python",
+      "Java",
+      "JS",
+      "Agile",
+      "Git"
+    ],
+    "location": "Hamburg",
+    "linkedin": "https://www.youtube.com/watch?v=UcjfnlEowMQ",
+    "portfolio": null,
+    "currentCompany": "Tech",
+    "expectedSalary": "$90,000",
+    "noticePeriod": "4 weeks",
+    "languages": [
+      {
+        "language": "German",
+        "proficiency": "C2"
+      },
+      {
+        "language": "English",
+        "proficiency": "B1"
+      }
+    ],
+    "aiScore": {
+      "bucket": "REJECT",
+      "overall_score": 20,
+      "confidence": 0.9,
+      "reasons": [
+        {
+          "claim": "Candidate has 5 years of experience.",
+          "evidence": "Candidate Profile: \"experience\": \"5 years\""
+        },
+        {
+          "claim": "The job requires 5+ years of React experience, but the candidate profile does not mention React experience.",
+          "evidence": "Job Posting: \"5+ years of professional React experience\" and Candidate Profile: skills listed are [\"python\", \"Java\", \"JS\", \"Agile\", \"Git\"]"
+        },
+        {
+          "claim": "The job requires strong proficiency in TypeScript and modern JavaScript, but the candidate profile only lists 'JS' as a skill.",
+          "evidence": "Job Posting: \"Strong proficiency in TypeScript and modern JavaScript\" and Candidate Profile: skills listed are [\"python\", \"Java\", \"JS\", \"Agile\", \"Git\"]"
+        },
+        {
+          "claim": "The job requires expert knowledge of HTML5, CSS3, and responsive design, but the candidate profile does not mention these skills.",
+          "evidence": "Job Posting: \"Expert knowledge of HTML5, CSS3, and responsive design\" and Candidate Profile: skills listed are [\"python\", \"Java\", \"JS\", \"Agile\", \"Git\"]"
+        }
+      ],
+      "missing_info": [
+        "Details about the candidate's experience are missing. The profile only states '5 years' without specifying the technologies used.",
+        "The candidate's proficiency in JavaScript is not specified."
+      ]
+    }
+  },
+  {
+    "id": "2341970d",
+    "jobId": "1",
+    "name": "Hashim Khamis",
+    "email": "wwx928@haw-hamburg.de",
+    "phone": "017656826611",
+    "status": "new",
+    "appliedDate": "2026-01-11",
+    "resume": "a5ea2d38-4df2-4bac-88c0-a731317f6938.pdf",
+    "coverLetter": "Hello Dear Cover Letter",
+    "experience": "5 years",
+    "education": "BS CS",
+    "skills": [
+      "python",
+      "Java",
+      "JS",
+      "Agile",
+      "Git"
+    ],
+    "location": "Hamburg",
+    "linkedin": "https://www.youtube.com/watch?v=UcjfnlEowMQ",
+    "portfolio": null,
+    "currentCompany": "Tech",
+    "expectedSalary": "$90,000",
+    "noticePeriod": "4 weeks",
+    "languages": [
+      {
+        "language": "German",
+        "proficiency": "C2"
+      },
+      {
+        "language": "English",
+        "proficiency": "B1"
+      }
+    ],
+    "aiScore": {
+      "bucket": "REJECT",
+      "overall_score": 20,
+      "confidence": 0.9,
+      "reasons": [
+        {
+          "claim": "Candidate has 5 years of experience.",
+          "evidence": "Candidate Profile: \"experience\": \"5 years\""
+        },
+        {
+          "claim": "The job requires 5+ years of React experience, but the candidate profile does not mention React experience.",
+          "evidence": "Job Posting: \"5+ years of professional React experience\" and Candidate Profile: skills listed are [\"python\", \"Java\", \"JS\", \"Agile\", \"Git\"]"
+        },
+        {
+          "claim": "The job requires strong proficiency in TypeScript and modern JavaScript, but the candidate profile only lists \"JS\" as a skill.",
+          "evidence": "Job Posting: \"Strong proficiency in TypeScript and modern JavaScript\" and Candidate Profile: skills listed are [\"python\", \"Java\", \"JS\", \"Agile\", \"Git\"]"
+        },
+        {
+          "claim": "The job requires expert knowledge of HTML5, CSS3, and responsive design, but the candidate profile does not mention these skills.",
+          "evidence": "Job Posting: \"Expert knowledge of HTML5, CSS3, and responsive design\" and Candidate Profile: skills listed are [\"python\", \"Java\", \"JS\", \"Agile\", \"Git\"]"
+        }
+      ],
+      "missing_info": []
+    }
+  },
+  {
+    "id": "998093b7",
+    "jobId": "1",
+    "name": "Hashim",
+    "email": "wwx928@haw-hamburg.de",
+    "phone": "017656826611",
+    "status": "new",
+    "appliedDate": "2026-01-11",
+    "resume": "34ef0558-7c81-4727-9c9f-e673ab45ba26.pdf",
+    "coverLetter": "Test fields or cv ",
+    "experience": "2 Y",
+    "education": "BS CS",
+    "skills": [
+      "python",
+      "git",
+      "js",
+      "java"
+    ],
+    "location": "Hamburg",
+    "linkedin": null,
+    "portfolio": null,
+    "currentCompany": "Tech ",
+    "expectedSalary": "¢120,000",
+    "noticePeriod": "4 weeks",
+    "languages": [
+      {
+        "language": "German",
+        "proficiency": "C2"
+      }
+    ],
+    "aiScore": {
+      "bucket": "REJECT",
+      "overall_score": 20,
+      "confidence": 0.9,
+      "reasons": [
+        {
+          "claim": "Candidate has insufficient React experience.",
+          "evidence": "The job posting requires '5+ years of professional React experience', but the candidate's profile only indicates '2 Y' of experience."
+        },
+        {
+          "claim": "Candidate's profile does not mention TypeScript.",
+          "evidence": "The job posting requires 'Strong proficiency in TypeScript and modern JavaScript', but the candidate's skills only list 'js'."
+        },
+        {
+          "claim": "Candidate's profile does not demonstrate expert knowledge of HTML5, CSS3, and responsive design.",
+          "evidence": "The job posting requires 'Expert knowledge of HTML5, CSS3, and responsive design', but the candidate's profile does not mention these skills."
+        }
+      ],
+      "missing_info": []
+    }
+  },
+  {
+    "id": "9b24681b",
+    "jobId": "1",
+    "name": "Hashim Khamis",
+    "email": "wwx928@haw-hamburg.de",
+    "phone": "017656826611",
+    "status": "new",
+    "appliedDate": "2026-01-11",
+    "resume": "eeb605c0-0531-422a-9474-9c090a42f4b3.pdf",
+    "coverLetter": "Test if AI scans the CV",
+    "experience": "4",
+    "education": "BS CS",
+    "skills": [
+      "python",
+      "java",
+      "angular",
+      "vue"
+    ],
+    "location": "Hamburg",
+    "linkedin": "https://git.haw-hamburg.de/-/profile/preferences",
+    "portfolio": null,
+    "currentCompany": "Körber",
+    "expectedSalary": "50000",
+    "noticePeriod": "4 weeks",
+    "languages": [
+      {
+        "language": "German",
+        "proficiency": "C2"
+      },
+      {
+        "language": "Arabic",
+        "proficiency": "C2"
+      },
+      {
+        "language": "English",
+        "proficiency": "C2"
+      }
+    ],
+    "aiScore": {
+      "bucket": "REJECT",
+      "overall_score": 20,
+      "confidence": 0.9,
+      "reasons": [
+        {
+          "claim": "Candidate has less than 5 years of React experience.",
+          "evidence": [
+            "The candidate has 4 years of experience: \"experience\": \"4\""
+          ]
+        },
+        {
+          "claim": "Candidate's skills do not include React, TypeScript, HTML5, or CSS3.",
+          "evidence": [
+            "The candidate's skills are: \"skills\": [\"python\", \"java\", \"angular\", \"vue\"]"
+          ]
+        }
+      ],
+      "missing_info": []
+    }
+  },
+  {
+    "id": "3d9c666a",
+    "jobId": "1",
+    "name": "Hashim",
+    "email": "wwx928@haw-hamburg.de",
+    "phone": "017656826611",
+    "status": "new",
+    "appliedDate": "2026-01-11",
+    "resume": "d95488fd-ae1f-4ade-a3f5-46cc21361af2.pdf",
+    "coverLetter": "Test",
+    "experience": "5",
+    "education": "BS CS",
+    "skills": [
+      "python",
+      "java",
+      "apab",
+      "HTML5",
+      "CSS"
+    ],
+    "location": "Hamburg",
+    "linkedin": null,
+    "portfolio": null,
+    "currentCompany": "Corp",
+    "expectedSalary": "50,000",
+    "noticePeriod": "2",
+    "languages": [
+      {
+        "language": "German",
+        "proficiency": "C2"
+      },
+      {
+        "language": "English",
+        "proficiency": "C2"
+      }
+    ],
+    "aiScore": {
+      "bucket": "REVIEW",
+      "overall_score": 45,
+      "confidence": 0.6,
+      "reasons": [
+        {
+          "claim": "The candidate has 5 years of experience.",
+          "evidence": [
+            "\"experience\": \"5\""
+          ]
+        },
+        {
+          "claim": "The candidate lists HTML5 and CSS in their skills.",
+          "evidence": [
+            "\"HTML5\"",
+            "\"CSS\""
+          ]
+        },
+        {
+          "claim": "There is no mention of React experience.",
+          "evidence": [
+            "Candidate Profile"
+          ]
+        },
+        {
+          "claim": "There is no mention of TypeScript or modern JavaScript experience.",
+          "evidence": [
+            "Candidate Profile"
+          ]
+        }
+      ],
+      "missing_info": [
+        "Confirmation of React experience.",
+        "Confirmation of TypeScript and modern JavaScript proficiency.",
+        "Confirmation of expert knowledge of HTML5, CSS3, and responsive design."
+      ]
+    }
+  }
+]

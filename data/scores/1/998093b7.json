@@ -1,0 +1,20 @@
+{
+  "bucket": "REJECT",
+  "overall_score": 20,
+  "confidence": 0.9,
+  "reasons": [
+    {
+      "claim": "Candidate has insufficient React experience.",
+      "evidence": "The job posting requires '5+ years of professional React experience', but the candidate's profile only indicates '2 Y' of experience."
+    },
+    {
+      "claim": "Candidate's profile does not mention TypeScript.",
+      "evidence": "The job posting requires 'Strong proficiency in TypeScript and modern JavaScript', but the candidate's skills only list 'js'."
+    },
+    {
+      "claim": "Candidate's profile does not demonstrate expert knowledge of HTML5, CSS3, and responsive design.",
+      "evidence": "The job posting requires 'Expert knowledge of HTML5, CSS3, and responsive design', but the candidate's profile does not mention these skills."
+    }
+  ],
+  "missing_info": []
+}

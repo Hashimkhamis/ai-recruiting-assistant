@@ -1,4 +1,7 @@
-import { createContext, useContext, useState, ReactNode } from "react";
+import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+
+// API Base URL - use environment variable or default to localhost
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8001";
 
 export type LanguageProficiency = "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
 
@@ -24,6 +27,23 @@ interface JobPosting {
   requiredLanguages?: Language[];
 }
 
+// AI Score can be a number (legacy) or a rich object with reasoning
+interface ScoringReason {
+  claim: string;
+  evidence: string;
+}
+
+interface AIScoreObject {
+  overall_score: number;
+  bucket: "PASS" | "REVIEW" | "REJECT";
+  confidence?: number;
+  reasons: ScoringReason[];
+  missing_info: string[];
+  red_flags?: string[];
+}
+
+type AIScore = number | AIScoreObject;
+
 interface Applicant {
   id: string;
   name: string;
@@ -43,6 +63,7 @@ interface Applicant {
   expectedSalary?: string;
   noticePeriod?: string;
   languages?: Language[];
+  aiScore?: AIScore;
 }
 
 interface JobsContextType {
@@ -367,6 +388,48 @@ const initialApplicants: Record<string, Applicant[]> = {
 export function JobsProvider({ children }: { children: ReactNode }) {
   const [jobs, setJobs] = useState<JobPosting[]>(initialJobs);
   const [applicants, setApplicants] = useState<Record<string, Applicant[]>>(initialApplicants);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Fetch jobs and applicants from backend on mount
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        // Fetch jobs
+        const jobsRes = await fetch(`${API_BASE_URL}/api/jobs`);
+        if (jobsRes.ok) {
+          const jobsData = await jobsRes.json();
+          if (jobsData.jobs && jobsData.jobs.length > 0) {
+            setJobs(jobsData.jobs);
+          }
+        }
+
+        // Fetch applicants (grouped by job)
+        const applicantsRes = await fetch(`${API_BASE_URL}/api/applicants`);
+        if (applicantsRes.ok) {
+          const applicantsData = await applicantsRes.json();
+          if (applicantsData.applicants && Object.keys(applicantsData.applicants).length > 0) {
+            // For jobs with backend applicants, replace entirely (backend has correct data)
+            // For jobs without backend applicants, keep mock data for demo
+            setApplicants(prev => {
+              const merged = { ...prev };
+              for (const jobId of Object.keys(applicantsData.applicants)) {
+                // Backend data replaces mock data for this job
+                merged[jobId] = applicantsData.applicants[jobId];
+              }
+              return merged;
+            });
+          }
+        }
+      } catch (error) {
+        console.error("Failed to fetch data from backend:", error);
+        // Keep using mock data on error
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
 
   const addJob = (job: JobPosting) => {
     setJobs(prev => [...prev, job]);
