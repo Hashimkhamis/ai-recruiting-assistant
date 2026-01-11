@@ -6,6 +6,7 @@ import { Button } from "./components/ui/button";
 import { Users, Briefcase } from "lucide-react";
 import { JobsProvider } from "./context/JobsContext";
 
+// Job Management System - HR and Applicant Views
 export default function App() {
   const [view, setView] = useState<"hr" | "applicant">("applicant");
 

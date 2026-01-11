@@ -981,6 +981,17 @@ HR Team`;
 
             {/* Details Sections */}
             <div className="space-y-6">
+              {/* AI Reasoning */}
+              <div>
+                <h3 className="text-lg mb-3 flex items-center gap-2">
+                  <Sparkles size={20} />
+                  AI Score Reasoning
+                </h3>
+                <div className="bg-gray-50 p-4 rounded-lg">
+                  <p className="text-gray-700 leading-relaxed">{selectedApplicant.aiReasoning || 'AI analysis will be generated...'}</p>
+                </div>
+              </div>
+
               {/* Cover Letter */}
               <div>
                 <h3 className="text-lg mb-3 flex items-center gap-2">
