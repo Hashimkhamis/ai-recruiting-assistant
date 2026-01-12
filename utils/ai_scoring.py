@@ -8,6 +8,7 @@ using Google's Gemini model, with disk-based caching to avoid redundant API call
 import json
 import os
 import re
+from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
@@ -87,7 +88,17 @@ def _get_cache_path(job_id: str, candidate_id: str) -> Path:
 
 
 def _load_cached_score(cache_path: Path, job_profile_hash: str) -> Optional[ScoreResultV1]:
-    """Load and validate a cached score if it exists and hash matches."""
+    """
+    Load and validate a cached score if it exists and ALL configuration matches.
+    
+    Cache HIT requires:
+    1) jobProfileHash matches current job_profile_hash
+    2) model_name matches current MODEL_NAME
+    3) prompt_version == "score_candidate_v1"
+    4) schema_version == "v1"
+    
+    If any value missing or mismatched => cache MISS (rescore needed).
+    """
     if not cache_path.exists():
         return None
     
@@ -95,10 +106,28 @@ def _load_cached_score(cache_path: Path, job_profile_hash: str) -> Optional[Scor
         with open(cache_path, "r", encoding="utf-8") as f:
             data = json.load(f)
         
-        # Check if cached score has matching jobProfileHash
+        # Check 1: jobProfileHash (top-level)
         cached_hash = data.get("jobProfileHash")
         if cached_hash != job_profile_hash:
             print(f"Cache miss: jobProfileHash changed (cached={cached_hash}, current={job_profile_hash})")
+            return None
+        
+        # Check 2: model_name must match current MODEL_NAME
+        cached_model = data.get("model_name")
+        if cached_model != MODEL_NAME:
+            print(f"Cache miss: model_name changed (cached={cached_model}, current={MODEL_NAME})")
+            return None
+        
+        # Check 3: prompt_version must be "score_candidate_v1"
+        cached_prompt = data.get("prompt_version")
+        if cached_prompt != "score_candidate_v1":
+            print(f"Cache miss: prompt_version changed (cached={cached_prompt}, current=score_candidate_v1)")
+            return None
+        
+        # Check 4: schema_version must be "v1"
+        cached_schema = data.get("schema_version")
+        if cached_schema != "v1":
+            print(f"Cache miss: schema_version changed (cached={cached_schema}, current=v1)")
             return None
         
         return ScoreResultV1.model_validate(data)
@@ -158,6 +187,164 @@ Required schema:
 - missing_info: array of strings
 
 Please fix the JSON to match this schema. Output ONLY the corrected JSON, no other text."""
+
+
+# ============================================================================
+# DETERMINISTIC GUARDRAILS
+# ============================================================================
+
+# Bucket-score alignment ranges (hard rules from rubric)
+BUCKET_SCORE_RANGES = {
+    BucketType.PASS: (70, 100),
+    BucketType.REVIEW: (40, 69),
+    BucketType.REJECT: (0, 39),
+}
+
+
+def apply_score_guardrails(score: ScoreResultV1) -> ScoreResultV1:
+    """
+    Apply deterministic guardrails to ensure AI output matches stated rubric.
+    
+    Rules enforced:
+    1. Bucket-score alignment: clamp score into bucket's valid range
+    2. Reasons non-empty: inject fallback if no reasons provided
+    3. Confidence sanity: cap at 0.6 if missing_info has 5+ items
+    
+    Args:
+        score: The validated ScoreResultV1 from AI or fallback
+        
+    Returns:
+        ScoreResultV1 with guardrails applied (may be mutated or new instance)
+    """
+    # Get mutable copy of data
+    data = score.model_dump()
+    
+    # Rule 1: Bucket-score alignment (clamp score to bucket's range)
+    bucket = score.bucket
+    min_score, max_score = BUCKET_SCORE_RANGES[bucket]
+    original_score = data["overall_score"]
+    clamped_score = max(min_score, min(max_score, original_score))
+    if clamped_score != original_score:
+        print(f"Guardrail: clamped score {original_score} -> {clamped_score} for bucket {bucket.value}")
+    data["overall_score"] = clamped_score
+    
+    # Rule 2: Reasons non-empty (inject fallback if missing)
+    if not data.get("reasons") or len(data["reasons"]) == 0:
+        print("Guardrail: injecting fallback reason (reasons was empty)")
+        data["reasons"] = [{
+            "claim": "Insufficient explanation returned; manual review recommended.",
+            "evidence": ["Model returned no valid reasons; enforced fallback."]
+        }]
+    
+    # Rule 3: Confidence sanity (cap if many missing_info items)
+    missing_info = data.get("missing_info") or []
+    if len(missing_info) >= 5 and data["confidence"] > 0.6:
+        print(f"Guardrail: capping confidence {data['confidence']} -> 0.6 (missing_info count: {len(missing_info)})")
+        data["confidence"] = 0.6
+    
+    return ScoreResultV1.model_validate(data)
+
+
+def verify_evidence(
+    score: ScoreResultV1,
+    candidate_profile: dict,
+    evidence_snippets: Optional[list[str]] = None
+) -> ScoreResultV1:
+    """
+    Verify that evidence strings are grounded in actual candidate data.
+    
+    Checks each evidence string against:
+    1. resume_text_excerpt (if available)
+    2. evidence_snippets (if provided)
+    3. JSON serialization of candidate_profile (fallback)
+    
+    Unverified evidence is flagged in red_flags (does not change bucket/score).
+    
+    Args:
+        score: The ScoreResultV1 after guardrails applied
+        candidate_profile: The candidate profile dict (may include resume_text_excerpt)
+        evidence_snippets: Optional list of evidence snippets from CV
+        
+    Returns:
+        ScoreResultV1 with red_flags populated for unverified evidence
+    """
+    data = score.model_dump()
+    red_flags = list(data.get("red_flags") or [])
+    
+    # Get searchable text sources
+    resume_text = candidate_profile.get("resume_text_excerpt", "") or ""
+    snippets = evidence_snippets or []
+    profile_json = json.dumps(candidate_profile, ensure_ascii=False).lower()
+    
+    # If no resume text available, add a single flag and skip verification
+    if not resume_text.strip():
+        red_flags.append("CV text unavailable; evidence could not be verified.")
+        data["red_flags"] = red_flags
+        return ScoreResultV1.model_validate(data)
+    
+    # Build combined searchable corpus (lowercase for case-insensitive matching)
+    resume_lower = resume_text.lower()
+    snippets_lower = [s.lower() for s in snippets]
+    
+    # Check each evidence string in each reason
+    for i, reason in enumerate(data.get("reasons") or []):
+        evidence_list = reason.get("evidence") or []
+        if isinstance(evidence_list, str):
+            evidence_list = [evidence_list]
+        
+        for ev in evidence_list:
+            ev_lower = ev.strip().lower()
+            if not ev_lower:
+                continue
+            
+            # Check if evidence appears in any source
+            found = False
+            
+            # 1. Check resume_text_excerpt
+            if ev_lower in resume_lower:
+                found = True
+            
+            # 2. Check evidence_snippets
+            if not found:
+                for snippet in snippets_lower:
+                    if ev_lower in snippet or snippet in ev_lower:
+                        found = True
+                        break
+            
+            # 3. Check profile JSON (fallback)
+            if not found and ev_lower in profile_json:
+                found = True
+            
+            # If not found anywhere, add red flag
+            if not found:
+                truncated = ev[:80] + "..." if len(ev) > 80 else ev
+                flag = f"Unverified evidence in reason #{i+1}: '{truncated}'"
+                if flag not in red_flags:  # Avoid duplicates
+                    red_flags.append(flag)
+                    print(f"Evidence verification: {flag}")
+    
+    data["red_flags"] = red_flags
+    return ScoreResultV1.model_validate(data)
+
+
+def attach_audit_metadata(score: ScoreResultV1, job_profile_hash: str) -> ScoreResultV1:
+    """
+    Attach audit metadata to a score result for transparency and demo credibility.
+    
+    Args:
+        score: The ScoreResultV1 after all guardrails and verification
+        job_profile_hash: The hash of the job profile used for scoring
+        
+    Returns:
+        ScoreResultV1 with audit metadata populated
+    """
+    data = score.model_dump()
+    data["model_name"] = MODEL_NAME
+    data["prompt_version"] = "score_candidate_v1"
+    data["schema_version"] = "v1"
+    data["scored_at"] = datetime.now().isoformat()
+    data["job_profile_hash"] = job_profile_hash
+    return ScoreResultV1.model_validate(data)
 
 
 def score_candidate(
@@ -233,11 +420,18 @@ def score_candidate(
                 reasons=[fallback_reason],
                 missing_info=["AI scoring unavailable"]
             )
+            # Apply guardrails to fallback score
+            score = apply_score_guardrails(score)
+            score = verify_evidence(score, candidate_profile, evidence_snippets)
+            score = attach_audit_metadata(score, job_profile_hash)
             _save_score(cache_path, score, job_profile_hash)
-            print(f"Fallback score cached: bucket=REVIEW, score=50")
+            print(f"Fallback score cached: bucket=REVIEW, score={score.overall_score}")
             return score
     
-    # Step 5: Cache and return
+    # Step 5: Apply guardrails, verify evidence, attach metadata, cache and return
+    score = apply_score_guardrails(score)
+    score = verify_evidence(score, candidate_profile, evidence_snippets)
+    score = attach_audit_metadata(score, job_profile_hash)
     _save_score(cache_path, score, job_profile_hash)
     print(f"Score saved: bucket={score.bucket.value}, score={score.overall_score}")
     

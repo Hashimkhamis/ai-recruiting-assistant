@@ -504,6 +504,88 @@ async def update_applicant_status(job_id: str, applicant_id: str, update: Applic
     return {"message": "Status updated", "applicant": applicant}
 
 
+@app.post("/api/jobs/{job_id}/applicants/{applicant_id}/rescore")
+async def rescore_applicant(job_id: str, applicant_id: str):
+    """
+    Force a fresh AI rescore for an applicant.
+    
+    Bypasses cache by deleting the cache file before rescoring.
+    Updates applicant's aiScore and persists to applicants.json.
+    """
+    logging.info(f"Rescore requested: job={job_id}, applicant={applicant_id}")
+    
+    # Load job
+    jobs = load_jobs()
+    job = next((j for j in jobs if str(j.get("id")) == str(job_id)), None)
+    if not job:
+        raise HTTPException(status_code=404, detail="Job not found")
+    
+    # Load applicant
+    applicants = load_applicants()
+    applicant = next(
+        (a for a in applicants if str(a.get("id")) == str(applicant_id) and str(a.get("jobId")) == str(job_id)), 
+        None
+    )
+    if not applicant:
+        raise HTTPException(status_code=404, detail="Applicant not found for this job")
+    
+    # Determine resume path
+    resume_filename = applicant.get("resume", "")
+    resume_path = UPLOADS_DIR / resume_filename if resume_filename else None
+    
+    # Extract resume text if file exists
+    resume_text = ""
+    if resume_path and resume_path.exists():
+        try:
+            from utils.cv_extraction import extract_cv_text
+            resume_text = extract_cv_text(str(resume_path)) or ""
+            logging.info(f"Extracted {len(resume_text)} chars from resume for rescore")
+        except Exception as e:
+            logging.warning(f"Failed to extract resume text for rescore: {e}")
+            # Continue without resume text
+    else:
+        logging.info(f"Resume file not found for rescore: {resume_filename}")
+    
+    # Delete cache file to force fresh scoring
+    cache_dir = DATA_DIR / "scores" / str(job_id)
+    cache_file = cache_dir / f"{applicant_id}.json"
+    if cache_file.exists():
+        try:
+            cache_file.unlink()
+            logging.info(f"Deleted cache file: {cache_file}")
+        except Exception as e:
+            logging.warning(f"Failed to delete cache file: {e}")
+    
+    # Score the applicant
+    try:
+        ai_score = await score_applicant(job, applicant, resume_path or Path(""), resume_text=resume_text)
+        
+        if ai_score is None:
+            raise HTTPException(
+                status_code=500, 
+                detail="AI scoring failed - module may not be available"
+            )
+        
+        # Update applicant with new score
+        applicant["aiScore"] = ai_score
+        save_applicants(applicants)
+        
+        logging.info(f"Rescore complete: job={job_id}, applicant={applicant_id}, bucket={ai_score.get('bucket')}, score={ai_score.get('overall_score')}")
+        
+        return {
+            "message": "rescored",
+            "jobId": job_id,
+            "applicantId": applicant_id,
+            "aiScore": ai_score
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logging.error(f"Rescore failed: job={job_id}, applicant={applicant_id}, error={e}")
+        raise HTTPException(status_code=500, detail=f"Rescore failed: {str(e)}")
+
+
 @app.get("/api/uploads/{filename}")
 async def get_uploaded_file(filename: str):
     """Serve uploaded resume files."""
@@ -610,7 +692,13 @@ Requirements:
             "overall_score": result.overall_score,
             "confidence": result.confidence,
             "reasons": [{"claim": r.claim, "evidence": r.evidence} for r in result.reasons],
-            "missing_info": result.missing_info
+            "missing_info": result.missing_info,
+            "red_flags": result.red_flags,
+            "model_name": result.model_name,
+            "prompt_version": result.prompt_version,
+            "schema_version": result.schema_version,
+            "scored_at": result.scored_at,
+            "job_profile_hash": result.job_profile_hash
         }
     
     except ImportError:

@@ -31,7 +31,8 @@ import {
   ArrowUp,
   ArrowDown,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
+  RefreshCw
 } from "lucide-react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
@@ -484,7 +485,7 @@ const statusColors = {
 };
 
 export function HRJobsManagementWithApplicants() {
-  const { jobs, applicants, addJob, updateJob, deleteJob: deleteJobFromContext, updateApplicantStatus: updateApplicantStatusInContext } = useJobs();
+  const { jobs, applicants, addJob, updateJob, deleteJob: deleteJobFromContext, updateApplicantStatus: updateApplicantStatusInContext, updateApplicant } = useJobs();
   const [searchTerm, setSearchTerm] = useState("");
   const [filterDepartment, setFilterDepartment] = useState("all");
   const [filterStatus, setFilterStatus] = useState("all");
@@ -523,6 +524,7 @@ export function HRJobsManagementWithApplicants() {
   const [isNotesDialogOpen, setIsNotesDialogOpen] = useState(false);
   const [currentNotes, setCurrentNotes] = useState("");
   const [deletingApplicantId, setDeletingApplicantId] = useState<string | null>(null);
+  const [isRescoring, setIsRescoring] = useState(false);
 
   // Get unique departments for filter
   const departments = Array.from(new Set(jobs.map(job => job.department)));
@@ -1084,10 +1086,53 @@ HR Team`;
               {/* AI Match Score */}
               {selectedApplicant.aiScore !== undefined && (
                 <div>
-                  <h3 className="text-lg mb-3 flex items-center gap-2">
-                    <Sparkles size={20} className="text-purple-500" />
-                    AI Match Score
-                  </h3>
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="text-lg flex items-center gap-2">
+                      <Sparkles size={20} className="text-purple-500" />
+                      AI Match Score
+                    </h3>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={isRescoring}
+                      onClick={async () => {
+                        if (!selectedJob || !selectedApplicant) return;
+                        setIsRescoring(true);
+                        try {
+                          const response = await fetch(
+                            `${API_BASE_URL}/api/jobs/${selectedJob.id}/applicants/${selectedApplicant.id}/rescore`,
+                            { method: 'POST' }
+                          );
+                          if (!response.ok) {
+                            const error = await response.json().catch(() => ({ detail: 'Unknown error' }));
+                            throw new Error(error.detail || 'Rescore failed');
+                          }
+                          const data = await response.json();
+                          // Update selectedApplicant state
+                          setSelectedApplicant({ ...selectedApplicant, aiScore: data.aiScore });
+                          // Update applicant in context so list updates
+                          updateApplicant(selectedJob.id, selectedApplicant.id, { aiScore: data.aiScore });
+                          toast.success(`Rescored: ${data.aiScore.bucket} ${data.aiScore.overall_score}/100`);
+                        } catch (error) {
+                          toast.error(error instanceof Error ? error.message : 'Rescore failed');
+                        } finally {
+                          setIsRescoring(false);
+                        }
+                      }}
+                    >
+                      {isRescoring ? (
+                        <>
+                          <RefreshCw size={14} className="mr-1 animate-spin" />
+                          Rescoring...
+                        </>
+                      ) : (
+                        <>
+                          <RefreshCw size={14} className="mr-1" />
+                          Rescore with AI
+                        </>
+                      )}
+                    </Button>
+                  </div>
                   <div className="p-4 border rounded-lg bg-gradient-to-r from-purple-50 to-blue-50">
                     <div className="flex items-center justify-between">
                       <div>

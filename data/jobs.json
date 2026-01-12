@@ -66,7 +66,7 @@
     "department": "IT",
     "location": "Hamburg, Germany",
     "type": "Full-time",
-    "status": "hidden",
+    "status": "active",
     "postedDate": "2026-01-11",
     "applicants": 1,
     "description": "Moin, we’re Spaceteams! We build high-quality software and data-driven solutions with real value — pragmatic, fast, and without unnecessary fluff. Our projects span different industries like e-commerce, gaming, health, and more, and we’re always looking for new challenges.\nWe live a culture that celebrates teamwork, fast iterations, and measurable results. Our way of working is direct, solution-oriented, authentic, and customer-centric.\nAbout your role\nWith us, you will…\nhelp turn data into clear insights and actionable recommendations for product and business teams.\nbuild and maintain dashboards and recurring reports that stakeholders actually use.\nclean, validate, and combine data from multiple sources to make it analysis-ready.\ndefine and track KPIs together with Product Owners and stakeholders.\ninvestigate trends, anomalies, and user behavior (funnels, retention, cohorts) and summarize findings clearly.\nsupport experimentation (A/B tests) with tracking checks and post-analysis.\ndocument definitions, analyses, and processes to improve our analytics foundation over time.\nlearn fast through feedback, pairing, and knowledge sharing — and contribute to our culture through internal initiatives.",
@@ -87,7 +87,7 @@
       "comfort working remotely and excitement for monthly onsites in Hamburg."
     ],
     "salary": "50,000 - 70,000",
-    "visibleToApplicants": false,
+    "visibleToApplicants": true,
     "suggestedSkills": [
       "Python",
       "SQL",
@@ -124,6 +124,6 @@
       "version": "v1"
     },
     "jobProfileHash": "41c5196de976534a",
-    "jobProfileUpdatedAt": "2026-01-11T23:34:42.266313"
+    "jobProfileUpdatedAt": "2026-01-12T01:11:54.302921"
   }
 ]

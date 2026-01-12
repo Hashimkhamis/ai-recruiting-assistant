@@ -44,6 +44,17 @@ class ScoreResultV1(BaseModel):
         default_factory=list, 
         description="Information that was missing or unclear in the candidate profile"
     )
+    red_flags: List[str] = Field(
+        default_factory=list,
+        description="Warnings about unverified evidence or other issues"
+    )
+    
+    # Audit metadata (optional for backward compatibility with existing cached scores)
+    model_name: Optional[str] = Field(default=None, description="AI model used for scoring")
+    prompt_version: Optional[str] = Field(default=None, description="Prompt template version")
+    schema_version: str = Field(default="v1", description="Schema version for this result")
+    scored_at: Optional[str] = Field(default=None, description="ISO datetime when score was generated")
+    job_profile_hash: Optional[str] = Field(default=None, description="Hash of job profile used for scoring")
 
     @field_validator('overall_score')
     @classmethod

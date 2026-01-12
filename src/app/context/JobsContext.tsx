@@ -74,6 +74,7 @@ interface JobsContextType {
   deleteJob: (jobId: string) => Promise<void>;
   addApplication: (jobId: string, applicant: Applicant) => void;
   updateApplicantStatus: (jobId: string, applicantId: string, status: Applicant["status"]) => void;
+  updateApplicant: (jobId: string, applicantId: string, updates: Partial<Applicant>) => void;
 }
 
 const JobsContext = createContext<JobsContextType | undefined>(undefined);
@@ -471,25 +472,43 @@ export function JobsProvider({ children }: { children: ReactNode }) {
   };
 
   const updateJob = async (jobId: string, updates: Partial<JobPosting>) => {
+    // Find the current job to merge with updates
+    const currentJob = jobs.find(job => job.id === jobId);
+    if (!currentJob) {
+      console.error("Job not found:", jobId);
+      return;
+    }
+    
+    // Merge updates with current job data
+    const updatedJob = { ...currentJob, ...updates };
+    
     // Optimistically update local state
     setJobs(prev => prev.map(job => 
-      job.id === jobId ? { ...job, ...updates } : job
+      job.id === jobId ? updatedJob : job
     ));
     
     try {
-      // Call backend API to update job
+      // Call backend API to update job - send FULL job object
       const response = await fetch(`${API_BASE_URL}/api/jobs/${jobId}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(updates),
+        body: JSON.stringify(updatedJob),
       });
       
       if (!response.ok) {
+        // Revert on failure
+        setJobs(prev => prev.map(job => 
+          job.id === jobId ? currentJob : job
+        ));
         console.error("Failed to update job on backend");
       }
     } catch (error) {
+      // Revert on error
+      setJobs(prev => prev.map(job => 
+        job.id === jobId ? currentJob : job
+      ));
       console.error("Failed to update job:", error);
     }
   };
@@ -537,6 +556,15 @@ export function JobsProvider({ children }: { children: ReactNode }) {
     }));
   };
 
+  const updateApplicant = (jobId: string, applicantId: string, updates: Partial<Applicant>) => {
+    setApplicants(prev => ({
+      ...prev,
+      [jobId]: prev[jobId]?.map(app => 
+        app.id === applicantId ? { ...app, ...updates } : app
+      ) || []
+    }));
+  };
+
   return (
     <JobsContext.Provider value={{
       jobs,
@@ -545,7 +573,8 @@ export function JobsProvider({ children }: { children: ReactNode }) {
       updateJob,
       deleteJob,
       addApplication,
-      updateApplicantStatus
+      updateApplicantStatus,
+      updateApplicant
     }}>
       {children}
     </JobsContext.Provider>
