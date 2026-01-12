@@ -13,16 +13,20 @@ from typing import Optional
 MAX_CHARS = 12000
 
 
-def extract_cv_text(file_path: Path) -> str:
+def extract_cv_text(file_path) -> str:
     """
     Extract text from a resume file (PDF or DOCX).
     
     Args:
-        file_path: Path to the resume file
+        file_path: Path to the resume file (Path object or string)
         
     Returns:
         Extracted text (normalized, truncated to MAX_CHARS), or "" on failure
     """
+    # Accept both string and Path
+    if isinstance(file_path, str):
+        file_path = Path(file_path)
+    
     if not file_path or not file_path.exists():
         logging.warning(f"CV extraction: file not found: {file_path}")
         return ""
@@ -145,6 +149,7 @@ def extract_evidence_snippets(resume_text: str, max_snippets: int = 25) -> list[
     Extract meaningful evidence snippets from resume text.
     
     These snippets can be used by the AI to cite specific resume content.
+    Prioritizes certificate/training lines, then experience/project lines.
     
     Args:
         resume_text: The full extracted resume text
@@ -156,13 +161,84 @@ def extract_evidence_snippets(resume_text: str, max_snippets: int = 25) -> list[
     if not resume_text:
         return []
     
-    snippets = []
-    for line in resume_text.split("\n"):
+    # Keywords for high-priority lines (certificates, training, courses)
+    TRAINING_KEYWORDS = [
+        "certificate", "certification", "certified", "course", "training",
+        "datacamp", "coursera", "udemy", "bootcamp", "udacity", "linkedin learning",
+        "google certificate", "aws certified", "azure certified", "associate",
+        "professional certificate", "completion", "credential"
+    ]
+    
+    # Keywords for experience/project lines
+    EXPERIENCE_KEYWORDS = [
+        "experience", "project", "developed", "built", "created", "managed",
+        "led", "implemented", "designed", "analyzed", "responsible for",
+        "worked on", "contributed", "delivered", "achievement"
+    ]
+    
+    lines = resume_text.split("\n")
+    
+    # Categorize lines
+    training_lines = []  # High priority
+    experience_lines = []  # Medium priority  
+    other_lines = []  # Low priority
+    
+    for i, line in enumerate(lines):
         line = line.strip()
         # Keep lines that are meaningful (20-200 chars)
-        if 20 <= len(line) <= 200:
-            snippets.append(line)
-            if len(snippets) >= max_snippets:
-                break
+        if not (20 <= len(line) <= 200):
+            continue
+            
+        line_lower = line.lower()
+        
+        # Check for training/certificate keywords
+        is_training = any(kw in line_lower for kw in TRAINING_KEYWORDS)
+        
+        # Check for experience keywords
+        is_experience = any(kw in line_lower for kw in EXPERIENCE_KEYWORDS)
+        
+        if is_training:
+            training_lines.append(line)
+            # Also include nearby context lines (1 above, 1 below) if they're meaningful
+            if i > 0:
+                prev_line = lines[i-1].strip()
+                if 20 <= len(prev_line) <= 200 and prev_line not in training_lines:
+                    training_lines.append(prev_line)
+            if i < len(lines) - 1:
+                next_line = lines[i+1].strip()
+                if 20 <= len(next_line) <= 200 and next_line not in training_lines:
+                    training_lines.append(next_line)
+        elif is_experience:
+            experience_lines.append(line)
+        else:
+            other_lines.append(line)
     
-    return snippets
+    # Deduplicate while preserving order
+    seen = set()
+    def dedupe(lst):
+        result = []
+        for item in lst:
+            if item not in seen:
+                seen.add(item)
+                result.append(item)
+        return result
+    
+    training_lines = dedupe(training_lines)
+    experience_lines = dedupe(experience_lines)
+    other_lines = dedupe(other_lines)
+    
+    # Build final list: training first, then experience, then other
+    snippets = []
+    
+    # Add training lines (up to 8)
+    snippets.extend(training_lines[:8])
+    
+    # Add experience lines (up to 10)
+    remaining = max_snippets - len(snippets)
+    snippets.extend(experience_lines[:min(10, remaining)])
+    
+    # Fill remaining with other lines
+    remaining = max_snippets - len(snippets)
+    snippets.extend(other_lines[:remaining])
+    
+    return snippets[:max_snippets]

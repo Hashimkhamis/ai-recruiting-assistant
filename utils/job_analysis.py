@@ -16,8 +16,26 @@ import google.generativeai as genai
 from .schemas import JobProfileV1
 
 
-# Configure Gemini - uses same env var as ai_scoring.py
-genai.configure(api_key=os.environ.get("GOOGLE_API_KEY", ""))
+# Lazy Gemini configuration - configured on first use, not at import time
+# This ensures dotenv has loaded before we read GOOGLE_API_KEY
+_gemini_configured = False
+
+
+def _ensure_gemini_configured() -> None:
+    """Configure Gemini API on first use. Raises RuntimeError if key is missing."""
+    global _gemini_configured
+    if _gemini_configured:
+        return
+    
+    api_key = os.environ.get("GOOGLE_API_KEY", "")
+    if not api_key:
+        raise RuntimeError(
+            "GOOGLE_API_KEY environment variable is not set. "
+            "Make sure .env file exists and contains the key."
+        )
+    genai.configure(api_key=api_key)
+    _gemini_configured = True
+    print(f"[job_analysis] Gemini configured with key: {api_key[:10]}...")
 
 # Model configuration
 MODEL_NAME = "gemini-2.0-flash"
@@ -60,6 +78,7 @@ def _extract_json_from_response(text: str) -> dict:
 
 def _call_gemini(prompt: str) -> str:
     """Call Gemini API and return response text."""
+    _ensure_gemini_configured()  # Lazy init - ensures API key is loaded
     model = genai.GenerativeModel(
         model_name=MODEL_NAME,
         generation_config=GENERATION_CONFIG

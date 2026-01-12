@@ -14,7 +14,9 @@ import {
   X,
   CheckCircle2,
   ArrowRight,
-  Globe
+  Globe,
+  Check,
+  ChevronsUpDown
 } from "lucide-react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
@@ -42,6 +44,10 @@ import { ScrollArea } from "./ui/scroll-area";
 import { toast } from "sonner";
 import { useJobs } from "../context/JobsContext";
 import type { Language, LanguageProficiency } from "../context/JobsContext";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "./ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
+import { LANGUAGE_CODES, getLanguageLabel } from "../lib/languages";
+import { DE_CITIES } from "../lib/de_cities";
 
 // API Base URL
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8001";
@@ -93,8 +99,10 @@ export function ApplicantJobsView() {
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [isApplyDialogOpen, setIsApplyDialogOpen] = useState(false);
   const [skillInput, setSkillInput] = useState("");
-  const [languageInput, setLanguageInput] = useState("");
-  const [languageProficiency, setLanguageProficiency] = useState<LanguageProficiency>("B1");
+  const [selectedLangCode, setSelectedLangCode] = useState<string | null>(null);
+  const [langPickerOpen, setLangPickerOpen] = useState(false);
+  const [locationPickerOpen, setLocationPickerOpen] = useState(false);
+  const [languageProficiency, setLanguageProficiency] = useState<LanguageProficiency>("B2");
   const [applicationForm, setApplicationForm] = useState<ApplicationFormData>({
     name: "",
     email: "",
@@ -204,9 +212,9 @@ export function ApplicantJobsView() {
   };
 
   const addLanguage = () => {
-    if (languageInput.trim()) {
+    if (selectedLangCode) {
       const languageExists = applicationForm.languages.some(
-        lang => lang.language.toLowerCase() === languageInput.trim().toLowerCase()
+        lang => lang.language === selectedLangCode
       );
       
       if (languageExists) {
@@ -216,10 +224,10 @@ export function ApplicantJobsView() {
 
       setApplicationForm({
         ...applicationForm,
-        languages: [...applicationForm.languages, { language: languageInput.trim(), proficiency: languageProficiency }]
+        languages: [...applicationForm.languages, { language: selectedLangCode, proficiency: languageProficiency }]
       });
-      setLanguageInput("");
-      setLanguageProficiency("B1");
+      setSelectedLangCode(null);
+      setLanguageProficiency("B2");
     }
   };
 
@@ -228,13 +236,6 @@ export function ApplicantJobsView() {
       ...applicationForm,
       languages: applicationForm.languages.filter(lang => lang.language !== languageToRemove)
     });
-  };
-
-  const handleLanguageKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      addLanguage();
-    }
   };
 
   const getProficiencyLabel = (proficiency: LanguageProficiency): string => {
@@ -698,13 +699,45 @@ export function ApplicantJobsView() {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="location">Current Location</Label>
-                  <Input
-                    id="location"
-                    value={applicationForm.location}
-                    onChange={(e) => setApplicationForm({...applicationForm, location: e.target.value})}
-                    placeholder="San Francisco, CA"
-                  />
+                  <Label>Current Location</Label>
+                  <Popover open={locationPickerOpen} onOpenChange={setLocationPickerOpen}>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        role="combobox"
+                        aria-expanded={locationPickerOpen}
+                        className="w-full justify-between font-normal"
+                      >
+                        {applicationForm.location || "Select a city in Germany..."}
+                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-[280px] p-0">
+                      <Command>
+                        <CommandInput placeholder="Search city..." />
+                        <CommandList>
+                          <CommandEmpty>No city found.</CommandEmpty>
+                          <CommandGroup>
+                            {DE_CITIES.map((city) => (
+                              <CommandItem
+                                key={city}
+                                value={city}
+                                onSelect={() => {
+                                  setApplicationForm({ ...applicationForm, location: city });
+                                  setLocationPickerOpen(false);
+                                }}
+                              >
+                                <Check
+                                  className={`mr-2 h-4 w-4 ${applicationForm.location === city ? "opacity-100" : "opacity-0"}`}
+                                />
+                                {city}
+                              </CommandItem>
+                            ))}
+                          </CommandGroup>
+                        </CommandList>
+                      </Command>
+                    </PopoverContent>
+                  </Popover>
                 </div>
               </div>
             </div>
@@ -897,21 +930,54 @@ export function ApplicantJobsView() {
                 Languages
               </h3>
               <div>
-                <Label htmlFor="language">Add a language</Label>
+                <Label>Add a language</Label>
                 <div className="flex gap-2 mb-3">
-                  <Input
-                    id="language"
-                    value={languageInput}
-                    onChange={(e) => setLanguageInput(e.target.value)}
-                    onKeyDown={handleLanguageKeyDown}
-                    placeholder="Type a language and press Enter"
-                  />
+                  <Popover open={langPickerOpen} onOpenChange={setLangPickerOpen}>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        role="combobox"
+                        aria-expanded={langPickerOpen}
+                        className="w-[200px] justify-between"
+                      >
+                        {selectedLangCode
+                          ? getLanguageLabel(selectedLangCode)
+                          : "Select language..."}
+                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-[200px] p-0">
+                      <Command>
+                        <CommandInput placeholder="Search language..." />
+                        <CommandList>
+                          <CommandEmpty>No language found.</CommandEmpty>
+                          <CommandGroup>
+                            {LANGUAGE_CODES.map((code) => (
+                              <CommandItem
+                                key={code}
+                                value={getLanguageLabel(code)}
+                                onSelect={() => {
+                                  setSelectedLangCode(code);
+                                  setLangPickerOpen(false);
+                                }}
+                              >
+                                <Check
+                                  className={`mr-2 h-4 w-4 ${selectedLangCode === code ? "opacity-100" : "opacity-0"}`}
+                                />
+                                {getLanguageLabel(code)}
+                              </CommandItem>
+                            ))}
+                          </CommandGroup>
+                        </CommandList>
+                      </Command>
+                    </PopoverContent>
+                  </Popover>
                   <Select
                     value={languageProficiency}
                     onValueChange={(value) => setLanguageProficiency(value as LanguageProficiency)}
                   >
                     <SelectTrigger className="w-40">
-                      <SelectValue placeholder="Select proficiency">{getProficiencyLabel(languageProficiency)}</SelectValue>
+                      <SelectValue placeholder="Level">{languageProficiency}</SelectValue>
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="A1">A1 – Beginner</SelectItem>
@@ -919,16 +985,16 @@ export function ApplicantJobsView() {
                       <SelectItem value="B1">B1 – Intermediate</SelectItem>
                       <SelectItem value="B2">B2 – Upper-Intermediate</SelectItem>
                       <SelectItem value="C1">C1 – Advanced</SelectItem>
-                      <SelectItem value="C2">C2 – Proficient / Native-like</SelectItem>
+                      <SelectItem value="C2">C2 – Proficient</SelectItem>
                     </SelectContent>
                   </Select>
-                  <Button type="button" onClick={addLanguage} variant="outline">Add</Button>
+                  <Button type="button" onClick={addLanguage} variant="outline" disabled={!selectedLangCode}>Add</Button>
                 </div>
                 {applicationForm.languages.length > 0 && (
                   <div className="flex flex-wrap gap-2">
                     {applicationForm.languages.map((lang, idx) => (
                       <Badge key={idx} variant="secondary" className="px-3 py-1.5">
-                        {lang.language} ({getProficiencyLabel(lang.proficiency)})
+                        {getLanguageLabel(lang.language)} — {lang.proficiency}
                         <button
                           type="button"
                           onClick={() => removeLanguage(lang.language)}

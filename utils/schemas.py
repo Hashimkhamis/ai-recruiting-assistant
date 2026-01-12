@@ -46,7 +46,11 @@ class ScoreResultV1(BaseModel):
     )
     red_flags: List[str] = Field(
         default_factory=list,
-        description="Warnings about unverified evidence or other issues"
+        description="Deprecated - kept for backward compatibility"
+    )
+    improvement_areas: List[str] = Field(
+        default_factory=list,
+        description="Areas where the candidate could improve to reach a higher score"
     )
     
     # Audit metadata (optional for backward compatibility with existing cached scores)

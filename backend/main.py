@@ -11,6 +11,17 @@ from datetime import datetime
 from pathlib import Path
 from typing import Optional, List, Dict, Any
 
+# Load environment variables from .env file - MUST be before any other imports that use env vars
+from dotenv import load_dotenv
+load_dotenv()
+
+# Verify critical environment variables are loaded
+_google_key = os.environ.get("GOOGLE_API_KEY", "")
+if _google_key:
+    print(f"[startup] GOOGLE_API_KEY loaded: {_google_key[:10]}...")
+else:
+    print("[startup] WARNING: GOOGLE_API_KEY not found in environment!")
+
 from fastapi import FastAPI, File, UploadFile, Form, HTTPException, Query
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -251,7 +262,7 @@ Requirements:
     save_jobs(jobs)
     
     logging.info(f"Created job: {job_dict['id']} - {job_dict['title']}")
-    return job_dict
+    return {"job": job_dict}
 
 
 @app.put("/api/jobs/{job_id}")
@@ -412,23 +423,43 @@ async def apply_to_job(
     
     # Extract text from CV for AI scoring
     resume_text = ""
+    evidence_snippets = []
     try:
-        from utils.cv_extraction import extract_cv_text
+        from utils.cv_extraction import extract_cv_text, extract_evidence_snippets
         resume_text = extract_cv_text(file_path)
         if resume_text:
             logging.info(f"Extracted {len(resume_text)} chars from resume")
+            evidence_snippets = extract_evidence_snippets(resume_text, max_snippets=25)
+            logging.info(f"Extracted {len(evidence_snippets)} evidence snippets")
+        else:
+            # Log warning with filename and extension when extraction returns empty
+            logging.warning(f"CV extraction returned empty text for file: {file_path.name} (extension: {file_path.suffix})")
     except Exception as e:
         logging.warning(f"CV extraction failed: {e}")
     
     # Parse skills and languages
     skills_list = [s.strip() for s in skills.split(",") if s.strip()] if skills else []
     
+    # Robust languages parsing
     languages_list = []
-    if languages:
+    if languages and languages.strip():
         try:
-            languages_list = json.loads(languages)
-        except json.JSONDecodeError:
-            pass
+            parsed = json.loads(languages)
+            if isinstance(parsed, list):
+                for item in parsed:
+                    if not isinstance(item, dict):
+                        continue
+                    # Accept both { language, proficiency } and { code, level }
+                    lang = item.get("language") or item.get("code")
+                    prof = item.get("proficiency") or item.get("level")
+                    if lang and prof:
+                        languages_list.append({
+                            "language": str(lang).strip(),
+                            "proficiency": str(prof).strip()
+                        })
+        except (json.JSONDecodeError, TypeError, ValueError) as e:
+            logging.warning(f"Failed to parse languages JSON: {e}")
+            languages_list = []
     
     # Create applicant record
     applicant_id = str(uuid.uuid4())[:8]
@@ -452,6 +483,9 @@ async def apply_to_job(
         "expectedSalary": expectedSalary,
         "noticePeriod": noticePeriod,
         "languages": languages_list,
+        # CV extraction data for HR visibility
+        "cvEvidenceSnippets": evidence_snippets,
+        "resumeTextExcerpt": resume_text[:12000] if resume_text else "",
     }
     
     # Try AI scoring
@@ -535,11 +569,17 @@ async def rescore_applicant(job_id: str, applicant_id: str):
     
     # Extract resume text if file exists
     resume_text = ""
+    evidence_snippets = []
     if resume_path and resume_path.exists():
         try:
-            from utils.cv_extraction import extract_cv_text
+            from utils.cv_extraction import extract_cv_text, extract_evidence_snippets
             resume_text = extract_cv_text(str(resume_path)) or ""
-            logging.info(f"Extracted {len(resume_text)} chars from resume for rescore")
+            if resume_text:
+                logging.info(f"Extracted {len(resume_text)} chars from resume for rescore")
+                evidence_snippets = extract_evidence_snippets(resume_text, max_snippets=25)
+                logging.info(f"Extracted {len(evidence_snippets)} evidence snippets for rescore")
+            else:
+                logging.warning(f"CV extraction returned empty for rescore: {resume_filename}")
         except Exception as e:
             logging.warning(f"Failed to extract resume text for rescore: {e}")
             # Continue without resume text
@@ -566,8 +606,10 @@ async def rescore_applicant(job_id: str, applicant_id: str):
                 detail="AI scoring failed - module may not be available"
             )
         
-        # Update applicant with new score
+        # Update applicant with new score AND refreshed CV data
         applicant["aiScore"] = ai_score
+        applicant["cvEvidenceSnippets"] = evidence_snippets
+        applicant["resumeTextExcerpt"] = resume_text[:12000] if resume_text else ""
         save_applicants(applicants)
         
         logging.info(f"Rescore complete: job={job_id}, applicant={applicant_id}, bucket={ai_score.get('bucket')}, score={ai_score.get('overall_score')}")
@@ -613,9 +655,14 @@ async def score_applicant(job: Dict, applicant: Dict, resume_path: Path, resume_
         job_profile_hash = job.get("jobProfileHash")
         
         # Detect legacy case: missing jobProfile or jobProfileHash
-        missing_profile = not job_profile or not job_profile_hash
+        # Also detect effectively empty profile (all requirement arrays are empty)
+        profile_is_empty = (
+            not job_profile or 
+            not job_profile_hash or
+            (not job_profile.get("must") and not job_profile.get("good") and not job_profile.get("nice"))
+        )
         
-        if missing_profile:
+        if profile_is_empty:
             # Fallback: generate job profile on-the-fly for older jobs
             logging.info(f"Job {job.get('id')} missing jobProfile, generating...")
             requirements_text = "\n".join(f"- {r}" for r in job.get("requirements", []))
@@ -654,9 +701,11 @@ Requirements:
                         job["jobProfileUpdatedAt"] = jobs[job_idx]["jobProfileUpdatedAt"]
                         
             except Exception as e:
-                logging.warning(f"Job profile generation failed: {e}, using empty profile")
-                job_profile = {"must": [], "good": [], "nice": [], "notes": "Fallback empty profile", "version": "v1"}
-                job_profile_hash = "fallback_empty"
+                logging.error(f"Job profile generation failed: {e}")
+                # Use transient fallback - DO NOT persist empty profiles to jobs.json
+                # This way the next rescore attempt will re-try the AI analysis
+                job_profile = {"must": [], "good": [], "nice": [], "notes": "Transient fallback - AI analysis failed", "version": "v1"}
+                job_profile_hash = "transient_fallback_" + datetime.now().isoformat()  # Unique hash to prevent caching
         
         # Build candidate profile from applicant data
         candidate_profile = {
@@ -677,6 +726,18 @@ Requirements:
             candidate_profile["resume_text_excerpt"] = resume_text[:12000]
             evidence_snippets = extract_evidence_snippets(resume_text, max_snippets=25)
         
+        # Validate we have a usable job profile
+        has_requirements = (
+            job_profile.get("must") or 
+            job_profile.get("good") or 
+            job_profile.get("nice")
+        )
+        if not has_requirements:
+            logging.error(f"Cannot score - job profile has no requirements: {job_profile}")
+            return None
+        
+        logging.info(f"Scoring with profile: must={len(job_profile.get('must', []))}, good={len(job_profile.get('good', []))}, nice={len(job_profile.get('nice', []))}")
+        
         # Call AI scoring with job profile
         result: ScoreResultV1 = score_candidate(
             job_id=str(job.get("id", "")),
@@ -693,7 +754,8 @@ Requirements:
             "confidence": result.confidence,
             "reasons": [{"claim": r.claim, "evidence": r.evidence} for r in result.reasons],
             "missing_info": result.missing_info,
-            "red_flags": result.red_flags,
+            "red_flags": result.red_flags,  # Kept for backward compatibility
+            "improvement_areas": result.improvement_areas,
             "model_name": result.model_name,
             "prompt_version": result.prompt_version,
             "schema_version": result.schema_version,
@@ -701,12 +763,12 @@ Requirements:
             "job_profile_hash": result.job_profile_hash
         }
     
-    except ImportError:
-        logging.warning("AI scoring module not available")
+    except ImportError as e:
+        logging.warning(f"AI scoring module not available: {e}")
         return None
     except Exception as e:
-        logging.error(f"AI scoring error: {e}")
-        return None
+        logging.error(f"AI scoring error: {e}", exc_info=True)
+        raise  # Re-raise to get full traceback
 
 
 # ============================================================================

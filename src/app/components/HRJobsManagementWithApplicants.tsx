@@ -86,6 +86,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./ui/collap
 import { toast } from "sonner";
 import { MultiSelectSkills } from "./MultiSelectSkills";
 import type { Language, LanguageProficiency } from "../context/JobsContext";
+import { getLanguageLabel } from "../lib/languages";
 
 // API base URL for file downloads
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8001';
@@ -121,6 +122,8 @@ interface Applicant {
   notes?: string; // HR notes about the applicant
   languages?: Language[];
   aiReasoning?: string; // AI-generated reasoning for the candidate match
+  cvEvidenceSnippets?: string[]; // Extracted evidence snippets from CV
+  resumeTextExcerpt?: string; // Full extracted CV text (truncated)
 }
 
 // AI Score types - supports both legacy number and new rich object format
@@ -133,6 +136,7 @@ type AIScoreObject = {
   reasons: Array<{ claim: string; evidence: string[] | string }>;
   missing_info: string[];
   red_flags?: string[];
+  improvement_areas?: string[];
 };
 
 type AIScore = number | AIScoreObject;
@@ -1216,15 +1220,15 @@ HR Team`;
                           </div>
                         )}
 
-                        {/* Red Flags */}
-                        {selectedApplicant.aiScore.red_flags && selectedApplicant.aiScore.red_flags.length > 0 && (
+                        {/* What's Missing - explains the score gap */}
+                        {selectedApplicant.aiScore.improvement_areas && selectedApplicant.aiScore.improvement_areas.length > 0 && (
                           <div className="pt-3 border-t border-gray-200">
-                            <h4 className="text-sm font-semibold text-red-700 uppercase tracking-wide mb-2">
-                              Red Flags
+                            <h4 className="text-sm font-semibold text-amber-700 uppercase tracking-wide mb-2">
+                              What's Missing
                             </h4>
-                            <ul className="list-disc list-inside text-sm text-red-600 space-y-1">
-                              {selectedApplicant.aiScore.red_flags.map((flag, idx) => (
-                                <li key={idx}>{flag}</li>
+                            <ul className="list-disc list-inside text-sm text-gray-600 space-y-1">
+                              {selectedApplicant.aiScore.improvement_areas.map((area, idx) => (
+                                <li key={idx}>{area}</li>
                               ))}
                             </ul>
                           </div>
@@ -1236,62 +1240,48 @@ HR Team`;
               )}
 
               {/* Extracted CV Evidence (transparency) */}
-              {selectedApplicant.aiScore !== undefined && (
+              <Collapsible className="w-full">
+                <CollapsibleTrigger asChild>
+                  <Button variant="ghost" className="w-full justify-between p-0 h-auto hover:bg-transparent">
+                    <h3 className="text-lg flex items-center gap-2">
+                      <FileText size={20} className="text-gray-500" />
+                      Extracted CV Evidence (transparency)
+                    </h3>
+                    <ChevronDown className="h-5 w-5 text-gray-500 transition-transform duration-200 data-[state=open]:rotate-180" />
+                  </Button>
+                </CollapsibleTrigger>
+                <CollapsibleContent className="mt-3">
+                  <div className="p-4 border rounded-lg bg-gray-100 text-sm">
+                    {selectedApplicant.cvEvidenceSnippets && selectedApplicant.cvEvidenceSnippets.length > 0 ? (
+                      <ul className="list-disc list-inside space-y-1 text-gray-700">
+                        {selectedApplicant.cvEvidenceSnippets.slice(0, 12).map((snippet, idx) => (
+                          <li key={idx}>{snippet}</li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="text-gray-500 italic">No CV evidence snippets available.</p>
+                    )}
+                  </div>
+                </CollapsibleContent>
+              </Collapsible>
+
+              {/* Resume Text Excerpt */}
+              {selectedApplicant.resumeTextExcerpt && selectedApplicant.resumeTextExcerpt.length > 0 && (
                 <Collapsible className="w-full">
                   <CollapsibleTrigger asChild>
                     <Button variant="ghost" className="w-full justify-between p-0 h-auto hover:bg-transparent">
                       <h3 className="text-lg flex items-center gap-2">
                         <FileText size={20} className="text-gray-500" />
-                        Extracted CV Evidence (transparency)
+                        Resume Text Excerpt
                       </h3>
                       <ChevronDown className="h-5 w-5 text-gray-500 transition-transform duration-200 data-[state=open]:rotate-180" />
                     </Button>
                   </CollapsibleTrigger>
                   <CollapsibleContent className="mt-3">
-                    <div className="p-4 border rounded-lg bg-gray-100 text-sm">
-                      {(() => {
-                        // Extract evidence from aiScore.reasons
-                        if (typeof selectedApplicant.aiScore !== "object" || !selectedApplicant.aiScore.reasons) {
-                          return <p className="text-gray-500 italic">No CV evidence extracted.</p>;
-                        }
-                        
-                        // Flatten all evidence strings
-                        const allEvidence: string[] = [];
-                        for (const reason of selectedApplicant.aiScore.reasons) {
-                          if (reason.evidence) {
-                            if (Array.isArray(reason.evidence)) {
-                              allEvidence.push(...reason.evidence);
-                            } else if (typeof reason.evidence === 'string') {
-                              allEvidence.push(reason.evidence);
-                            }
-                          }
-                        }
-                        
-                        // Trim, deduplicate (case-insensitive), keep first 8
-                        const seen = new Set<string>();
-                        const uniqueEvidence: string[] = [];
-                        for (const ev of allEvidence) {
-                          const trimmed = ev.trim();
-                          const lower = trimmed.toLowerCase();
-                          if (trimmed && !seen.has(lower)) {
-                            seen.add(lower);
-                            uniqueEvidence.push(trimmed);
-                            if (uniqueEvidence.length >= 8) break;
-                          }
-                        }
-                        
-                        if (uniqueEvidence.length === 0) {
-                          return <p className="text-gray-500 italic">No CV evidence extracted.</p>;
-                        }
-                        
-                        return (
-                          <ul className="list-disc list-inside space-y-1 text-gray-700">
-                            {uniqueEvidence.map((ev, idx) => (
-                              <li key={idx}>{ev}</li>
-                            ))}
-                          </ul>
-                        );
-                      })()}
+                    <div className="p-4 border rounded-lg bg-gray-100 max-h-64 overflow-auto">
+                      <div className="whitespace-pre-wrap text-xs text-gray-700 font-mono">
+                        {selectedApplicant.resumeTextExcerpt}
+                      </div>
                     </div>
                   </CollapsibleContent>
                 </Collapsible>
@@ -1349,7 +1339,7 @@ HR Team`;
                   <div className="flex flex-wrap gap-2">
                     {selectedApplicant.languages.map((lang, index) => (
                       <Badge key={index} variant="outline" className="px-3 py-1.5">
-                        {lang.language}: {lang.proficiency}
+                        {getLanguageLabel(lang.language)} — {lang.proficiency}
                       </Badge>
                     ))}
                   </div>
@@ -2101,7 +2091,14 @@ HR Team`;
               {filteredJobs.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={9} className="text-center py-8 text-gray-500">
-                    No jobs found matching your filters
+                    {jobs.length === 0 ? (
+                      <div className="flex flex-col items-center gap-2">
+                        <Briefcase size={32} className="text-gray-300" />
+                        <span>No jobs yet — create your first job posting</span>
+                      </div>
+                    ) : (
+                      "No jobs found matching your filters"
+                    )}
                   </TableCell>
                 </TableRow>
               ) : (

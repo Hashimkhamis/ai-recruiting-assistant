@@ -268,42 +268,72 @@
       }
     ],
     "aiScore": {
-      "bucket": "REVIEW",
-      "overall_score": 45,
-      "confidence": 0.6,
+      "bucket": "REJECT",
+      "overall_score": 20,
+      "confidence": 0.9,
       "reasons": [
         {
-          "claim": "The candidate has 5 years of experience.",
+          "claim": "The job requires 5+ years of professional React experience, but there is no mention of React in the provided materials.",
           "evidence": [
-            "\"experience\": \"5\""
+            "Job: Requires 5+ years of professional React experience",
+            "CV: No mention of React"
           ]
         },
         {
-          "claim": "The candidate lists HTML5 and CSS in their skills.",
+          "claim": "The job requires strong proficiency in TypeScript and modern JavaScript, but these skills are not listed in the application or mentioned in the CV.",
           "evidence": [
-            "\"HTML5\"",
-            "\"CSS\""
-          ]
-        },
-        {
-          "claim": "There is no mention of React experience.",
-          "evidence": [
-            "Candidate Profile"
-          ]
-        },
-        {
-          "claim": "There is no mention of TypeScript or modern JavaScript experience.",
-          "evidence": [
-            "Candidate Profile"
+            "Job: Requires strong proficiency in TypeScript and modern JavaScript",
+            "Form: Skills include python, java, apab, HTML5, CSS",
+            "CV: No mention of TypeScript or JavaScript"
           ]
         }
       ],
       "missing_info": [
-        "Confirmation of React experience.",
-        "Confirmation of TypeScript and modern JavaScript proficiency.",
-        "Confirmation of expert knowledge of HTML5, CSS3, and responsive design."
-      ]
-    }
+        "Evidence of React experience",
+        "Evidence of TypeScript proficiency",
+        "Evidence of modern JavaScript proficiency"
+      ],
+      "red_flags": [
+        "Unverified evidence in reason #1: 'Job: Requires 5+ years of professional React experience'",
+        "Unverified evidence in reason #1: 'CV: No mention of React'",
+        "Unverified evidence in reason #2: 'Job: Requires strong proficiency in TypeScript and modern JavaScript'",
+        "Unverified evidence in reason #2: 'Form: Skills include python, java, apab, HTML5, CSS'",
+        "Unverified evidence in reason #2: 'CV: No mention of TypeScript or JavaScript'"
+      ],
+      "model_name": "gemini-2.0-flash",
+      "prompt_version": "score_candidate_v1",
+      "schema_version": "v1",
+      "scored_at": "2026-01-12T03:25:14.859875",
+      "job_profile_hash": "5f6264b6684c5dc5"
+    },
+    "cvEvidenceSnippets": [
+      "CERTIFICATES Associate Data Analyst in SQL | 11.2025 Generative AI for Everyone | 10.2025",
+      "Weitere Informationen: www.studienkolleg-bochum.de",
+      "Wirtschaftsinformatik",
+      "KONTAKT Telefon: +49-176-56826611 Adresse: Allermöhe, Hamburg",
+      "Email: hashimkkhamis@gmail.com LinkedIn: http://www.linkedin.com/in/hashim-khamis",
+      "ERFAHRUNG Technical Property Management | 09.2024 - 02.2025",
+      "Erstellung und Pflege von Aufträgen und Projektdaten in",
+      "Immobilienverwaltungssoftware ix-Haus.",
+      "Unterstützung bei der Migration von Dateien von File Explorer zu Microsoft Teams.",
+      "Erstellung von Berichten und Präsentationen mit MS Office.",
+      "Organisation und Archivierung von Unterlagen sowie Pflege von Excel-Tabellen zur",
+      "IT-Service desk | 10.2023 - 04.2024",
+      "Unterstützung bei der Digitalisierung von IT-Workflows und Prozessen.",
+      "Pflege von Active Directory und Verwaltung von IT-Assets über",
+      "Bereitstellungssysteme.",
+      "Dokumentation und Optimierung von Prozessen im IT-Service.",
+      "Erstellung und Aktualisierung von Wissensartikeln zur Verbesserung des internen",
+      "Anforderungsmanagements.",
+      "BILDUNG Hochschule für Angewandte Wissenschaften Hamburg | 03.2022 - heute",
+      "Bachelor of Science, Wirtschaftsinformatik",
+      "Kenntnisse in Softwareentwicklung und Datenbanken",
+      "Erfahrung mit Geschäftsprozessanalyse und IT-Systemen",
+      "Einblicke in Business-Intelligence- und ERP-Systeme",
+      "Studienkolleg Bochum | 08.2020 - 03.2022",
+      "Vorbereitung auf ein technisches Studium (T-Kurs)"
+    ],
+    "resumeTextExcerpt": "HASHIM KHAMIS\nWirtschaftsinformatik\nKONTAKT Telefon: +49-176-56826611 Adresse: Allermöhe, Hamburg\nEmail: hashimkkhamis@gmail.com LinkedIn: http://www.linkedin.com/in/hashim-khamis\nERFAHRUNG Technical Property Management | 09.2024 - 02.2025\nGator BVG MBH\nErstellung und Pflege von Aufträgen und Projektdaten in\nImmobilienverwaltungssoftware ix-Haus.\nUnterstützung bei der Migration von Dateien von File Explorer zu Microsoft Teams.\nErstellung von Berichten und Präsentationen mit MS Office.\nOrganisation und Archivierung von Unterlagen sowie Pflege von Excel-Tabellen zur\nProjektverwaltung.\nIT-Service desk | 10.2023 - 04.2024\nGBA Group\nUnterstützung bei der Digitalisierung von IT-Workflows und Prozessen.\nPflege von Active Directory und Verwaltung von IT-Assets über\nBereitstellungssysteme.\nDokumentation und Optimierung von Prozessen im IT-Service.\nErstellung und Aktualisierung von Wissensartikeln zur Verbesserung des internen\nAnforderungsmanagements.\nBILDUNG Hochschule für Angewandte Wissenschaften Hamburg | 03.2022 - heute\nBachelor of Science, Wirtschaftsinformatik\nKenntnisse in Softwareentwicklung und Datenbanken\nErfahrung mit Geschäftsprozessanalyse und IT-Systemen\nEinblicke in Business-Intelligence- und ERP-Systeme\nStudienkolleg Bochum | 08.2020 - 03.2022\nVorbereitung auf ein technisches Studium (T-Kurs)\nSchwerpunkt auf Mathematik, Physik und Informatik\nVorbereitung auf ingenieurwissenschaftliche Studiengänge\nWeitere Informationen: www.studienkolleg-bochum.de\nCERTIFICATES Associate Data Analyst in SQL | 11.2025 Generative AI for Everyone | 10.2025\nDataCamp CodeCademy\nExcel and Copilot Fundamentals | 09.2025 McKinsey Forward Program | 12.2024\nMicrosoft McKinsey & Company"
   },
   {
     "id": "4214d809",
@@ -340,44 +370,186 @@
       "confidence": 0.6,
       "reasons": [
         {
-          "claim": "Candidate has experience with Power BI.",
+          "claim": "The candidate has an Associate Data Analyst in SQL certificate from DataCamp, but lacks documented hands-on SQL project or work experience.",
           "evidence": [
-            "CandidateProfile skills array includes: Power BI"
+            "CV: 'CERTIFICATES Associate Data Analyst in SQL | 11.2025'",
+            "CV: No SQL work/project experience found"
           ]
         },
         {
-          "claim": "Candidate has C1 proficiency in German.",
+          "claim": "The candidate lists Python and Power BI as skills.",
           "evidence": [
-            "CandidateProfile languages array includes: German, proficiency: C1"
+            "Form: Skills include Python, Power BI"
           ]
         },
         {
-          "claim": "Candidate has experience in IT-Service desk.",
+          "claim": "The candidate's CV mentions experience with Excel for project management.",
           "evidence": [
-            "\"IT-Service desk | 10.2023 - 04.2024\\nGBA Group\""
-          ]
-        },
-        {
-          "claim": "It is unclear if the candidate has hands-on experience in data analysis.",
-          "evidence": [
-            "resume_text_excerpt does not explicitly mention data analysis experience."
-          ]
-        },
-        {
-          "claim": "It is unclear if the candidate has confidence with SQL and a strong interest in working with data daily.",
-          "evidence": [
-            "resume_text_excerpt does not explicitly mention SQL or interest in working with data daily."
+            "CV: 'Organisation und Archivierung von Unterlagen sowie Pflege von Excel-Tabellen zur Projektverwaltung.'"
           ]
         }
       ],
       "missing_info": [
-        "first hands-on experience in data analysis (internship, working student role, bootcamp, or personal projects)",
-        "confidence with SQL and a strong interest in working with data daily",
-        "solid analytical thinking and a basic understanding of statistics (e.g., distributions, correlation, significance basics)",
-        "a structured approach to solving problems and translating business questions into analysis steps",
-        "a careful mindset around data quality, definitions, and reproducibility",
-        "a valid EU work permit (if required for your hiring setup)"
-      ]
+        "Evidence of first hands-on experience in data analysis (internship, working student role, bootcamp, or personal projects)",
+        "Examples of applying analytical thinking and statistics knowledge",
+        "Examples of translating business questions into analysis steps",
+        "Examples of ensuring data quality and reproducibility"
+      ],
+      "red_flags": [
+        "Unverified evidence in reason #1: 'CV: 'CERTIFICATES Associate Data Analyst in SQL | 11.2025''",
+        "Unverified evidence in reason #1: 'CV: No SQL work/project experience found'",
+        "Unverified evidence in reason #2: 'Form: Skills include Python, Power BI'"
+      ],
+      "model_name": "gemini-2.0-flash",
+      "prompt_version": "score_candidate_v1",
+      "schema_version": "v1",
+      "scored_at": "2026-01-12T03:25:49.672585",
+      "job_profile_hash": "41c5196de976534a"
+    },
+    "cvEvidenceSnippets": [
+      "CERTIFICATES Associate Data Analyst in SQL | 11.2025 Generative AI for Everyone | 10.2025",
+      "Weitere Informationen: www.studienkolleg-bochum.de",
+      "Wirtschaftsinformatik",
+      "KONTAKT Telefon: +49-176-56826611 Adresse: Allermöhe, Hamburg",
+      "Email: hashimkkhamis@gmail.com LinkedIn: http://www.linkedin.com/in/hashim-khamis",
+      "ERFAHRUNG Technical Property Management | 09.2024 - 02.2025",
+      "Erstellung und Pflege von Aufträgen und Projektdaten in",
+      "Immobilienverwaltungssoftware ix-Haus.",
+      "Unterstützung bei der Migration von Dateien von File Explorer zu Microsoft Teams.",
+      "Erstellung von Berichten und Präsentationen mit MS Office.",
+      "Organisation und Archivierung von Unterlagen sowie Pflege von Excel-Tabellen zur",
+      "IT-Service desk | 10.2023 - 04.2024",
+      "Unterstützung bei der Digitalisierung von IT-Workflows und Prozessen.",
+      "Pflege von Active Directory und Verwaltung von IT-Assets über",
+      "Bereitstellungssysteme.",
+      "Dokumentation und Optimierung von Prozessen im IT-Service.",
+      "Erstellung und Aktualisierung von Wissensartikeln zur Verbesserung des internen",
+      "Anforderungsmanagements.",
+      "BILDUNG Hochschule für Angewandte Wissenschaften Hamburg | 03.2022 - heute",
+      "Bachelor of Science, Wirtschaftsinformatik",
+      "Kenntnisse in Softwareentwicklung und Datenbanken",
+      "Erfahrung mit Geschäftsprozessanalyse und IT-Systemen",
+      "Einblicke in Business-Intelligence- und ERP-Systeme",
+      "Studienkolleg Bochum | 08.2020 - 03.2022",
+      "Vorbereitung auf ein technisches Studium (T-Kurs)"
+    ],
+    "resumeTextExcerpt": "HASHIM KHAMIS\nWirtschaftsinformatik\nKONTAKT Telefon: +49-176-56826611 Adresse: Allermöhe, Hamburg\nEmail: hashimkkhamis@gmail.com LinkedIn: http://www.linkedin.com/in/hashim-khamis\nERFAHRUNG Technical Property Management | 09.2024 - 02.2025\nGator BVG MBH\nErstellung und Pflege von Aufträgen und Projektdaten in\nImmobilienverwaltungssoftware ix-Haus.\nUnterstützung bei der Migration von Dateien von File Explorer zu Microsoft Teams.\nErstellung von Berichten und Präsentationen mit MS Office.\nOrganisation und Archivierung von Unterlagen sowie Pflege von Excel-Tabellen zur\nProjektverwaltung.\nIT-Service desk | 10.2023 - 04.2024\nGBA Group\nUnterstützung bei der Digitalisierung von IT-Workflows und Prozessen.\nPflege von Active Directory und Verwaltung von IT-Assets über\nBereitstellungssysteme.\nDokumentation und Optimierung von Prozessen im IT-Service.\nErstellung und Aktualisierung von Wissensartikeln zur Verbesserung des internen\nAnforderungsmanagements.\nBILDUNG Hochschule für Angewandte Wissenschaften Hamburg | 03.2022 - heute\nBachelor of Science, Wirtschaftsinformatik\nKenntnisse in Softwareentwicklung und Datenbanken\nErfahrung mit Geschäftsprozessanalyse und IT-Systemen\nEinblicke in Business-Intelligence- und ERP-Systeme\nStudienkolleg Bochum | 08.2020 - 03.2022\nVorbereitung auf ein technisches Studium (T-Kurs)\nSchwerpunkt auf Mathematik, Physik und Informatik\nVorbereitung auf ingenieurwissenschaftliche Studiengänge\nWeitere Informationen: www.studienkolleg-bochum.de\nCERTIFICATES Associate Data Analyst in SQL | 11.2025 Generative AI for Everyone | 10.2025\nDataCamp CodeCademy\nExcel and Copilot Fundamentals | 09.2025 McKinsey Forward Program | 12.2024\nMicrosoft McKinsey & Company"
+  },
+  {
+    "id": "e3dba0ce",
+    "jobId": "74a60061",
+    "name": "Hashim Khamis",
+    "email": "wwx928@haw-hamburg.de",
+    "phone": "017656826611",
+    "status": "new",
+    "appliedDate": "2026-01-12",
+    "resume": "8883f603-63b4-4d2f-b6b4-8c9f36cb77a1.pdf",
+    "coverLetter": "Dear Hiring Team,\r\nI’m excited to apply for the Werkstudent Data & Analytics role. I’m currently studying Business Informatics at the University of Applied Sciences of Hamburg and I’m looking for a working student position where I can apply my analytical skills in a pragmatic environment—turning data into insights that teams can actually use.\r\n\r\nIn my studies and projects, I’ve built a solid foundation in SQL (joins, aggregations, basic data modeling) and I’m comfortable working with spreadsheets for cleaning, validation, and reporting. I enjoy breaking down vague questions into clear steps, checking assumptions, and making sure results are reproducible. For example, in the Data Analyst Path on Datacamp, I worked with many datasets to analyze data from various sources and systems, created a dashboards and reports using Power BI, and summarized findings into concrete recommendations. I also have first experience with [Python (pandas) / BI tools like Power BI/Tableau/Looker/Metabase], and I’m keen to deepen these skills in a real product context.\r\n\r\nWhat attracts me to your role is the combination of hands-on analytics work (dashboards, ad-hoc analysis, KPI definitions) and close collaboration with stakeholders and engineering. I’m especially interested in supporting reliable reporting and improving data clarity—whether that’s validating tracking, maintaining a KPI glossary, or helping teams align on definitions. I work in a structured way, communicate clearly, and enjoy documentation that makes future work easier for everyone.\r\n\r\nI’d love to contribute my curiosity, attention to detail, and learning mindset to your team. I’m available for 20 hours/week starting 01.03.2026, and I’m happy to share examples of my work (e.g., SQL snippets, dashboards, or project summaries).\r\n\r\nKind regards,\r\nHashim Khamis\r\n",
+    "experience": "1",
+    "education": "Bachelor of Science in Business Informatics",
+    "skills": [
+      "Python",
+      "Power BI",
+      "Relational Databases",
+      "SAP Datasphere"
+    ],
+    "location": "Hamburg",
+    "linkedin": "www.linkedin.com/in/hashim-khamis",
+    "portfolio": null,
+    "currentCompany": "Microsoft",
+    "expectedSalary": "22,000",
+    "noticePeriod": "6 weeks",
+    "languages": [
+      {
+        "language": "de",
+        "proficiency": "C1"
+      },
+      {
+        "language": "en",
+        "proficiency": "C2"
+      }
+    ],
+    "cvEvidenceSnippets": [
+      "CERTIFICATES Associate Data Analyst in SQL | 11.2025 Generative AI for Everyone | 10.2025",
+      "Weitere Informationen: www.studienkolleg-bochum.de",
+      "Wirtschaftsinformatik",
+      "KONTAKT Telefon: +49-176-56826611 Adresse: Allermöhe, Hamburg",
+      "Email: hashimkkhamis@gmail.com LinkedIn: http://www.linkedin.com/in/hashim-khamis",
+      "ERFAHRUNG Technical Property Management | 09.2024 - 02.2025",
+      "Erstellung und Pflege von Aufträgen und Projektdaten in",
+      "Immobilienverwaltungssoftware ix-Haus.",
+      "Unterstützung bei der Migration von Dateien von File Explorer zu Microsoft Teams.",
+      "Erstellung von Berichten und Präsentationen mit MS Office.",
+      "Organisation und Archivierung von Unterlagen sowie Pflege von Excel-Tabellen zur",
+      "IT-Service desk | 10.2023 - 04.2024",
+      "Unterstützung bei der Digitalisierung von IT-Workflows und Prozessen.",
+      "Pflege von Active Directory und Verwaltung von IT-Assets über",
+      "Bereitstellungssysteme.",
+      "Dokumentation und Optimierung von Prozessen im IT-Service.",
+      "Erstellung und Aktualisierung von Wissensartikeln zur Verbesserung des internen",
+      "Anforderungsmanagements.",
+      "BILDUNG Hochschule für Angewandte Wissenschaften Hamburg | 03.2022 - heute",
+      "Bachelor of Science, Wirtschaftsinformatik",
+      "Kenntnisse in Softwareentwicklung und Datenbanken",
+      "Erfahrung mit Geschäftsprozessanalyse und IT-Systemen",
+      "Einblicke in Business-Intelligence- und ERP-Systeme",
+      "Studienkolleg Bochum | 08.2020 - 03.2022",
+      "Vorbereitung auf ein technisches Studium (T-Kurs)"
+    ],
+    "resumeTextExcerpt": "HASHIM KHAMIS\nWirtschaftsinformatik\nKONTAKT Telefon: +49-176-56826611 Adresse: Allermöhe, Hamburg\nEmail: hashimkkhamis@gmail.com LinkedIn: http://www.linkedin.com/in/hashim-khamis\nERFAHRUNG Technical Property Management | 09.2024 - 02.2025\nGator BVG MBH\nErstellung und Pflege von Aufträgen und Projektdaten in\nImmobilienverwaltungssoftware ix-Haus.\nUnterstützung bei der Migration von Dateien von File Explorer zu Microsoft Teams.\nErstellung von Berichten und Präsentationen mit MS Office.\nOrganisation und Archivierung von Unterlagen sowie Pflege von Excel-Tabellen zur\nProjektverwaltung.\nIT-Service desk | 10.2023 - 04.2024\nGBA Group\nUnterstützung bei der Digitalisierung von IT-Workflows und Prozessen.\nPflege von Active Directory und Verwaltung von IT-Assets über\nBereitstellungssysteme.\nDokumentation und Optimierung von Prozessen im IT-Service.\nErstellung und Aktualisierung von Wissensartikeln zur Verbesserung des internen\nAnforderungsmanagements.\nBILDUNG Hochschule für Angewandte Wissenschaften Hamburg | 03.2022 - heute\nBachelor of Science, Wirtschaftsinformatik\nKenntnisse in Softwareentwicklung und Datenbanken\nErfahrung mit Geschäftsprozessanalyse und IT-Systemen\nEinblicke in Business-Intelligence- und ERP-Systeme\nStudienkolleg Bochum | 08.2020 - 03.2022\nVorbereitung auf ein technisches Studium (T-Kurs)\nSchwerpunkt auf Mathematik, Physik und Informatik\nVorbereitung auf ingenieurwissenschaftliche Studiengänge\nWeitere Informationen: www.studienkolleg-bochum.de\nCERTIFICATES Associate Data Analyst in SQL | 11.2025 Generative AI for Everyone | 10.2025\nDataCamp CodeCademy\nExcel and Copilot Fundamentals | 09.2025 McKinsey Forward Program | 12.2024\nMicrosoft McKinsey & Company",
+    "aiScore": {
+      "bucket": "PASS",
+      "overall_score": 85,
+      "confidence": 0.9,
+      "reasons": [
+        {
+          "claim": "Hashim's education fulfills the requirement for a student in CS, Data, Engineering, or a related field.",
+          "evidence": [
+            "Hashim is currently enrolled in a Bachelor of Science program in Business Informatics at the Hochschule für Angewandte Wissenschaften Hamburg. This educational background provides a strong foundation for the data and analytics role."
+          ]
+        },
+        {
+          "claim": "Hashim demonstrates proficiency in the required SQL and spreadsheet skills.",
+          "evidence": [
+            "The cover letter explicitly mentions Hashim's solid foundation in SQL, including joins, aggregations, and basic data modeling. This, combined with their comfort working with spreadsheets for cleaning, validation, and reporting, demonstrates proficiency in the required SQL and spreadsheet skills."
+          ]
+        },
+        {
+          "claim": "Hashim showcases analytical thinking and comfort working with messy data.",
+          "evidence": [
+            "Hashim's cover letter highlights their ability to break down vague questions into clear steps, check assumptions, and ensure reproducible results. This showcases analytical thinking and comfort working with messy data, aligning with the job's need for someone who can clean data, perform sanity checks, and handle edge cases."
+          ]
+        },
+        {
+          "claim": "Hashim demonstrates a basic understanding of metrics and an interest in product/business questions, as well as first experience with a BI tool.",
+          "evidence": [
+            "The cover letter indicates Hashim's experience with Power BI for creating dashboards and reports, along with summarizing findings into concrete recommendations. This demonstrates a basic understanding of metrics and an interest in product/business questions, as well as first experience with a BI tool, which is a 'nice to have'."
+          ]
+        },
+        {
+          "claim": "Hashim possesses clear written communication skills.",
+          "evidence": [
+            "Hashim's cover letter emphasizes clear communication skills, stating their ability to work in a structured way, communicate clearly, and enjoy documentation. This directly addresses the requirement for clear written communication to summarize findings and document steps."
+          ]
+        },
+        {
+          "claim": "Hashim demonstrates a proactive approach to learning and skill development in data and analytics.",
+          "evidence": [
+            "Hashim has earned the 'Associate Data Analyst in SQL' certificate from DataCamp, further validating their SQL skills and demonstrating a proactive approach to learning and skill development. This certificate, along with their studies, shows a commitment to the field of data and analytics."
+          ]
+        }
+      ],
+      "missing_info": [],
+      "red_flags": [],
+      "improvement_areas": [
+        "Gaining more hands-on experience with Python (pandas) would further strengthen Hashim's profile and align it more closely with the 'nice to have' requirements.",
+        "While Hashim has experience with Power BI, exploring other BI tools like Looker, Tableau, or Metabase could broaden their skillset and make them an even more versatile candidate."
+      ],
+      "model_name": "gemini-2.0-flash",
+      "prompt_version": "score_candidate_v1",
+      "schema_version": "v1",
+      "scored_at": "2026-01-12T05:12:44.519096",
+      "job_profile_hash": "85e55cac78440541"
     }
   }
 ]

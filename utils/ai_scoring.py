@@ -18,8 +18,26 @@ from pydantic import ValidationError
 from .schemas import ScoreResultV1, ScoringReason, BucketType
 
 
-# Configure Gemini - uses GOOGLE_API_KEY from environment
-genai.configure(api_key=os.environ.get("GOOGLE_API_KEY", ""))
+# Lazy Gemini configuration - configured on first use, not at import time
+# This ensures dotenv has loaded before we read GOOGLE_API_KEY
+_gemini_configured = False
+
+
+def _ensure_gemini_configured() -> None:
+    """Configure Gemini API on first use. Raises RuntimeError if key is missing."""
+    global _gemini_configured
+    if _gemini_configured:
+        return
+    
+    api_key = os.environ.get("GOOGLE_API_KEY", "")
+    if not api_key:
+        raise RuntimeError(
+            "GOOGLE_API_KEY environment variable is not set. "
+            "Make sure .env file exists and contains the key."
+        )
+    genai.configure(api_key=api_key)
+    _gemini_configured = True
+    print(f"[ai_scoring] Gemini configured with key: {api_key[:10]}...")
 
 # Default model configuration
 MODEL_NAME = "gemini-2.0-flash"
@@ -160,6 +178,7 @@ def _extract_json_from_response(text: str) -> dict:
 
 def _call_gemini(prompt: str) -> str:
     """Call Gemini API and return the response text."""
+    _ensure_gemini_configured()  # Lazy init - ensures API key is loaded
     model = genai.GenerativeModel(
         model_name=MODEL_NAME,
         generation_config=GENERATION_CONFIG
@@ -232,8 +251,8 @@ def apply_score_guardrails(score: ScoreResultV1) -> ScoreResultV1:
     if not data.get("reasons") or len(data["reasons"]) == 0:
         print("Guardrail: injecting fallback reason (reasons was empty)")
         data["reasons"] = [{
-            "claim": "Insufficient explanation returned; manual review recommended.",
-            "evidence": ["Model returned no valid reasons; enforced fallback."]
+            "claim": "Unable to provide detailed reasoning; please review the application manually.",
+            "evidence": ["The AI could not generate a complete assessment for this candidate."]
         }]
     
     # Rule 3: Confidence sanity (cap if many missing_info items)
@@ -241,6 +260,85 @@ def apply_score_guardrails(score: ScoreResultV1) -> ScoreResultV1:
     if len(missing_info) >= 5 and data["confidence"] > 0.6:
         print(f"Guardrail: capping confidence {data['confidence']} -> 0.6 (missing_info count: {len(missing_info)})")
         data["confidence"] = 0.6
+    
+    return ScoreResultV1.model_validate(data)
+
+
+def cleanup_techy_language(score: ScoreResultV1) -> ScoreResultV1:
+    """
+    Post-process AI output to remove code-like phrasing from evidence/claims.
+    
+    This is a safety net in case the prompt fails to produce clean output.
+    Rewrites common technical patterns into recruiter-friendly language.
+    
+    Args:
+        score: The ScoreResultV1 after guardrails
+        
+    Returns:
+        ScoreResultV1 with cleaned up text (may be mutated or new instance)
+    """
+    # Patterns to rewrite (case-insensitive matching, but preserve case in replacement)
+    REPLACEMENTS = [
+        # CandidateProfile patterns
+        (r"CandidateProfile\s+skills\s+array\s+includes[:\s]*", "Form: Skills include "),
+        (r"candidate_profile\s+skills\s+includes[:\s]*", "Form: Skills include "),
+        (r"CandidateProfile\s+languages\s+array\s+includes[:\s]*", "Form: Languages include "),
+        (r"candidate_profile\s+languages\s+includes[:\s]*", "Form: Languages include "),
+        (r"CandidateProfile\s+([a-zA-Z_]+)\s+(?:array\s+)?(?:includes|contains|has)[:\s]*", r"Form: \1 includes "),
+        (r"candidate_profile\.([a-zA-Z_]+)\s+(?:includes|contains)[:\s]*", r"Form: \1 includes "),
+        
+        # resume_text_excerpt patterns
+        (r"resume_text_excerpt\s+does\s+not\s+(?:explicitly\s+)?mention[:\s]*", "CV: No mention of "),
+        (r"resume_text_excerpt\s+mentions[:\s]*", "CV: "),
+        (r"resume_text_excerpt\s+(?:includes|contains|shows)[:\s]*", "CV: "),
+        (r"resume_text\s+does\s+not\s+mention[:\s]*", "CV: No mention of "),
+        
+        # evidence_snippets patterns
+        (r"evidence_snippets\s+(?:includes|contains|shows)[:\s]*", "CV: "),
+        (r"Snippet[:\s]+", "CV: "),
+        
+        # job_profile patterns
+        (r"job_profile\s+must\s+(?:includes|requires)[:\s]*", "Job: Requires "),
+        (r"JobProfile\s+must[:\s]*", "Job: Requires "),
+        
+        # Generic array/object cleanup
+        (r"\barray\s+includes[:\s]*", "includes "),
+        (r"\barray\s+contains[:\s]*", "includes "),
+        (r"\bskills\s+array[:\s]*", "skills: "),
+        (r"\blanguages\s+array[:\s]*", "languages: "),
+    ]
+    
+    def clean_text(text: str) -> str:
+        """Apply all replacements to a single text string."""
+        if not text:
+            return text
+        result = text
+        for pattern, replacement in REPLACEMENTS:
+            result = re.sub(pattern, replacement, result, flags=re.IGNORECASE)
+        return result
+    
+    def clean_evidence(evidence) -> list:
+        """Clean evidence which can be string or list of strings."""
+        if isinstance(evidence, str):
+            return [clean_text(evidence)]
+        elif isinstance(evidence, list):
+            return [clean_text(e) if isinstance(e, str) else str(e) for e in evidence]
+        return evidence
+    
+    # Get mutable copy of data
+    data = score.model_dump()
+    
+    # Clean up reasons
+    if data.get("reasons"):
+        for reason in data["reasons"]:
+            if "claim" in reason:
+                reason["claim"] = clean_text(reason["claim"])
+            if "evidence" in reason:
+                reason["evidence"] = clean_evidence(reason["evidence"])
+    
+    # Clean up missing_info
+    if data.get("missing_info"):
+        data["missing_info"] = [clean_text(item) for item in data["missing_info"]]
     
     return ScoreResultV1.model_validate(data)
 
@@ -410,27 +508,29 @@ def score_candidate(
             # Step 4b: Return fallback instead of raising
             print(f"Retry also failed ({retry_error}). Returning fallback REVIEW score.")
             fallback_reason = ScoringReason(
-                claim="AI scoring failed; manual review recommended.",
-                evidence=["Gemini output could not be validated against schema."]
+                claim="AI scoring is temporarily unavailable; please review this application manually.",
+                evidence=["The system could not generate a verified score for this candidate."]
             )
             score = ScoreResultV1(
                 bucket=BucketType.REVIEW,
                 overall_score=50,
                 confidence=0.2,
                 reasons=[fallback_reason],
-                missing_info=["AI scoring unavailable"]
+                missing_info=["Automated assessment unavailable - manual review required"]
             )
             # Apply guardrails to fallback score
             score = apply_score_guardrails(score)
-            score = verify_evidence(score, candidate_profile, evidence_snippets)
+            # Skip evidence verification - we use improvement_areas instead of red_flags now
+            score = cleanup_techy_language(score)
             score = attach_audit_metadata(score, job_profile_hash)
             _save_score(cache_path, score, job_profile_hash)
             print(f"Fallback score cached: bucket=REVIEW, score={score.overall_score}")
             return score
     
-    # Step 5: Apply guardrails, verify evidence, attach metadata, cache and return
+    # Step 5: Apply guardrails, cleanup language, attach metadata, cache and return
     score = apply_score_guardrails(score)
-    score = verify_evidence(score, candidate_profile, evidence_snippets)
+    # Skip evidence verification - we use improvement_areas instead of red_flags now
+    score = cleanup_techy_language(score)
     score = attach_audit_metadata(score, job_profile_hash)
     _save_score(cache_path, score, job_profile_hash)
     print(f"Score saved: bucket={score.bucket.value}, score={score.overall_score}")

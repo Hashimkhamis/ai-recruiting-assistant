@@ -5,7 +5,7 @@
     "department": "Engineering",
     "location": "San Francisco, CA, USA",
     "type": "Full-time",
-    "status": "active",
+    "status": "hidden",
     "postedDate": "2026-01-05",
     "applicants": 5,
     "description": "We're looking for an experienced Frontend Developer to join our engineering team.",
@@ -15,7 +15,7 @@
       "Expert knowledge of HTML5, CSS3, and responsive design"
     ],
     "salary": "$120,000 - $160,000",
-    "visibleToApplicants": true,
+    "visibleToApplicants": false,
     "suggestedSkills": [
       "React",
       "TypeScript",
@@ -23,6 +23,7 @@
       "CSS",
       "HTML"
     ],
+    "requiredLanguages": null,
     "jobProfile": {
       "must": [
         "5+ years of professional React experience",
@@ -35,7 +36,7 @@
       "version": "v1"
     },
     "jobProfileHash": "5f6264b6684c5dc5",
-    "jobProfileUpdatedAt": "2026-01-11T20:17:27.363428"
+    "jobProfileUpdatedAt": "2026-01-12T03:46:38.081077"
   },
   {
     "id": "2",
@@ -43,7 +44,7 @@
     "department": "Product",
     "location": "Remote",
     "type": "Full-time",
-    "status": "active",
+    "status": "hidden",
     "postedDate": "2026-01-03",
     "applicants": 0,
     "description": "Lead product strategy and development for our core platform.",
@@ -53,12 +54,27 @@
       "Strong analytical and data-driven decision making skills"
     ],
     "salary": "$110,000 - $145,000",
-    "visibleToApplicants": true,
+    "visibleToApplicants": false,
     "suggestedSkills": [
       "Product Strategy",
       "Agile",
       "Data Analysis"
-    ]
+    ],
+    "requiredLanguages": null,
+    "jobProfile": {
+      "must": [
+        "3+ years of product management experience"
+      ],
+      "good": [
+        "Technical background with understanding of software development",
+        "Strong analytical and data-driven decision making skills"
+      ],
+      "nice": [],
+      "notes": "",
+      "version": "v1"
+    },
+    "jobProfileHash": "3c26fe736e5c3a91",
+    "jobProfileUpdatedAt": "2026-01-12T03:46:38.997287"
   },
   {
     "id": "e5a6ff8d",
@@ -66,7 +82,7 @@
     "department": "IT",
     "location": "Hamburg, Germany",
     "type": "Full-time",
-    "status": "active",
+    "status": "hidden",
     "postedDate": "2026-01-11",
     "applicants": 1,
     "description": "Moin, we’re Spaceteams! We build high-quality software and data-driven solutions with real value — pragmatic, fast, and without unnecessary fluff. Our projects span different industries like e-commerce, gaming, health, and more, and we’re always looking for new challenges.\nWe live a culture that celebrates teamwork, fast iterations, and measurable results. Our way of working is direct, solution-oriented, authentic, and customer-centric.\nAbout your role\nWith us, you will…\nhelp turn data into clear insights and actionable recommendations for product and business teams.\nbuild and maintain dashboards and recurring reports that stakeholders actually use.\nclean, validate, and combine data from multiple sources to make it analysis-ready.\ndefine and track KPIs together with Product Owners and stakeholders.\ninvestigate trends, anomalies, and user behavior (funnels, retention, cohorts) and summarize findings clearly.\nsupport experimentation (A/B tests) with tracking checks and post-analysis.\ndocument definitions, analyses, and processes to improve our analytics foundation over time.\nlearn fast through feedback, pairing, and knowledge sharing — and contribute to our culture through internal initiatives.",
@@ -87,7 +103,7 @@
       "comfort working remotely and excitement for monthly onsites in Hamburg."
     ],
     "salary": "50,000 - 70,000",
-    "visibleToApplicants": true,
+    "visibleToApplicants": false,
     "suggestedSkills": [
       "Python",
       "SQL",
@@ -124,6 +140,579 @@
       "version": "v1"
     },
     "jobProfileHash": "41c5196de976534a",
-    "jobProfileUpdatedAt": "2026-01-12T01:11:54.302921"
+    "jobProfileUpdatedAt": "2026-01-12T03:46:40.933239"
+  },
+  {
+    "id": "94e25112",
+    "title": "UX Designer",
+    "department": "IT",
+    "location": "Hamburg",
+    "type": "Full-time",
+    "status": "hidden",
+    "postedDate": "2026-01-12",
+    "applicants": 0,
+    "description": "Description\nMoin, we’re Spaceteams! We build high-quality digital products and software solutions that create real value — pragmatic, fast, and without unnecessary fluff. We take on diverse projects across industries like e-commerce, gaming, health, and more, always looking for new challenges.\nWe live a culture that celebrates teamwork, quick iterations, and measurable results. Our way of working is direct, solution-oriented, authentic, and customer-centric.\nAbout your job\nWith us, you will…\ndesign user-centered experiences from discovery to delivery — always aligned with product goals and customer needs.\ncollaborate closely with engineers, Product Owners, and stakeholders to turn complex requirements into simple, intuitive flows.\nplan and run user research (interviews, usability tests, surveys), synthesize insights, and translate them into clear design decisions.\ncreate wireframes, prototypes, and high-fidelity UI designs — and iterate quickly based on feedback and results.\ndefine and maintain UX patterns, documentation, and design systems together with the team.\nsupport implementation by working hand-in-hand with engineering and ensuring quality from concept to release.\ncommunicate your work clearly — presenting rationale, trade-offs, and next steps.\nactively shape our culture by contributing to internal initiatives (e.g., improving our design practice, ways of working, and knowledge sharing).",
+    "requirements": [
+      "We’re looking for someone with:",
+      "solid experience in UX design (ideally 3+ years, or equivalent project experience) across digital products.",
+      "a strong portfolio that shows your process (problem framing → research → concepts → iterations → outcomes).",
+      "proven ability to translate user and business needs into clear information architecture, user flows, and interfaces.",
+      "experience collaborating in cross-functional teams and shipping designs into production.",
+      "good understanding of usability, accessibility (WCAG basics), and design principles.",
+      "confidence running and synthesizing user research (qualitative and/or quantitative).",
+      "strong communication skills in German (C1) and English.",
+      "a valid EU work permit.",
+      "Additionally, you…",
+      "enjoy working pragmatically: you focus on outcomes and iterate fast instead of polishing forever.",
+      "like taking ownership and pushing topics forward together with the team.",
+      "are comfortable giving and receiving direct feedback.",
+      "feel at home in a remote setup and look forward to our monthly onsites in Hamburg.Technologies / Tools",
+      "We’re not tied to one toolset — we choose what fits best and evolve continuously. Tools we commonly use include:",
+      "Design: Figma (components, variants, prototyping), FigJam",
+      "Handoff & collaboration: GitHub/GitLab, Jira, Notion/Confluence, Slack/Teams",
+      "Research: Maze, Lookback, Hotjar, GA4 (depending on project)",
+      "Delivery: Design systems, tokens, component libraries (often with React-based frontends)"
+    ],
+    "salary": "45,000 - 59,000",
+    "visibleToApplicants": false,
+    "suggestedSkills": [
+      "Figma",
+      "Sketch",
+      "Adobe XD",
+      "Prototyping",
+      "User Research",
+      "Design Systems",
+      "Usability Testing",
+      "Wireframing",
+      "R",
+      "React"
+    ],
+    "requiredLanguages": null,
+    "jobProfile": {
+      "must": [
+        "strong communication skills in German (C1) and English",
+        "a valid EU work permit"
+      ],
+      "good": [
+        "solid experience in UX design (ideally 3+ years, or equivalent project experience) across digital products",
+        "a strong portfolio that shows your process (problem framing → research → concepts → iterations → outcomes)",
+        "proven ability to translate user and business needs into clear information architecture, user flows, and interfaces",
+        "experience collaborating in cross-functional teams and shipping designs into production",
+        "good understanding of usability, accessibility (WCAG basics), and design principles",
+        "confidence running and synthesizing user research (qualitative and/or quantitative)"
+      ],
+      "nice": [],
+      "notes": "",
+      "version": "v1"
+    },
+    "jobProfileHash": "33e10f0216d7c32d",
+    "jobProfileUpdatedAt": "2026-01-12T03:46:55.469787"
+  },
+  {
+    "id": "0cf23561",
+    "title": "Senior Full-Stack Developer (m/w/d)",
+    "department": "Engineering",
+    "location": "Hamburg",
+    "type": "Full-time",
+    "status": "active",
+    "postedDate": "2026-01-12",
+    "applicants": 0,
+    "description": "Moin, wir sind Spaceteams! Wir entwickeln hochwertige Softwarelösungen mit echtem Mehrwert – pragmatisch, schnell und ohne Schnickschnack. Unsere Projekte sind abwechslungsreich und reichen von E-Commerce über Gaming bis Health.\nDeine Aufgaben\nDu planst, entwickelst und verbesserst maßgeschneiderte Softwarelösungen im Team.\nDu übernimmst Verantwortung für Features und Releases – von Konzeption bis Go-Live.\nDu arbeitest eng mit Product Ownern und Stakeholdern, um Anforderungen sauber zu schneiden.\nDu gestaltest Architektur- und Technologieentscheidungen aktiv mit.\nDu sorgst für Qualität (Tests, Reviews, Observability) und nachhaltige Weiterentwicklung.",
+    "requirements": [
+      "Mehrjährige Erfahrung in der Entwicklung moderner Web-Anwendungen (Full-Stack)",
+      "Sicher in TypeScript/JavaScript und einem Backend-Framework (z. B. Node.js, Spring, Django)",
+      "Erfahrung mit relationalen Datenbanken (z. B. Postgres/MySQL) und sauberem API-Design",
+      "Du denkst in Lösungen, kommunizierst klar und übernimmst Ownership",
+      "Teamplayer-Mentalität, pragmatischer Fokus auf messbare Ergebnisse"
+    ],
+    "salary": "64,000 - 82,000",
+    "visibleToApplicants": true,
+    "suggestedSkills": [
+      "R",
+      "TypeScript",
+      "JavaScript",
+      "SQL"
+    ],
+    "requiredLanguages": null,
+    "jobProfile": {
+      "must": [
+        "Mehrjährige Erfahrung in der Entwicklung moderner Web-Anwendungen (Full-Stack)",
+        "Sicher in TypeScript/JavaScript und einem Backend-Framework (z. B. Node.js, Spring, Django)",
+        "Erfahrung mit relationalen Datenbanken (z. B. Postgres/MySQL) und sauberem API-Design",
+        "Du denkst in Lösungen, kommunizierst klar und übernimmst Ownership",
+        "Teamplayer-Mentalität, pragmatischer Fokus auf messbare Ergebnisse"
+      ],
+      "good": [],
+      "nice": [],
+      "notes": "",
+      "version": "v1"
+    },
+    "jobProfileHash": "de39f0cbe349d356",
+    "jobProfileUpdatedAt": "2026-01-12T04:05:09.753820"
+  },
+  {
+    "id": "a56cbf58",
+    "title": "DevOps / Cloud Engineer (f/m/d)",
+    "department": "Engineering",
+    "location": "Berlin",
+    "type": "Full-time",
+    "status": "active",
+    "postedDate": "2026-01-12",
+    "applicants": 0,
+    "description": "Hi, we’re Spaceteams! We build high-quality software and platforms with real impact—pragmatic, fast, and without unnecessary complexity. As a DevOps / Cloud Engineer, you’ll help teams ship reliably and operate confidently.\nYour role\nBuild and improve CI/CD pipelines, infrastructure, and deployment workflows.\nDrive reliability, security basics, and cost-aware platform decisions.\nImprove observability (metrics, logs, dashboards, alerting) and incident readiness.\nPartner with engineering teams to enable smooth delivery and stable operations.\nAutomate the boring stuff (scripts, tooling, platform guardrails).",
+    "requirements": [
+      "Hands-on experience with at least one cloud platform (AWS/Azure/GCP)",
+      "Infrastructure as Code (Terraform and/or Pulumi) and solid Git workflow",
+      "Container experience (Docker), ideally Kubernetes familiarity",
+      "Strong troubleshooting mindset and clear communication",
+      "Ownership mentality: you improve things, document, and share knowledge"
+    ],
+    "salary": "58,000 - 68,000",
+    "visibleToApplicants": true,
+    "suggestedSkills": [
+      "AWS",
+      "GCP",
+      "Azure",
+      "Docker",
+      "Kubernetes",
+      "CI/CD",
+      "Terraform",
+      "Jenkins",
+      "Monitoring",
+      "R"
+    ],
+    "requiredLanguages": null,
+    "jobProfile": {
+      "must": [
+        "Hands-on experience with at least one cloud platform (AWS/Azure/GCP)",
+        "Infrastructure as Code (Terraform and/or Pulumi) and solid Git workflow",
+        "Strong troubleshooting mindset and clear communication",
+        "Ownership mentality: you improve things, document, and share knowledge"
+      ],
+      "good": [
+        "Container experience (Docker), ideally Kubernetes familiarity"
+      ],
+      "nice": [],
+      "notes": "",
+      "version": "v1"
+    },
+    "jobProfileHash": "f9e02d17b627f742",
+    "jobProfileUpdatedAt": "2026-01-12T04:05:19.266332"
+  },
+  {
+    "id": "2e17dbc6",
+    "title": "Data Analyst (f/m/d)",
+    "department": "IT",
+    "location": "Munich",
+    "type": "Full-time",
+    "status": "active",
+    "postedDate": "2026-01-12",
+    "applicants": 0,
+    "description": "Hi, we’re Spaceteams! We help teams make better decisions through clean data, clear metrics, and insights people actually use. You’ll work closely with product and engineering to turn questions into measurable outcomes.\nYour role\nDefine and maintain KPIs, dashboards, and recurring reports.\nAnalyze funnels, retention, cohorts, and anomalies—turning findings into recommendations.\nValidate data quality and support tracking/event definitions with engineering.\nSupport experiments (A/B tests) with setup checks and post-analysis.\nDocument metric definitions and create clarity across stakeholders.",
+    "requirements": [
+      "Strong SQL skills and confident analytical thinking",
+      "Basic statistics knowledge and ability to explain results simply",
+      "Experience with a BI tool (e.g., Looker, Power BI, Tableau, Metabase)",
+      "Structured, stakeholder-friendly communication",
+      "Curious mindset, attention to detail, and a focus on outcomes"
+    ],
+    "salary": "52,000 - 61,000",
+    "visibleToApplicants": true,
+    "suggestedSkills": [
+      "Python",
+      "SQL",
+      "R",
+      "Tableau",
+      "Power BI",
+      "Excel",
+      "Data Visualization",
+      "Statistics",
+      "Machine Learning"
+    ],
+    "requiredLanguages": null,
+    "jobProfile": {
+      "must": [],
+      "good": [
+        "Strong SQL skills and confident analytical thinking",
+        "Basic statistics knowledge and ability to explain results simply",
+        "Experience with a BI tool (e.g., Looker, Power BI, Tableau, Metabase)",
+        "Structured, stakeholder-friendly communication",
+        "Curious mindset, attention to detail, and a focus on outcomes"
+      ],
+      "nice": [],
+      "notes": "",
+      "version": "v1"
+    },
+    "jobProfileHash": "07e0883e641b94e2",
+    "jobProfileUpdatedAt": "2026-01-12T04:05:27.079839"
+  },
+  {
+    "id": "8ebbb85b",
+    "title": "UX Designer (m/w/d)",
+    "department": "IT",
+    "location": "Munich",
+    "type": "Full-time",
+    "status": "active",
+    "postedDate": "2026-01-12",
+    "applicants": 0,
+    "description": "Moin, wir sind Spaceteams! Wir designen digitale Produkte, die Nutzer:innen wirklich verstehen – klar, nutzerzentriert und mit Fokus auf Wirkung statt Deko. Dabei arbeiten wir pragmatisch, iterativ und eng mit Product und Engineering zusammen.\nDeine Aufgaben\nDu begleitest den gesamten UX-Prozess: Discovery → Konzept → Prototyp → Umsetzung → Iteration.\nDu führst Research durch (Interviews, Usability-Tests, Workshops) und synthetisierst Insights.\nDu entwickelst User Flows, Informationsarchitektur und Wireframes und bringst komplexe Themen auf den Punkt.\nDu baust klickbare Prototypen und UI-Designs in Figma und iterierst schnell anhand von Feedback und Daten.\nDu arbeitest eng mit Engineering und Product zusammen und stellst eine saubere Übergabe sicher.\nDu hilfst beim Ausbau von Patterns, Guidelines und Design-System-Bausteinen.",
+    "requirements": [
+      "Mehrjährige Erfahrung im UX-/Product-Design für digitale Produkte sowie ein Portfolio, das Prozess und Ergebnis zeigt",
+      "Sehr sicher in Figma (Komponenten, Varianten, Auto-Layout, Prototyping) und im Erstellen sauberer Design-Spezifikationen",
+      "Erfahrung mit Research-Methoden (qualitativ/quantitativ), z. B. Interviews, Usability-Tests, Surveys, Auswertung und Synthese",
+      "Kompetenz in Informationsarchitektur, User Journeys, Task Flows, Wireframing und Interaction Design",
+      "Verständnis für UI-Grundlagen (Layout, Typografie, visuelle Hierarchie) und Accessibility-Basics (WCAG)",
+      "Fähigkeit, Anforderungen mit Stakeholdern zu klären und Entscheidungen nachvollziehbar zu begründen (Trade-offs, Hypothesen, Messbarkeit)",
+      "Erfahrung in cross-funktionalen Teams und agilen Setups (Scrum/Kanban), inkl. enger Zusammenarbeit mit Entwickler:innen",
+      "Gute Kommunikations- und Moderationsskills (Workshops, Reviews, Feedbackkultur) sowie pragmatische Hands-on-Mentalität"
+    ],
+    "salary": "55,000 - 68,000",
+    "visibleToApplicants": true,
+    "suggestedSkills": [
+      "Figma",
+      "Sketch",
+      "Adobe XD",
+      "Prototyping",
+      "User Research",
+      "Design Systems",
+      "Usability Testing",
+      "Wireframing",
+      "R",
+      "Agile",
+      "Scrum"
+    ],
+    "requiredLanguages": null,
+    "jobProfile": {
+      "must": [
+        "Mehrjährige Erfahrung im UX-/Product-Design für digitale Produkte sowie ein Portfolio, das Prozess und Ergebnis zeigt",
+        "Sehr sicher in Figma (Komponenten, Varianten, Auto-Layout, Prototyping) und im Erstellen sauberer Design-Spezifikationen",
+        "Erfahrung mit Research-Methoden (qualitativ/quantitativ), z. B. Interviews, Usability-Tests, Surveys, Auswertung und Synthese",
+        "Kompetenz in Informationsarchitektur, User Journeys, Task Flows, Wireframing und Interaction Design",
+        "Verständnis für UI-Grundlagen (Layout, Typografie, visuelle Hierarchie) und Accessibility-Basics (WCAG)",
+        "Fähigkeit, Anforderungen mit Stakeholdern zu klären und Entscheidungen nachvollziehbar zu begründen (Trade-offs, Hypothesen, Messbarkeit)",
+        "Erfahrung in cross-funktionalen Teams und agilen Setups (Scrum/Kanban), inkl. enger Zusammenarbeit mit Entwickler:innen",
+        "Gute Kommunikations- und Moderationsskills (Workshops, Reviews, Feedbackkultur) sowie pragmatische Hands-on-Mentalität"
+      ],
+      "good": [],
+      "nice": [],
+      "notes": "",
+      "version": "v1"
+    },
+    "jobProfileHash": "21a9767ee75a127d",
+    "jobProfileUpdatedAt": "2026-01-12T04:05:34.790423"
+  },
+  {
+    "id": "20fc882a",
+    "title": "Test Fix",
+    "department": "QA",
+    "location": "Hamburg",
+    "type": "Full-time",
+    "status": "active",
+    "postedDate": "2026-01-12",
+    "applicants": 0,
+    "description": "Testing the fix",
+    "requirements": [
+      "test1"
+    ],
+    "salary": "60000",
+    "visibleToApplicants": true,
+    "suggestedSkills": null,
+    "requiredLanguages": null,
+    "jobProfile": {
+      "must": [
+        "test1"
+      ],
+      "good": [],
+      "nice": [],
+      "notes": "",
+      "version": "v1"
+    },
+    "jobProfileHash": "c4110d6a28e21e7e",
+    "jobProfileUpdatedAt": "2026-01-12T04:01:20.240442"
+  },
+  {
+    "id": "7099fb8f",
+    "title": "QA Automation Engineer (f/m/d)",
+    "department": "Engineering",
+    "location": "Hamburg",
+    "type": "Full-time",
+    "status": "active",
+    "postedDate": "2026-01-12",
+    "applicants": 0,
+    "description": "Hi, we’re Spaceteams! Quality isn’t a phase at the end—it's part of how we ship. As a QA Automation Engineer, you’ll help us release with confidence by building pragmatic automation, clear quality signals, and fast feedback loops.\nYour role\nBuild, maintain, and improve automated tests (end-to-end, integration, API) with a focus on reliability.\nPartner with engineers to improve testability, shift-left quality, and reduce regressions.\nCreate lightweight QA processes that support fast iterations (without slowing teams down).\nInvestigate flaky tests, root-cause issues, and improve debugging workflows.\nSupport release readiness with clear reporting, risk-based testing, and quality gates in CI.",
+    "requirements": [
+      "Hands-on experience with test automation tools (e.g., Playwright, Cypress, Selenium) and writing maintainable test suites",
+      "Solid understanding of QA fundamentals: test strategy, test design, regression, exploratory testing, and defect lifecycle",
+      "Comfortable coding and reading production code (TypeScript/JavaScript and/or Python; bonus if you’ve touched Java/Kotlin)",
+      "Experience testing APIs (REST/GraphQL), working with test data, and basic SQL for validation",
+      "Familiarity with CI/CD (GitHub Actions/GitLab CI), version control (Git), and running tests in pipelines",
+      "Ability to create clear bug reports, reproduce issues, and communicate priorities and risk",
+      "Pragmatic mindset: focus on what increases confidence most; you optimize for outcomes, not ceremony",
+      "Strong collaboration skills across product/engineering and a habit of documenting learnings and improving processes"
+    ],
+    "salary": "51,000 - 63,000",
+    "visibleToApplicants": true,
+    "suggestedSkills": [
+      "R",
+      "TypeScript",
+      "JavaScript",
+      "Python",
+      "SQL",
+      "CI/CD"
+    ],
+    "requiredLanguages": null,
+    "jobProfile": {
+      "must": [
+        "Hands-on experience with test automation tools (e.g., Playwright, Cypress, Selenium) and writing maintainable test suites",
+        "Solid understanding of QA fundamentals: test strategy, test design, regression, exploratory testing, and defect lifecycle",
+        "Experience testing APIs (REST/GraphQL), working with test data, and basic SQL for validation",
+        "Familiarity with CI/CD (GitHub Actions/GitLab CI), version control (Git), and running tests in pipelines",
+        "Ability to create clear bug reports, reproduce issues, and communicate priorities and risk",
+        "Pragmatic mindset: focus on what increases confidence most; you optimize for outcomes, not ceremony",
+        "Strong collaboration skills across product/engineering and a habit of documenting learnings and improving processes"
+      ],
+      "good": [
+        "Comfortable coding and reading production code (TypeScript/JavaScript and/or Python"
+      ],
+      "nice": [
+        "bonus if you’ve touched Java/Kotlin"
+      ],
+      "notes": "",
+      "version": "v1"
+    },
+    "jobProfileHash": "56f55f48fd65528b",
+    "jobProfileUpdatedAt": "2026-01-12T04:05:02.652681"
+  },
+  {
+    "id": "d4a364a4",
+    "title": "Werkstudent Softwareentwicklung (Full-Stack) (m/w/d)",
+    "department": "IT",
+    "location": "Hamburg",
+    "type": "Internship",
+    "status": "active",
+    "postedDate": "2026-01-12",
+    "applicants": 0,
+    "description": "Moin, wir sind Spaceteams! Als Werkstudent:in unterstützt du uns dabei, echte Features zu shippen – im Team, mit sauberem Code und viel Lernkurve. Du bekommst Verantwortung in einem Rahmen, der dich wachsen lässt.\nDeine Aufgaben\nDu unterstützt bei der Entwicklung von Features im Frontend und/oder Backend.\nDu arbeitest an Bugfixes, Refactorings und kleinen Verbesserungen im Bestandssystem.\nDu schreibst Tests und lernst, wie Code Reviews und Clean Code in der Praxis funktionieren.\nDu unterstützt beim Debugging und beim Verstehen bestehender Systemteile.\nDu arbeitest nach klaren Tickets, iterierst schnell und bekommst direktes Feedback.\n",
+    "requirements": [
+      "Eingeschriebene:r Student:in im IT-/Engineering-Umfeld (z. B. Informatik, Software Engineering, Wirtschaftsinformatik)",
+      "Erste Erfahrung mit Programmierung und Webentwicklung (z. B. JavaScript/TypeScript, React/Vue, Node/Python/Java)",
+      "Grundverständnis von APIs (REST), Datenbanken (relational) und Git-Workflows",
+      "Saubere, strukturierte Arbeitsweise und Lust, dich in bestehende Codebases einzuarbeiten",
+      "Teamfähigkeit, Zuverlässigkeit und gute Kommunikationsskills (Fragen stellen ausdrücklich erwünscht)",
+      "Bonus: erste Berührung mit Tests (Unit/E2E), Docker oder Cloud-Grundlagen"
+    ],
+    "salary": "18,000 - 24,000",
+    "visibleToApplicants": true,
+    "suggestedSkills": [
+      "R",
+      "React",
+      "TypeScript",
+      "JavaScript",
+      "Python",
+      "Docker"
+    ],
+    "requiredLanguages": null,
+    "jobProfile": {
+      "must": [
+        "Eingeschriebene:r Student:in im IT-/Engineering-Umfeld (z. B. Informatik, Software Engineering, Wirtschaftsinformatik)",
+        "Erste Erfahrung mit Programmierung und Webentwicklung (z. B. JavaScript/TypeScript, React/Vue, Node/Python/Java)",
+        "Grundverständnis von APIs (REST), Datenbanken (relational) und Git-Workflows",
+        "Saubere, strukturierte Arbeitsweise und Lust, dich in bestehende Codebases einzuarbeiten",
+        "Teamfähigkeit, Zuverlässigkeit und gute Kommunikationsskills (Fragen stellen ausdrücklich erwünscht)"
+      ],
+      "good": [],
+      "nice": [
+        "erste Berührung mit Tests (Unit/E2E), Docker oder Cloud-Grundlagen"
+      ],
+      "notes": "",
+      "version": "v1"
+    },
+    "jobProfileHash": "e636a007cff688bb",
+    "jobProfileUpdatedAt": "2026-01-12T04:06:26.345086"
+  },
+  {
+    "id": "74a60061",
+    "title": "Werkstudent Data & Analytics (f/m/d)",
+    "department": "IT",
+    "location": "Munich",
+    "type": "Internship",
+    "status": "active",
+    "postedDate": "2026-01-12",
+    "applicants": 1,
+    "description": "As a working student, you’ll help make data useful—clean, understandable, and actionable. You’ll work with real stakeholders and real datasets while learning solid analytics practices.\nYour role\nSupport dashboards and recurring reports (updates, QA checks, documentation).\nRun ad-hoc analyses and help translate questions into metrics and simple narratives.\nAssist with data validation, tracking/event checks, and basic funnel/retention analysis.\nHelp maintain a KPI glossary and ensure definitions stay consistent across teams.\nCollaborate with analysts/engineers to improve data quality and reporting workflows.\n",
+    "requirements": [
+      "Currently enrolled student (CS, Data, Engineering, Business with analytics focus, or similar)",
+      "Basic SQL skills (SELECTs, joins, aggregations) and strong spreadsheet proficiency",
+      "Analytical thinking and comfort working with messy data (cleaning, sanity checks, edge cases)",
+      "Basic understanding of metrics (KPIs, funnels, cohorts) and interest in product/business questions",
+      "Clear written communication: you can summarize findings and document steps",
+      "Bonus: first experience with Python (pandas) or a BI tool (Looker/Power BI/Tableau/Metabase)"
+    ],
+    "salary": "20,000 - 24,000",
+    "visibleToApplicants": true,
+    "suggestedSkills": [
+      "Python",
+      "SQL",
+      "R",
+      "Tableau",
+      "Power BI",
+      "Excel",
+      "Data Visualization",
+      "Statistics",
+      "Machine Learning"
+    ],
+    "requiredLanguages": null,
+    "jobProfile": {
+      "must": [
+        "Currently enrolled student (CS, Data, Engineering, Business with analytics focus, or similar)",
+        "Basic SQL skills (SELECTs, joins, aggregations) and strong spreadsheet proficiency",
+        "Analytical thinking and comfort working with messy data (cleaning, sanity checks, edge cases)",
+        "Basic understanding of metrics (KPIs, funnels, cohorts) and interest in product/business questions",
+        "Clear written communication: you can summarize findings and document steps"
+      ],
+      "good": [],
+      "nice": [
+        "first experience with Python (pandas) or a BI tool (Looker/Power BI/Tableau/Metabase)"
+      ],
+      "notes": "",
+      "version": "v1"
+    },
+    "jobProfileHash": "85e55cac78440541",
+    "jobProfileUpdatedAt": "2026-01-12T04:07:54.801479"
+  },
+  {
+    "id": "5c3fcbf5",
+    "title": "Werkstudent DevOps / Cloud (m/w/d)",
+    "department": "IT",
+    "location": "Hamburg",
+    "type": "Internship",
+    "status": "active",
+    "postedDate": "2026-01-12",
+    "applicants": 0,
+    "description": "Du unterstützt uns dabei, Infrastruktur und Delivery-Prozesse stabil, sicher und effizient zu halten – pragmatisch und mit echtem Impact. Perfekt, wenn du gern an Systemen schraubst und Dinge automatisierst.\nDeine Aufgaben\nDu unterstützt bei CI/CD, Deployments und kleinen Automationen (Skripte/Tools).\nDu hilfst beim Aufbau und der Pflege von Monitoring/Alerting sowie bei Dashboards.\nDu arbeitest mit Docker und bekommst Einblicke in Kubernetes/Cloud-Services.\nDu unterstützt bei Dokumentation (Runbooks), Troubleshooting und Verbesserungen im Alltag.\nDu hilfst, Standards zu etablieren (z. B. Checks, Templates, Best Practices).",
+    "requirements": [
+      "Eingeschriebene:r Student:in im IT-/Engineering-Bereich",
+      "Interesse an Cloud/Infra/DevOps und Spaß an Automatisierung",
+      "Grundlagen in Linux/CLI, Networking-Basics und Git sind hilfreich",
+      "Bonus: erste Erfahrung mit Docker, CI/CD (GitHub Actions/GitLab CI) oder IaC (Terraform/Pulumi)",
+      "Sorgfältige Arbeitsweise, Zuverlässigkeit und Bereitschaft, dich in neue Themen einzuarbeiten",
+      "Teamorientierung und klare Kommunikation, auch wenn’s mal hakt"
+    ],
+    "salary": "21,000 - 26,000",
+    "visibleToApplicants": true,
+    "suggestedSkills": [
+      "AWS",
+      "GCP",
+      "Azure",
+      "Docker",
+      "Kubernetes",
+      "CI/CD",
+      "Terraform",
+      "Jenkins",
+      "Monitoring",
+      "R"
+    ],
+    "requiredLanguages": null,
+    "jobProfile": {
+      "must": [
+        "Eingeschriebene:r Student:in im IT-/Engineering-Bereich",
+        "Interesse an Cloud/Infra/DevOps und Spaß an Automatisierung",
+        "Sorgfältige Arbeitsweise, Zuverlässigkeit und Bereitschaft, dich in neue Themen einzuarbeiten",
+        "Teamorientierung und klare Kommunikation, auch wenn’s mal hakt"
+      ],
+      "good": [
+        "Grundlagen in Linux/CLI, Networking-Basics und Git sind hilfreich"
+      ],
+      "nice": [
+        "erste Erfahrung mit Docker, CI/CD (GitHub Actions/GitLab CI) oder IaC (Terraform/Pulumi)"
+      ],
+      "notes": "",
+      "version": "v1"
+    },
+    "jobProfileHash": "9dd6eba41cd2adc7",
+    "jobProfileUpdatedAt": "2026-01-12T04:07:59.980628"
+  },
+  {
+    "id": "6c363c82",
+    "title": "Werkstudent QA / Test Automation (f/m/d)",
+    "department": "Engineering",
+    "location": "Berlin",
+    "type": "Internship",
+    "status": "active",
+    "postedDate": "2026-01-12",
+    "applicants": 0,
+    "description": "You’ll help us keep releases stable and fast. If you enjoy structured thinking, spotting issues early, and improving quality with pragmatic automation, you’ll feel right at home.\nYour role\nSupport regression testing and test execution for new features.\nHelp extend automated tests (e.g., Playwright/Cypress) and improve reliability.\nCreate clear bug reports with steps to reproduce and expected vs actual behavior.\nCollaborate closely with developers to verify fixes and prevent regressions.\nContribute to documentation and lightweight QA processes that scale.",
+    "requirements": [
+      "Enrolled student in an IT/engineering-related program",
+      "Careful, structured working style and strong attention to detail",
+      "Basic understanding of web apps and APIs; curiosity to learn how systems work",
+      "Bonus: first coding experience (JS/TS or Python) and interest in test automation",
+      "Comfortable using Git and working with tickets/boards (Jira or similar)",
+      "Clear communication and a collaborative, feedback-friendly mindset"
+    ],
+    "salary": "16,000 - 19,000",
+    "visibleToApplicants": true,
+    "suggestedSkills": [
+      "R",
+      "Python"
+    ],
+    "requiredLanguages": null,
+    "jobProfile": {
+      "must": [
+        "Enrolled student in an IT/engineering-related program",
+        "Careful, structured working style and strong attention to detail",
+        "Basic understanding of web apps and APIs; curiosity to learn how systems work",
+        "Comfortable using Git and working with tickets/boards (Jira or similar)",
+        "Clear communication and a collaborative, feedback-friendly mindset"
+      ],
+      "good": [],
+      "nice": [
+        "first coding experience (JS/TS or Python) and interest in test automation"
+      ],
+      "notes": "",
+      "version": "v1"
+    },
+    "jobProfileHash": "cc790bee90fa7385",
+    "jobProfileUpdatedAt": "2026-01-12T04:07:44.447789"
+  },
+  {
+    "id": "182c1174",
+    "title": "Werkstudent IT & Internal Tools (f/m/d)",
+    "department": "IT",
+    "location": "Berlin",
+    "type": "Internship",
+    "status": "active",
+    "postedDate": "2026-01-12",
+    "applicants": 0,
+    "description": "Help keep our internal tooling and day-to-day IT running smoothly. You’ll support the team with practical problem solving, documentation, and small improvements that make everyone faster.\nYour role\nSupport internal requests (accounts, access, tooling) and keep things organized.\nAssist with onboarding/offboarding checklists and internal documentation.\nHelp troubleshoot basic hardware/software issues and coordinate fixes.\nAutomate small repetitive tasks (scripts, templates) and improve internal workflows.\nWork closely with teams to remove friction and keep tools reliable.\n",
+    "requirements": [
+      "Requirements:",
+      "Enrolled student with strong IT interest (CS/IT/Engineering or similar)",
+      "Service mindset: friendly, reliable, and proactive in communication",
+      "Solid organization skills (prioritizing requests, documenting steps, following up)",
+      "Bonus: familiarity with Google Workspace/M365, SSO concepts, Jira/Confluence, basic scripting",
+      "Curiosity for how tools connect (permissions, access, devices) and a hands-on attitude"
+    ],
+    "salary": "16,000 - 22,000",
+    "visibleToApplicants": true,
+    "suggestedSkills": [
+      "R"
+    ],
+    "requiredLanguages": null,
+    "jobProfile": {
+      "must": [
+        "Enrolled student with strong IT interest (CS/IT/Engineering or similar)",
+        "Service mindset: friendly, reliable, and proactive in communication",
+        "Solid organization skills (prioritizing requests, documenting steps, following up)"
+      ],
+      "good": [],
+      "nice": [
+        "familiarity with Google Workspace/M365, SSO concepts, Jira/Confluence, basic scripting"
+      ],
+      "notes": "Curiosity for how tools connect (permissions, access, devices) and a hands-on attitude",
+      "version": "v1"
+    },
+    "jobProfileHash": "683fb55356e9bd18",
+    "jobProfileUpdatedAt": "2026-01-12T04:08:37.153985"
   }
 ]
