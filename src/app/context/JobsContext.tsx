@@ -76,6 +76,7 @@ interface JobsContextType {
   addApplication: (jobId: string, applicant: Applicant) => void;
   updateApplicantStatus: (jobId: string, applicantId: string, status: Applicant["status"]) => void;
   updateApplicant: (jobId: string, applicantId: string, updates: Partial<Applicant>) => void;
+  deleteApplicant: (jobId: string, applicantId: string) => void;
 }
 
 /**
@@ -281,6 +282,18 @@ export function JobsProvider({ children }: { children: ReactNode }) {
     }));
   };
 
+  const deleteApplicant = (jobId: string, applicantId: string) => {
+    setApplicants(prev => ({
+      ...prev,
+      [jobId]: prev[jobId]?.filter(app => app.id !== applicantId) || []
+    }));
+    
+    // Update applicant count for the job
+    setJobs(prev => prev.map(job => 
+      job.id === jobId ? { ...job, applicants: Math.max(0, (job.applicants || 0) - 1) } : job
+    ));
+  };
+
   return (
     <JobsContext.Provider value={{
       jobs,
@@ -290,7 +303,8 @@ export function JobsProvider({ children }: { children: ReactNode }) {
       deleteJob,
       addApplication,
       updateApplicantStatus,
-      updateApplicant
+      updateApplicant,
+      deleteApplicant
     }}>
       {children}
     </JobsContext.Provider>

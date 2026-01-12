@@ -1,0 +1,86 @@
+{
+  "demoJob": {
+    "title": "Full Stack Developer",
+    "department": "Engineering",
+    "location": "Hamburg, Germany",
+    "type": "Full-time",
+    "salary": "€55,000 - €75,000",
+    "description": "We are looking for a Full Stack Developer to join our agile engineering team. You will work on our core web platform, building features that impact thousands of users daily. We value clean code, collaboration, and continuous learning.\n\nAs part of our team, you will:\n- Design and implement new features across the full stack\n- Write clean, maintainable code with tests\n- Participate in code reviews and technical discussions\n- Collaborate with product managers and designers\n- Help improve our development processes",
+    "requirements": [
+      "3+ years of professional software development experience",
+      "Strong proficiency in JavaScript/TypeScript and React",
+      "Backend experience with Node.js or Python",
+      "Solid understanding of SQL databases",
+      "German language skills (B2 minimum for client communication)",
+      "Experience with Git and agile development practices"
+    ],
+    "visibleToApplicants": true
+  },
+  "applicants": {
+    "pass": {
+      "name": "Sarah Weber",
+      "email": "sarah.weber@example.com",
+      "phone": "+49 172 1234567",
+      "location": "Hamburg",
+      "experience": "5 years as a Full Stack Developer at TechStartup GmbH. Led development of React/Node.js web applications serving 50,000+ users. Implemented REST APIs, managed PostgreSQL databases with complex queries, conducted code reviews, and mentored junior developers. Worked in agile sprints using Jira.",
+      "education": "B.Sc. Computer Science, Universität Hamburg (2019). Focus areas: Web Technologies, Database Systems",
+      "skills": ["JavaScript", "TypeScript", "React", "Node.js", "Python", "PostgreSQL", "Git", "Docker", "Agile"],
+      "languages": [
+        {"language": "German", "proficiency": "C1"},
+        {"language": "English", "proficiency": "C1"}
+      ],
+      "coverLetter": "I am excited to apply for this Full Stack Developer position. With 5 years of experience building React and Node.js applications at TechStartup GmbH, I am confident I can contribute immediately to your team. I have extensive experience with PostgreSQL databases and have led agile development teams. I look forward to discussing how my background aligns with your needs.",
+      "expectedResult": "PASS (70-85 score) - Exceeds requirements"
+    },
+    "review": {
+      "name": "Max Mueller",
+      "email": "max.mueller@example.com", 
+      "phone": "+49 176 9876543",
+      "location": "Berlin",
+      "experience": "2 years as a Junior Frontend Developer at Digital Agency Berlin. Worked mainly with React and CSS, building responsive web interfaces. Some exposure to backend through Python scripts for data processing. Eager to expand into full stack development.",
+      "education": "Web Development Bootcamp Certificate (2023). 12-week intensive program covering HTML, CSS, JavaScript, and React.",
+      "skills": ["React", "JavaScript", "CSS", "HTML", "Git", "Figma"],
+      "languages": [
+        {"language": "German", "proficiency": "C2"},
+        {"language": "English", "proficiency": "B2"}
+      ],
+      "coverLetter": "I am looking to grow my career in full stack development. While my experience is primarily frontend (2 years with React), I am eager to expand into backend technologies. I have started learning Node.js and have used Python for small projects. I am a quick learner and passionate about clean code.",
+      "expectedResult": "REVIEW (50-65 score) - Below 3 years requirement, limited backend experience"
+    },
+    "reject": {
+      "name": "Anna Schmidt",
+      "email": "anna.schmidt@example.com",
+      "phone": "+49 151 5555555",
+      "location": "Munich",
+      "experience": "1 year as Marketing Assistant at MediaCompany Munich. Created social media content, managed email campaigns using Mailchimp, and analyzed campaign metrics. Interested in transitioning to tech.",
+      "education": "B.A. Communications, LMU Munich (2024). Coursework included digital marketing, media production, and statistics.",
+      "skills": ["Social Media", "Mailchimp", "Canva", "Excel", "PowerPoint"],
+      "languages": [
+        {"language": "German", "proficiency": "C2"},
+        {"language": "English", "proficiency": "C1"}
+      ],
+      "coverLetter": "I am interested in transitioning from marketing into tech. I am very motivated to learn programming and have started online courses in JavaScript. I believe my communication skills and analytical mindset would be valuable in a developer role.",
+      "expectedResult": "REJECT (20-35 score) - No software development experience, missing all technical requirements"
+    },
+    "review_alt": {
+      "name": "Thomas Klein",
+      "email": "thomas.klein@example.com",
+      "phone": "+49 160 1112223",
+      "location": "Hamburg",
+      "experience": "4 years as Backend Developer at Enterprise Solutions AG. Focused on Java and Spring Boot applications. Some React exposure through internal tools. Strong SQL skills with Oracle and PostgreSQL.",
+      "education": "M.Sc. Software Engineering, TU Hamburg (2020)",
+      "skills": ["Java", "Spring Boot", "PostgreSQL", "Oracle", "React", "Git", "Maven", "Docker"],
+      "languages": [
+        {"language": "German", "proficiency": "C2"},
+        {"language": "English", "proficiency": "B1"}
+      ],
+      "coverLetter": "I am looking to expand my skills from Java backend into full stack development with modern JavaScript frameworks. While my experience is primarily with Java, I have worked with React on internal projects and am confident I can transition quickly.",
+      "expectedResult": "REVIEW (55-70 score) - Backend strong but JavaScript/React experience is secondary"
+    }
+  },
+  "cvTemplates": {
+    "sarah_weber": "SARAH WEBER\nFull Stack Developer\nsarah.weber@example.com | +49 172 1234567 | Hamburg, Germany\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nPROFESSIONAL EXPERIENCE\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\nFull Stack Developer | TechStartup GmbH, Hamburg | Jan 2020 - Present\n• Led development of customer-facing React applications serving 50,000+ daily users\n• Built and maintained REST APIs with Node.js, Express, and TypeScript\n• Designed and optimized PostgreSQL database schemas, wrote complex queries\n• Implemented CI/CD pipelines with GitHub Actions and Docker\n• Conducted code reviews and mentored 3 junior developers\n• Worked in 2-week agile sprints using Jira and Confluence\n\nJunior Web Developer | WebAgency Hamburg | Jun 2019 - Dec 2019\n• Developed responsive websites with React and modern CSS\n• Collaborated with designers to implement UI/UX specifications\n• Maintained client WordPress sites and custom plugins\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nEDUCATION\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\nB.Sc. Computer Science | Universität Hamburg | 2015 - 2019\n• Focus: Web Technologies, Database Systems, Software Engineering\n• Thesis: \"Performance Optimization in React Single-Page Applications\"\n• Grade: 1.7 (Good)\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nTECHNICAL SKILLS\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\nProgramming: JavaScript, TypeScript, Python, SQL\nFrontend: React, Redux, Next.js, HTML5, CSS3, Tailwind CSS\nBackend: Node.js, Express, FastAPI, REST APIs\nDatabases: PostgreSQL, MongoDB, Redis\nDevOps: Docker, GitHub Actions, AWS (EC2, S3, RDS)\nTools: Git, Jira, VS Code, Postman, Figma\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nLANGUAGES\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\nGerman: C1 (Fluent - TestDaF certified)\nEnglish: C1 (Professional working proficiency - TOEFL 105)\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nCERTIFICATIONS\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n• AWS Certified Developer Associate (2023)\n• Professional Scrum Master I (2022)\n• React Developer Certification - Meta (2021)",
+    "max_mueller": "MAX MUELLER\nFrontend Developer\nmax.mueller@example.com | +49 176 9876543 | Berlin, Germany\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nPROFESSIONAL EXPERIENCE\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\nJunior Frontend Developer | Digital Agency Berlin | Mar 2023 - Present\n• Build responsive web interfaces using React and CSS\n• Implement designs from Figma mockups with pixel-perfect accuracy\n• Collaborate with backend team on API integration\n• Write unit tests with Jest and React Testing Library\n\nIntern - Web Development | Startup Berlin | Sep 2022 - Feb 2023\n• Assisted senior developers with React components\n• Fixed bugs and improved code documentation\n• Learned agile development practices\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nEDUCATION\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\nWeb Development Bootcamp | CodeCamp Berlin | 2022\n• 12-week intensive full-stack program\n• HTML, CSS, JavaScript, React, Node.js basics\n• Final project: E-commerce site with React frontend\n\nAbitur | Gymnasium Berlin | 2021\n• Math and Physics focus\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nTECHNICAL SKILLS\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\nFrontend: React, JavaScript, HTML5, CSS3, Tailwind\nTools: Git, Figma, VS Code, npm\nLearning: Node.js, TypeScript, PostgreSQL\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nLANGUAGES\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\nGerman: Native\nEnglish: B2 (Upper intermediate)",
+    "anna_schmidt": "ANNA SCHMIDT\nMarketing Professional\nanna.schmidt@example.com | +49 151 5555555 | Munich, Germany\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nPROFESSIONAL EXPERIENCE\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\nMarketing Assistant | MediaCompany Munich | Jan 2024 - Present\n• Create and schedule social media content across platforms\n• Manage email marketing campaigns using Mailchimp\n• Analyze campaign metrics and create reports\n• Design graphics with Canva for social media\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nEDUCATION\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\nB.A. Communications | LMU Munich | 2020 - 2024\n• Focus: Digital Marketing, Media Production\n• Minor: Statistics\n• Thesis: \"Social Media Engagement Strategies for SMEs\"\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nSKILLS\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\nMarketing: Social Media, Content Creation, Email Marketing\nTools: Mailchimp, Canva, Hootsuite, Google Analytics\nOffice: Excel, PowerPoint, Word\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nLANGUAGES\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\nGerman: Native\nEnglish: C1 (IELTS 7.5)"
+  }
+}

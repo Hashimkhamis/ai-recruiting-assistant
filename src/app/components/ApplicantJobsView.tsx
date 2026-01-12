@@ -98,6 +98,8 @@ export function ApplicantJobsView() {
   const [departmentFilter, setDepartmentFilter] = useState("");
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [isApplyDialogOpen, setIsApplyDialogOpen] = useState(false);
+  const [isSuccessDialogOpen, setIsSuccessDialogOpen] = useState(false);
+  const [submittedJobTitle, setSubmittedJobTitle] = useState("");
   const [skillInput, setSkillInput] = useState("");
   const [selectedLangCode, setSelectedLangCode] = useState<string | null>(null);
   const [langPickerOpen, setLangPickerOpen] = useState(false);
@@ -326,14 +328,10 @@ export function ApplicantJobsView() {
       };
       addApplication(selectedJob.id, newApplicant);
 
-      // Show success with AI score info if available
-      if (result.aiScore) {
-        toast.success(`Application submitted! AI Score: ${result.aiScore.overall_score}/100 (${result.aiScore.bucket})`);
-      } else {
-        toast.success(`Application submitted successfully for ${selectedJob.title}!`);
-      }
-      
+      // Store job title and show success dialog
+      setSubmittedJobTitle(selectedJob.title);
       setIsApplyDialogOpen(false);
+      setIsSuccessDialogOpen(true);
       
       // Reset form
       setApplicationForm({
@@ -1016,6 +1014,43 @@ export function ApplicantJobsView() {
             </Button>
             <Button onClick={handleSubmitApplication}>
               Submit Application
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Application Success Dialog */}
+      <Dialog open={isSuccessDialogOpen} onOpenChange={setIsSuccessDialogOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader className="text-center sm:text-center">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100">
+              <CheckCircle2 className="h-10 w-10 text-green-600" />
+            </div>
+            <DialogTitle className="text-xl">Application Submitted!</DialogTitle>
+            <DialogDescription className="text-center pt-2">
+              Your application for <span className="font-semibold text-gray-900">{submittedJobTitle}</span> has been successfully submitted.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="bg-gray-50 rounded-lg p-4 mt-4">
+            <h4 className="font-medium text-gray-900 mb-2">What happens next?</h4>
+            <ul className="text-sm text-gray-600 space-y-2">
+              <li className="flex items-start gap-2">
+                <span className="text-green-500 mt-0.5">✓</span>
+                Our HR team will review your application
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-green-500 mt-0.5">✓</span>
+                You'll receive an email confirmation shortly
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="text-green-500 mt-0.5">✓</span>
+                If selected, we'll contact you for the next steps
+              </li>
+            </ul>
+          </div>
+          <DialogFooter className="mt-4">
+            <Button onClick={() => setIsSuccessDialogOpen(false)} className="w-full">
+              Continue Browsing Jobs
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -1,90 +1,13 @@
 [
   {
-    "id": "1",
-    "title": "Senior Frontend Developer",
-    "department": "Engineering",
-    "location": "San Francisco, CA, USA",
-    "type": "Full-time",
-    "status": "hidden",
-    "postedDate": "2026-01-05",
-    "applicants": 5,
-    "description": "We're looking for an experienced Frontend Developer to join our engineering team.",
-    "requirements": [
-      "5+ years of professional React experience",
-      "Strong proficiency in TypeScript and modern JavaScript",
-      "Expert knowledge of HTML5, CSS3, and responsive design"
-    ],
-    "salary": "$120,000 - $160,000",
-    "visibleToApplicants": false,
-    "suggestedSkills": [
-      "React",
-      "TypeScript",
-      "JavaScript",
-      "CSS",
-      "HTML"
-    ],
-    "requiredLanguages": null,
-    "jobProfile": {
-      "must": [
-        "5+ years of professional React experience",
-        "Strong proficiency in TypeScript and modern JavaScript",
-        "Expert knowledge of HTML5, CSS3, and responsive design"
-      ],
-      "good": [],
-      "nice": [],
-      "notes": "",
-      "version": "v1"
-    },
-    "jobProfileHash": "5f6264b6684c5dc5",
-    "jobProfileUpdatedAt": "2026-01-12T03:46:38.081077"
-  },
-  {
-    "id": "2",
-    "title": "Product Manager",
-    "department": "Product",
-    "location": "Remote",
-    "type": "Full-time",
-    "status": "hidden",
-    "postedDate": "2026-01-03",
-    "applicants": 0,
-    "description": "Lead product strategy and development for our core platform.",
-    "requirements": [
-      "3+ years of product management experience",
-      "Technical background with understanding of software development",
-      "Strong analytical and data-driven decision making skills"
-    ],
-    "salary": "$110,000 - $145,000",
-    "visibleToApplicants": false,
-    "suggestedSkills": [
-      "Product Strategy",
-      "Agile",
-      "Data Analysis"
-    ],
-    "requiredLanguages": null,
-    "jobProfile": {
-      "must": [
-        "3+ years of product management experience"
-      ],
-      "good": [
-        "Technical background with understanding of software development",
-        "Strong analytical and data-driven decision making skills"
-      ],
-      "nice": [],
-      "notes": "",
-      "version": "v1"
-    },
-    "jobProfileHash": "3c26fe736e5c3a91",
-    "jobProfileUpdatedAt": "2026-01-12T03:46:38.997287"
-  },
-  {
     "id": "e5a6ff8d",
     "title": "Junior Data Analyst",
     "department": "IT",
     "location": "Hamburg, Germany",
     "type": "Full-time",
-    "status": "hidden",
+    "status": "active",
     "postedDate": "2026-01-11",
-    "applicants": 1,
+    "applicants": 2,
     "description": "Moin, we’re Spaceteams! We build high-quality software and data-driven solutions with real value — pragmatic, fast, and without unnecessary fluff. Our projects span different industries like e-commerce, gaming, health, and more, and we’re always looking for new challenges.\nWe live a culture that celebrates teamwork, fast iterations, and measurable results. Our way of working is direct, solution-oriented, authentic, and customer-centric.\nAbout your role\nWith us, you will…\nhelp turn data into clear insights and actionable recommendations for product and business teams.\nbuild and maintain dashboards and recurring reports that stakeholders actually use.\nclean, validate, and combine data from multiple sources to make it analysis-ready.\ndefine and track KPIs together with Product Owners and stakeholders.\ninvestigate trends, anomalies, and user behavior (funnels, retention, cohorts) and summarize findings clearly.\nsupport experimentation (A/B tests) with tracking checks and post-analysis.\ndocument definitions, analyses, and processes to improve our analytics foundation over time.\nlearn fast through feedback, pairing, and knowledge sharing — and contribute to our culture through internal initiatives.",
     "requirements": [
       "We’re looking for someone with:",
@@ -103,7 +26,7 @@
       "comfort working remotely and excitement for monthly onsites in Hamburg."
     ],
     "salary": "50,000 - 70,000",
-    "visibleToApplicants": false,
+    "visibleToApplicants": true,
     "suggestedSkills": [
       "Python",
       "SQL",
@@ -140,7 +63,7 @@
       "version": "v1"
     },
     "jobProfileHash": "41c5196de976534a",
-    "jobProfileUpdatedAt": "2026-01-12T03:46:40.933239"
+    "jobProfileUpdatedAt": "2026-01-12T10:27:05.205042"
   },
   {
     "id": "94e25112",
@@ -400,35 +323,6 @@
     },
     "jobProfileHash": "21a9767ee75a127d",
     "jobProfileUpdatedAt": "2026-01-12T04:05:34.790423"
-  },
-  {
-    "id": "20fc882a",
-    "title": "Test Fix",
-    "department": "QA",
-    "location": "Hamburg",
-    "type": "Full-time",
-    "status": "active",
-    "postedDate": "2026-01-12",
-    "applicants": 0,
-    "description": "Testing the fix",
-    "requirements": [
-      "test1"
-    ],
-    "salary": "60000",
-    "visibleToApplicants": true,
-    "suggestedSkills": null,
-    "requiredLanguages": null,
-    "jobProfile": {
-      "must": [
-        "test1"
-      ],
-      "good": [],
-      "nice": [],
-      "notes": "",
-      "version": "v1"
-    },
-    "jobProfileHash": "c4110d6a28e21e7e",
-    "jobProfileUpdatedAt": "2026-01-12T04:01:20.240442"
   },
   {
     "id": "7099fb8f",

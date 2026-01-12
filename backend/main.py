@@ -538,6 +538,54 @@ async def update_applicant_status(job_id: str, applicant_id: str, update: Applic
     return {"message": "Status updated", "applicant": applicant}
 
 
+@app.delete("/api/jobs/{job_id}/applicants/{applicant_id}")
+async def delete_applicant(job_id: str, applicant_id: str):
+    """Delete an applicant from a specific job."""
+    applicants = load_applicants()
+    applicant = next(
+        (a for a in applicants if str(a.get("id")) == str(applicant_id) and str(a.get("jobId")) == str(job_id)), 
+        None
+    )
+    
+    if not applicant:
+        raise HTTPException(status_code=404, detail="Applicant not found")
+    
+    # Remove applicant
+    applicants = [a for a in applicants if not (str(a.get("id")) == str(applicant_id) and str(a.get("jobId")) == str(job_id))]
+    save_applicants(applicants)
+    
+    # Update job applicant count
+    jobs = load_jobs()
+    job_idx = next((i for i, j in enumerate(jobs) if str(j.get("id")) == str(job_id)), None)
+    if job_idx is not None:
+        jobs[job_idx]["applicants"] = max(0, jobs[job_idx].get("applicants", 0) - 1)
+        save_jobs(jobs)
+    
+    # Delete cache file if exists
+    cache_dir = DATA_DIR / "scores" / str(job_id)
+    cache_file = cache_dir / f"{applicant_id}.json"
+    if cache_file.exists():
+        try:
+            cache_file.unlink()
+            logging.info(f"Deleted cache file: {cache_file}")
+        except Exception as e:
+            logging.warning(f"Failed to delete cache file: {e}")
+    
+    # Delete resume file if exists
+    resume_filename = applicant.get("resume", "")
+    if resume_filename:
+        resume_path = UPLOADS_DIR / resume_filename
+        if resume_path.exists():
+            try:
+                resume_path.unlink()
+                logging.info(f"Deleted resume file: {resume_path}")
+            except Exception as e:
+                logging.warning(f"Failed to delete resume file: {e}")
+    
+    logging.info(f"Deleted applicant: {applicant_id} from job {job_id}")
+    return {"message": "Applicant deleted successfully", "applicantId": applicant_id}
+
+
 @app.post("/api/jobs/{job_id}/applicants/{applicant_id}/rescore")
 async def rescore_applicant(job_id: str, applicant_id: str):
     """

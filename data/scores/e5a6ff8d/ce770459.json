@@ -1,0 +1,55 @@
+{
+  "bucket": "PASS",
+  "overall_score": 90,
+  "confidence": 0.95,
+  "reasons": [
+    {
+      "claim": "Lisa has hands-on experience in data analysis.",
+      "evidence": [
+        "Lisa has hands-on experience in data analysis through her working student role at Otto Group and her internship at AboutYou, fulfilling the 'must' requirement for practical experience. At Otto Group, she designed and maintained Looker dashboards and wrote SQL queries daily, demonstrating her ability to transform data into actionable insights. Her internship at AboutYou involved analyzing user funnels, further solidifying her analytical skills."
+      ]
+    },
+    {
+      "claim": "Lisa demonstrates confidence with SQL.",
+      "evidence": [
+        "Lisa demonstrates confidence with SQL and a strong interest in working with data daily, as evidenced by her experience at Otto Group where she wrote and optimized SQL queries daily to extract, clean, and transform large datasets. This aligns perfectly with the job's requirement for SQL proficiency and a passion for data-driven tasks. Her cover letter also explicitly states her comfort with SQL."
+      ]
+    },
+    {
+      "claim": "Lisa possesses solid analytical thinking and a basic understanding of statistics.",
+      "evidence": [
+        "Lisa possesses solid analytical thinking and a basic understanding of statistics, as highlighted by her B.Sc. in Business Informatics with a focus on Data Analysis, Statistics, and Business Intelligence. Her resume mentions experience with hypothesis testing, correlation, regression, and A/B testing, indicating a foundational understanding of statistical concepts. Her work at AboutYou analyzing user funnels also demonstrates analytical capabilities."
+      ]
+    },
+    {
+      "claim": "Lisa exhibits a structured approach to solving problems.",
+      "evidence": [
+        "Lisa exhibits a structured approach to solving problems and translating business questions into analysis steps. Her experience at Otto Group involved collaborating with marketing and product teams to define and track key performance indicators (KPIs) for e-commerce campaigns. This demonstrates her ability to translate business needs into measurable data points and analytical frameworks."
+      ]
+    },
+    {
+      "claim": "Lisa shows a careful mindset around data quality, definitions, and reproducibility.",
+      "evidence": [
+        "Lisa shows a careful mindset around data quality, definitions, and reproducibility. Her resume highlights her efforts to improve data reliability by validating data sources, documenting metrics, and automating recurring reports at Otto Group. Additionally, her contributions to the documentation of data processes and definitions at AboutYou further demonstrate her commitment to data quality and transparency."
+      ]
+    },
+    {
+      "claim": "Lisa possesses good communication skills.",
+      "evidence": [
+        "Lisa possesses good communication skills in both German and English. Her resume indicates native-level proficiency in German (C2) and professional working proficiency in English (C1). Her cover letter is well-written and clearly articulates her qualifications and interest in the role, showcasing her effective communication abilities."
+      ]
+    }
+  ],
+  "missing_info": [],
+  "red_flags": [],
+  "improvement_areas": [
+    "While Lisa has experience with Looker and Tableau, further experience with other BI tools could broaden her skillset.",
+    "Although she has basic Python skills, deepening her expertise in Python (especially with libraries beyond Pandas) could enhance her analytical capabilities."
+  ],
+  "model_name": "gemini-2.0-flash",
+  "prompt_version": "score_candidate_v1",
+  "schema_version": "v1",
+  "scored_at": "2026-01-12T11:01:03.303395",
+  "job_profile_hash": "41c5196de976534a",
+  "jobProfileHash": "41c5196de976534a"
+}

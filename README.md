@@ -1,50 +1,72 @@
-# Recruiting Bot - Job Postings Management System
+# AI-Powered HR Recruiting Assistant
 
-A modern job postings management system with HR and applicant portals, featuring AI-powered candidate scoring.
+A job postings management system with AI-powered candidate scoring using Google Gemini.
 
-Original Figma design: https://www.figma.com/design/4wklxainkRy5hZfAYNuvSI/Job-Postings-Management-Page
+## Quick Start (Local Setup)
 
-## Features
+### Prerequisites
+- **Node.js** 18+ 
+- **Python** 3.10+
+- **Google Gemini API Key** – Get one free at: https://aistudio.google.com/apikey
 
-- **HR Portal**: Manage job postings, view/filter applicants, update application status
-- **Applicant Portal**: Browse jobs, search by keyword/location, submit applications
-- **AI Scoring**: Automatic candidate evaluation using Google Gemini
-
-## Quick Start
-
-### Frontend Only (Demo Mode)
+### 1. Clone & Install
 
 ```bash
+git clone https://git.haw-hamburg.de/infwwx928/recruiting-akquise-bot.git
+cd recruiting-akquise-bot
+
+# Install frontend dependencies
 npm install
-npm run dev
+
+# Install backend dependencies
+python -m venv .venv
+source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+pip install -r requirements.txt
 ```
 
-The frontend works standalone with mock data at `http://localhost:5173`
-
-### Full Stack (with Backend)
+### 2. Add Your API Key
 
 ```bash
-# Terminal 1: Frontend
-npm install
-npm run dev
+cp .env.example .env
+```
 
-# Terminal 2: Backend
-python -m venv .venv
+Edit `.env` and add your Gemini API key:
+```
+GOOGLE_API_KEY=your-api-key-here
+```
+
+### 3. Run the Application
+
+**Terminal 1 – Backend:**
+```bash
 source .venv/bin/activate
-pip install -r requirements.txt
-export GOOGLE_API_KEY="your-gemini-api-key"  # Optional, for AI scoring
 python -m uvicorn backend.main:app --reload --port 8001
 ```
 
-## API Documentation
-
-Backend API docs available at `http://localhost:8001/docs` when running.
-
-## Environment Variables
-
-Copy `.env.example` to `.env` and configure:
-
-```env
-VITE_API_BASE_URL=http://localhost:8001
-GOOGLE_API_KEY=your-gemini-api-key  # For AI scoring
+**Terminal 2 – Frontend:**
+```bash
+npm run dev
 ```
+
+### 4. Open in Browser
+
+| Portal | URL |
+|--------|-----|
+| **HR Portal** | http://localhost:5173 (click "HR Dashboard") |
+| **Applicant Portal** | http://localhost:5173 (default view) |
+| **API Docs** | http://localhost:8001/docs |
+
+---
+
+## How to Test
+
+1. **HR Portal**: Create a job posting → Add requirements → Save
+2. **Applicant Portal**: Search for jobs → Apply with a PDF resume
+3. **AI Scoring**: View applicant in HR Portal → See AI score, strengths, and gaps
+
+## Tech Stack
+
+- **Frontend**: React, TypeScript, Vite, Tailwind CSS, Radix UI
+- **Backend**: FastAPI, Python, Pydantic
+- **AI**: Google Gemini 2.0 Flash
+- **Storage**: JSON files (no database required)

@@ -1,441 +1,5 @@
 [
   {
-    "id": "b297221b",
-    "jobId": "1",
-    "name": "Hashim Khamis",
-    "email": "wwx928@haw-hamburg.de",
-    "phone": "017656826611",
-    "status": "new",
-    "appliedDate": "2026-01-11",
-    "resume": "b1b53963-ee99-4b57-8d43-b5cb90918774.pdf",
-    "coverLetter": "Hello Dear Cover Letter",
-    "experience": "5 years",
-    "education": "BS CS",
-    "skills": [
-      "python",
-      "Java",
-      "JS",
-      "Agile",
-      "Git"
-    ],
-    "location": "Hamburg",
-    "linkedin": "https://www.youtube.com/watch?v=UcjfnlEowMQ",
-    "portfolio": null,
-    "currentCompany": "Tech",
-    "expectedSalary": "$90,000",
-    "noticePeriod": "4 weeks",
-    "languages": [
-      {
-        "language": "German",
-        "proficiency": "C2"
-      },
-      {
-        "language": "English",
-        "proficiency": "B1"
-      }
-    ],
-    "aiScore": {
-      "bucket": "REJECT",
-      "overall_score": 20,
-      "confidence": 0.9,
-      "reasons": [
-        {
-          "claim": "Candidate has 5 years of experience.",
-          "evidence": "Candidate Profile: \"experience\": \"5 years\""
-        },
-        {
-          "claim": "The job requires 5+ years of React experience, but the candidate profile does not mention React experience.",
-          "evidence": "Job Posting: \"5+ years of professional React experience\" and Candidate Profile: skills listed are [\"python\", \"Java\", \"JS\", \"Agile\", \"Git\"]"
-        },
-        {
-          "claim": "The job requires strong proficiency in TypeScript and modern JavaScript, but the candidate profile only lists 'JS' as a skill.",
-          "evidence": "Job Posting: \"Strong proficiency in TypeScript and modern JavaScript\" and Candidate Profile: skills listed are [\"python\", \"Java\", \"JS\", \"Agile\", \"Git\"]"
-        },
-        {
-          "claim": "The job requires expert knowledge of HTML5, CSS3, and responsive design, but the candidate profile does not mention these skills.",
-          "evidence": "Job Posting: \"Expert knowledge of HTML5, CSS3, and responsive design\" and Candidate Profile: skills listed are [\"python\", \"Java\", \"JS\", \"Agile\", \"Git\"]"
-        }
-      ],
-      "missing_info": [
-        "Details about the candidate's experience are missing. The profile only states '5 years' without specifying the technologies used.",
-        "The candidate's proficiency in JavaScript is not specified."
-      ]
-    }
-  },
-  {
-    "id": "2341970d",
-    "jobId": "1",
-    "name": "Hashim Khamis",
-    "email": "wwx928@haw-hamburg.de",
-    "phone": "017656826611",
-    "status": "new",
-    "appliedDate": "2026-01-11",
-    "resume": "a5ea2d38-4df2-4bac-88c0-a731317f6938.pdf",
-    "coverLetter": "Hello Dear Cover Letter",
-    "experience": "5 years",
-    "education": "BS CS",
-    "skills": [
-      "python",
-      "Java",
-      "JS",
-      "Agile",
-      "Git"
-    ],
-    "location": "Hamburg",
-    "linkedin": "https://www.youtube.com/watch?v=UcjfnlEowMQ",
-    "portfolio": null,
-    "currentCompany": "Tech",
-    "expectedSalary": "$90,000",
-    "noticePeriod": "4 weeks",
-    "languages": [
-      {
-        "language": "German",
-        "proficiency": "C2"
-      },
-      {
-        "language": "English",
-        "proficiency": "B1"
-      }
-    ],
-    "aiScore": {
-      "bucket": "REJECT",
-      "overall_score": 20,
-      "confidence": 0.9,
-      "reasons": [
-        {
-          "claim": "Candidate has 5 years of experience.",
-          "evidence": "Candidate Profile: \"experience\": \"5 years\""
-        },
-        {
-          "claim": "The job requires 5+ years of React experience, but the candidate profile does not mention React experience.",
-          "evidence": "Job Posting: \"5+ years of professional React experience\" and Candidate Profile: skills listed are [\"python\", \"Java\", \"JS\", \"Agile\", \"Git\"]"
-        },
-        {
-          "claim": "The job requires strong proficiency in TypeScript and modern JavaScript, but the candidate profile only lists \"JS\" as a skill.",
-          "evidence": "Job Posting: \"Strong proficiency in TypeScript and modern JavaScript\" and Candidate Profile: skills listed are [\"python\", \"Java\", \"JS\", \"Agile\", \"Git\"]"
-        },
-        {
-          "claim": "The job requires expert knowledge of HTML5, CSS3, and responsive design, but the candidate profile does not mention these skills.",
-          "evidence": "Job Posting: \"Expert knowledge of HTML5, CSS3, and responsive design\" and Candidate Profile: skills listed are [\"python\", \"Java\", \"JS\", \"Agile\", \"Git\"]"
-        }
-      ],
-      "missing_info": []
-    }
-  },
-  {
-    "id": "998093b7",
-    "jobId": "1",
-    "name": "Hashim",
-    "email": "wwx928@haw-hamburg.de",
-    "phone": "017656826611",
-    "status": "new",
-    "appliedDate": "2026-01-11",
-    "resume": "34ef0558-7c81-4727-9c9f-e673ab45ba26.pdf",
-    "coverLetter": "Test fields or cv ",
-    "experience": "2 Y",
-    "education": "BS CS",
-    "skills": [
-      "python",
-      "git",
-      "js",
-      "java"
-    ],
-    "location": "Hamburg",
-    "linkedin": null,
-    "portfolio": null,
-    "currentCompany": "Tech ",
-    "expectedSalary": "¢120,000",
-    "noticePeriod": "4 weeks",
-    "languages": [
-      {
-        "language": "German",
-        "proficiency": "C2"
-      }
-    ],
-    "aiScore": {
-      "bucket": "REJECT",
-      "overall_score": 20,
-      "confidence": 0.9,
-      "reasons": [
-        {
-          "claim": "Candidate has insufficient React experience.",
-          "evidence": "The job posting requires '5+ years of professional React experience', but the candidate's profile only indicates '2 Y' of experience."
-        },
-        {
-          "claim": "Candidate's profile does not mention TypeScript.",
-          "evidence": "The job posting requires 'Strong proficiency in TypeScript and modern JavaScript', but the candidate's skills only list 'js'."
-        },
-        {
-          "claim": "Candidate's profile does not demonstrate expert knowledge of HTML5, CSS3, and responsive design.",
-          "evidence": "The job posting requires 'Expert knowledge of HTML5, CSS3, and responsive design', but the candidate's profile does not mention these skills."
-        }
-      ],
-      "missing_info": []
-    }
-  },
-  {
-    "id": "9b24681b",
-    "jobId": "1",
-    "name": "Hashim Khamis",
-    "email": "wwx928@haw-hamburg.de",
-    "phone": "017656826611",
-    "status": "new",
-    "appliedDate": "2026-01-11",
-    "resume": "eeb605c0-0531-422a-9474-9c090a42f4b3.pdf",
-    "coverLetter": "Test if AI scans the CV",
-    "experience": "4",
-    "education": "BS CS",
-    "skills": [
-      "python",
-      "java",
-      "angular",
-      "vue"
-    ],
-    "location": "Hamburg",
-    "linkedin": "https://git.haw-hamburg.de/-/profile/preferences",
-    "portfolio": null,
-    "currentCompany": "Körber",
-    "expectedSalary": "50000",
-    "noticePeriod": "4 weeks",
-    "languages": [
-      {
-        "language": "German",
-        "proficiency": "C2"
-      },
-      {
-        "language": "Arabic",
-        "proficiency": "C2"
-      },
-      {
-        "language": "English",
-        "proficiency": "C2"
-      }
-    ],
-    "aiScore": {
-      "bucket": "REJECT",
-      "overall_score": 20,
-      "confidence": 0.9,
-      "reasons": [
-        {
-          "claim": "Candidate has less than 5 years of React experience.",
-          "evidence": [
-            "The candidate has 4 years of experience: \"experience\": \"4\""
-          ]
-        },
-        {
-          "claim": "Candidate's skills do not include React, TypeScript, HTML5, or CSS3.",
-          "evidence": [
-            "The candidate's skills are: \"skills\": [\"python\", \"java\", \"angular\", \"vue\"]"
-          ]
-        }
-      ],
-      "missing_info": []
-    }
-  },
-  {
-    "id": "3d9c666a",
-    "jobId": "1",
-    "name": "Hashim",
-    "email": "wwx928@haw-hamburg.de",
-    "phone": "017656826611",
-    "status": "new",
-    "appliedDate": "2026-01-11",
-    "resume": "d95488fd-ae1f-4ade-a3f5-46cc21361af2.pdf",
-    "coverLetter": "Test",
-    "experience": "5",
-    "education": "BS CS",
-    "skills": [
-      "python",
-      "java",
-      "apab",
-      "HTML5",
-      "CSS"
-    ],
-    "location": "Hamburg",
-    "linkedin": null,
-    "portfolio": null,
-    "currentCompany": "Corp",
-    "expectedSalary": "50,000",
-    "noticePeriod": "2",
-    "languages": [
-      {
-        "language": "German",
-        "proficiency": "C2"
-      },
-      {
-        "language": "English",
-        "proficiency": "C2"
-      }
-    ],
-    "aiScore": {
-      "bucket": "REJECT",
-      "overall_score": 20,
-      "confidence": 0.9,
-      "reasons": [
-        {
-          "claim": "The job requires 5+ years of professional React experience, but there is no mention of React in the provided materials.",
-          "evidence": [
-            "Job: Requires 5+ years of professional React experience",
-            "CV: No mention of React"
-          ]
-        },
-        {
-          "claim": "The job requires strong proficiency in TypeScript and modern JavaScript, but these skills are not listed in the application or mentioned in the CV.",
-          "evidence": [
-            "Job: Requires strong proficiency in TypeScript and modern JavaScript",
-            "Form: Skills include python, java, apab, HTML5, CSS",
-            "CV: No mention of TypeScript or JavaScript"
-          ]
-        }
-      ],
-      "missing_info": [
-        "Evidence of React experience",
-        "Evidence of TypeScript proficiency",
-        "Evidence of modern JavaScript proficiency"
-      ],
-      "red_flags": [
-        "Unverified evidence in reason #1: 'Job: Requires 5+ years of professional React experience'",
-        "Unverified evidence in reason #1: 'CV: No mention of React'",
-        "Unverified evidence in reason #2: 'Job: Requires strong proficiency in TypeScript and modern JavaScript'",
-        "Unverified evidence in reason #2: 'Form: Skills include python, java, apab, HTML5, CSS'",
-        "Unverified evidence in reason #2: 'CV: No mention of TypeScript or JavaScript'"
-      ],
-      "model_name": "gemini-2.0-flash",
-      "prompt_version": "score_candidate_v1",
-      "schema_version": "v1",
-      "scored_at": "2026-01-12T03:25:14.859875",
-      "job_profile_hash": "5f6264b6684c5dc5"
-    },
-    "cvEvidenceSnippets": [
-      "CERTIFICATES Associate Data Analyst in SQL | 11.2025 Generative AI for Everyone | 10.2025",
-      "Weitere Informationen: www.studienkolleg-bochum.de",
-      "Wirtschaftsinformatik",
-      "KONTAKT Telefon: +49-176-56826611 Adresse: Allermöhe, Hamburg",
-      "Email: hashimkkhamis@gmail.com LinkedIn: http://www.linkedin.com/in/hashim-khamis",
-      "ERFAHRUNG Technical Property Management | 09.2024 - 02.2025",
-      "Erstellung und Pflege von Aufträgen und Projektdaten in",
-      "Immobilienverwaltungssoftware ix-Haus.",
-      "Unterstützung bei der Migration von Dateien von File Explorer zu Microsoft Teams.",
-      "Erstellung von Berichten und Präsentationen mit MS Office.",
-      "Organisation und Archivierung von Unterlagen sowie Pflege von Excel-Tabellen zur",
-      "IT-Service desk | 10.2023 - 04.2024",
-      "Unterstützung bei der Digitalisierung von IT-Workflows und Prozessen.",
-      "Pflege von Active Directory und Verwaltung von IT-Assets über",
-      "Bereitstellungssysteme.",
-      "Dokumentation und Optimierung von Prozessen im IT-Service.",
-      "Erstellung und Aktualisierung von Wissensartikeln zur Verbesserung des internen",
-      "Anforderungsmanagements.",
-      "BILDUNG Hochschule für Angewandte Wissenschaften Hamburg | 03.2022 - heute",
-      "Bachelor of Science, Wirtschaftsinformatik",
-      "Kenntnisse in Softwareentwicklung und Datenbanken",
-      "Erfahrung mit Geschäftsprozessanalyse und IT-Systemen",
-      "Einblicke in Business-Intelligence- und ERP-Systeme",
-      "Studienkolleg Bochum | 08.2020 - 03.2022",
-      "Vorbereitung auf ein technisches Studium (T-Kurs)"
-    ],
-    "resumeTextExcerpt": "HASHIM KHAMIS\nWirtschaftsinformatik\nKONTAKT Telefon: +49-176-56826611 Adresse: Allermöhe, Hamburg\nEmail: hashimkkhamis@gmail.com LinkedIn: http://www.linkedin.com/in/hashim-khamis\nERFAHRUNG Technical Property Management | 09.2024 - 02.2025\nGator BVG MBH\nErstellung und Pflege von Aufträgen und Projektdaten in\nImmobilienverwaltungssoftware ix-Haus.\nUnterstützung bei der Migration von Dateien von File Explorer zu Microsoft Teams.\nErstellung von Berichten und Präsentationen mit MS Office.\nOrganisation und Archivierung von Unterlagen sowie Pflege von Excel-Tabellen zur\nProjektverwaltung.\nIT-Service desk | 10.2023 - 04.2024\nGBA Group\nUnterstützung bei der Digitalisierung von IT-Workflows und Prozessen.\nPflege von Active Directory und Verwaltung von IT-Assets über\nBereitstellungssysteme.\nDokumentation und Optimierung von Prozessen im IT-Service.\nErstellung und Aktualisierung von Wissensartikeln zur Verbesserung des internen\nAnforderungsmanagements.\nBILDUNG Hochschule für Angewandte Wissenschaften Hamburg | 03.2022 - heute\nBachelor of Science, Wirtschaftsinformatik\nKenntnisse in Softwareentwicklung und Datenbanken\nErfahrung mit Geschäftsprozessanalyse und IT-Systemen\nEinblicke in Business-Intelligence- und ERP-Systeme\nStudienkolleg Bochum | 08.2020 - 03.2022\nVorbereitung auf ein technisches Studium (T-Kurs)\nSchwerpunkt auf Mathematik, Physik und Informatik\nVorbereitung auf ingenieurwissenschaftliche Studiengänge\nWeitere Informationen: www.studienkolleg-bochum.de\nCERTIFICATES Associate Data Analyst in SQL | 11.2025 Generative AI for Everyone | 10.2025\nDataCamp CodeCademy\nExcel and Copilot Fundamentals | 09.2025 McKinsey Forward Program | 12.2024\nMicrosoft McKinsey & Company"
-  },
-  {
-    "id": "4214d809",
-    "jobId": "e5a6ff8d",
-    "name": "Hashim Khamis",
-    "email": "wwx928@haw-hamburg.de",
-    "phone": "017656826611",
-    "status": "new",
-    "appliedDate": "2026-01-11",
-    "resume": "d126ff2f-9508-4ab8-afb7-d483a652df16.pdf",
-    "coverLetter": "Hello",
-    "experience": "5",
-    "education": "BS CS",
-    "skills": [
-      "Python",
-      "Power BI",
-      "R"
-    ],
-    "location": "Hamburg",
-    "linkedin": "https://www.youtube.com",
-    "portfolio": null,
-    "currentCompany": "Tech Corp",
-    "expectedSalary": "55,000",
-    "noticePeriod": "4 weeks",
-    "languages": [
-      {
-        "language": "German",
-        "proficiency": "C1"
-      }
-    ],
-    "aiScore": {
-      "bucket": "REVIEW",
-      "overall_score": 55,
-      "confidence": 0.6,
-      "reasons": [
-        {
-          "claim": "The candidate has an Associate Data Analyst in SQL certificate from DataCamp, but lacks documented hands-on SQL project or work experience.",
-          "evidence": [
-            "CV: 'CERTIFICATES Associate Data Analyst in SQL | 11.2025'",
-            "CV: No SQL work/project experience found"
-          ]
-        },
-        {
-          "claim": "The candidate lists Python and Power BI as skills.",
-          "evidence": [
-            "Form: Skills include Python, Power BI"
-          ]
-        },
-        {
-          "claim": "The candidate's CV mentions experience with Excel for project management.",
-          "evidence": [
-            "CV: 'Organisation und Archivierung von Unterlagen sowie Pflege von Excel-Tabellen zur Projektverwaltung.'"
-          ]
-        }
-      ],
-      "missing_info": [
-        "Evidence of first hands-on experience in data analysis (internship, working student role, bootcamp, or personal projects)",
-        "Examples of applying analytical thinking and statistics knowledge",
-        "Examples of translating business questions into analysis steps",
-        "Examples of ensuring data quality and reproducibility"
-      ],
-      "red_flags": [
-        "Unverified evidence in reason #1: 'CV: 'CERTIFICATES Associate Data Analyst in SQL | 11.2025''",
-        "Unverified evidence in reason #1: 'CV: No SQL work/project experience found'",
-        "Unverified evidence in reason #2: 'Form: Skills include Python, Power BI'"
-      ],
-      "model_name": "gemini-2.0-flash",
-      "prompt_version": "score_candidate_v1",
-      "schema_version": "v1",
-      "scored_at": "2026-01-12T03:25:49.672585",
-      "job_profile_hash": "41c5196de976534a"
-    },
-    "cvEvidenceSnippets": [
-      "CERTIFICATES Associate Data Analyst in SQL | 11.2025 Generative AI for Everyone | 10.2025",
-      "Weitere Informationen: www.studienkolleg-bochum.de",
-      "Wirtschaftsinformatik",
-      "KONTAKT Telefon: +49-176-56826611 Adresse: Allermöhe, Hamburg",
-      "Email: hashimkkhamis@gmail.com LinkedIn: http://www.linkedin.com/in/hashim-khamis",
-      "ERFAHRUNG Technical Property Management | 09.2024 - 02.2025",
-      "Erstellung und Pflege von Aufträgen und Projektdaten in",
-      "Immobilienverwaltungssoftware ix-Haus.",
-      "Unterstützung bei der Migration von Dateien von File Explorer zu Microsoft Teams.",
-      "Erstellung von Berichten und Präsentationen mit MS Office.",
-      "Organisation und Archivierung von Unterlagen sowie Pflege von Excel-Tabellen zur",
-      "IT-Service desk | 10.2023 - 04.2024",
-      "Unterstützung bei der Digitalisierung von IT-Workflows und Prozessen.",
-      "Pflege von Active Directory und Verwaltung von IT-Assets über",
-      "Bereitstellungssysteme.",
-      "Dokumentation und Optimierung von Prozessen im IT-Service.",
-      "Erstellung und Aktualisierung von Wissensartikeln zur Verbesserung des internen",
-      "Anforderungsmanagements.",
-      "BILDUNG Hochschule für Angewandte Wissenschaften Hamburg | 03.2022 - heute",
-      "Bachelor of Science, Wirtschaftsinformatik",
-      "Kenntnisse in Softwareentwicklung und Datenbanken",
-      "Erfahrung mit Geschäftsprozessanalyse und IT-Systemen",
-      "Einblicke in Business-Intelligence- und ERP-Systeme",
-      "Studienkolleg Bochum | 08.2020 - 03.2022",
-      "Vorbereitung auf ein technisches Studium (T-Kurs)"
-    ],
-    "resumeTextExcerpt": "HASHIM KHAMIS\nWirtschaftsinformatik\nKONTAKT Telefon: +49-176-56826611 Adresse: Allermöhe, Hamburg\nEmail: hashimkkhamis@gmail.com LinkedIn: http://www.linkedin.com/in/hashim-khamis\nERFAHRUNG Technical Property Management | 09.2024 - 02.2025\nGator BVG MBH\nErstellung und Pflege von Aufträgen und Projektdaten in\nImmobilienverwaltungssoftware ix-Haus.\nUnterstützung bei der Migration von Dateien von File Explorer zu Microsoft Teams.\nErstellung von Berichten und Präsentationen mit MS Office.\nOrganisation und Archivierung von Unterlagen sowie Pflege von Excel-Tabellen zur\nProjektverwaltung.\nIT-Service desk | 10.2023 - 04.2024\nGBA Group\nUnterstützung bei der Digitalisierung von IT-Workflows und Prozessen.\nPflege von Active Directory und Verwaltung von IT-Assets über\nBereitstellungssysteme.\nDokumentation und Optimierung von Prozessen im IT-Service.\nErstellung und Aktualisierung von Wissensartikeln zur Verbesserung des internen\nAnforderungsmanagements.\nBILDUNG Hochschule für Angewandte Wissenschaften Hamburg | 03.2022 - heute\nBachelor of Science, Wirtschaftsinformatik\nKenntnisse in Softwareentwicklung und Datenbanken\nErfahrung mit Geschäftsprozessanalyse und IT-Systemen\nEinblicke in Business-Intelligence- und ERP-Systeme\nStudienkolleg Bochum | 08.2020 - 03.2022\nVorbereitung auf ein technisches Studium (T-Kurs)\nSchwerpunkt auf Mathematik, Physik und Informatik\nVorbereitung auf ingenieurwissenschaftliche Studiengänge\nWeitere Informationen: www.studienkolleg-bochum.de\nCERTIFICATES Associate Data Analyst in SQL | 11.2025 Generative AI for Everyone | 10.2025\nDataCamp CodeCademy\nExcel and Copilot Fundamentals | 09.2025 McKinsey Forward Program | 12.2024\nMicrosoft McKinsey & Company"
-  },
-  {
     "id": "e3dba0ce",
     "jobId": "74a60061",
     "name": "Hashim Khamis",
@@ -550,6 +114,223 @@
       "schema_version": "v1",
       "scored_at": "2026-01-12T05:12:44.519096",
       "job_profile_hash": "85e55cac78440541"
+    }
+  },
+  {
+    "id": "ce770459",
+    "jobId": "e5a6ff8d",
+    "name": "Lisa Hoffmann",
+    "email": "lisa.hoffmann@example.com",
+    "phone": "+49 176 12345678",
+    "status": "new",
+    "appliedDate": "2026-01-12",
+    "resume": "01a2040d-abe5-4f19-8a83-1a4fac6231a2.pdf",
+    "coverLetter": "I am excited about this Junior Data Analyst role at Spaceteams. With my hands-on experience at Otto Group writing SQL queries and building Looker dashboards, plus my internship analyzing user funnels at AboutYou, I have the analytical foundation you're looking for. I'm comfortable with statistics and love turning data into actionable insights. I have a valid EU work permit and look forward to joining your Hamburg team.",
+    "experience": "1.5 years",
+    "education": "B.Sc. Business Informatics, HAW Hamburg (2024). Focus: Data Analysis, Statistics, Business Intelligence.",
+    "skills": [
+      "SQL",
+      "Python",
+      "Pandas",
+      "Looker",
+      "Excel",
+      "Tableau",
+      "Statistics",
+      "Data Vizualization",
+      "Agile"
+    ],
+    "location": "Hamburg",
+    "linkedin": null,
+    "portfolio": null,
+    "currentCompany": null,
+    "expectedSalary": "53,000",
+    "noticePeriod": "2 weeks",
+    "languages": [],
+    "cvEvidenceSnippets": [
+      "Supported the transition to a more data-driven decision-making culture by training team",
+      "members on dashboard usage and interpretation.",
+      "Google Data Analytics Certificate – Coursera (2024)",
+      "Looker Business Intelligence Fundamentals – Google Cloud (2024)",
+      "Python for Data Science – DataCamp (2023)",
+      "Professional Interests",
+      "Data-driven and detail-oriented Junior Data Analyst with over 1.5 years of hands-on experience in e-",
+      "commerce analytics. Skilled in transforming raw data into actionable insights through SQL, Python,",
+      "and BI tools such as Looker and Tableau. Experienced in building dashboards, defining KPIs, and",
+      "Professional Experience",
+      "Designed and maintained interactive Looker dashboards to visualize marketing and sales",
+      "Analyzed user funnels and retention cohorts to identify drop-off points and improve customer",
+      "Created data visualizations and reports in Tableau and Excel to communicate findings to",
+      "Contributed to the documentation of data processes and definitions to enhance transparency and",
+      "Projects & Achievements",
+      "Marketing Performance Dashboard (Otto Group): Built a Looker dashboard integrating data",
+      "lisa.hoffmann@example.com | +[phone number] | LinkedIn: [linkedin.com/in/lisa-hoffmann]",
+      "Professional Summary",
+      "analyzing user behavior to support business and product decisions. Passionate about data quality,",
+      "reproducibility, and continuous improvement in agile environments.",
+      "Working Student Data Analyst",
+      "Otto Group, Hamburg | Jul 2023 – Dec 2024",
+      "performance across multiple product categories.",
+      "Wrote and optimized SQL queries daily to extract, clean, and transform large datasets for",
+      "campaign and product analytics."
+    ],
+    "resumeTextExcerpt": "Lisa Hoffmann\nHamburg, Germany\nlisa.hoffmann@example.com | +[phone number] | LinkedIn: [linkedin.com/in/lisa-hoffmann]\nProfessional Summary\nData-driven and detail-oriented Junior Data Analyst with over 1.5 years of hands-on experience in e-\ncommerce analytics. Skilled in transforming raw data into actionable insights through SQL, Python,\nand BI tools such as Looker and Tableau. Experienced in building dashboards, defining KPIs, and\nanalyzing user behavior to support business and product decisions. Passionate about data quality,\nreproducibility, and continuous improvement in agile environments.\nProfessional Experience\nWorking Student Data Analyst\nOtto Group, Hamburg | Jul 2023 – Dec 2024\nDesigned and maintained interactive Looker dashboards to visualize marketing and sales\nperformance across multiple product categories.\nWrote and optimized SQL queries daily to extract, clean, and transform large datasets for\ncampaign and product analytics.\nCollaborated with marketing and product teams to define and track key performance indicators\n(KPIs) for e-commerce campaigns.\nConducted A/B test analyses and provided actionable insights on user engagement, conversion\nrates, and retention.\nImproved data reliability by validating data sources, documenting metrics, and automating\nrecurring reports.\nSupported the transition to a more data-driven decision-making culture by training team\nmembers on dashboard usage and interpretation.\nData Analytics Intern\nAboutYou, Hamburg | Apr 2023 – Jun 2023\nAnalyzed user funnels and retention cohorts to identify drop-off points and improve customer\nretention strategies.\nCreated data visualizations and reports in Tableau and Excel to communicate findings to\nproduct and marketing stakeholders.\nAssisted in cleaning, merging, and validating datasets from multiple sources to ensure analysis\nreadiness.\nSupported the development of tracking plans and event definitions for consistent analytics\nacross teams.\nContributed to the documentation of data processes and definitions to enhance transparency and\nreproducibility.\nEducation\n\nBachelor of Science in Business Informatics\nHAW Hamburg, Graduated 2024\nFocus Areas: Data Analysis, Statistics, Business Intelligence, Database Systems, Predictive Analytics\nBachelor Thesis: Optimizing E-Commerce KPIs through Automated Dashboarding and SQL-Based\nData Pipelines\nTechnical Skills\nCategory Tools & Technologies\nProgramming & Querying SQL, Python (Pandas, NumPy), Jupyter Notebooks\nData Visualization & BI Looker, Tableau, Excel, Power BI\nData Analysis & Statistics Hypothesis Testing, Correlation, Regression, A/B Testing\nData Management Data Cleaning, ETL, Data Validation, Documentation\nMethodologies Agile, Scrum, Data-Driven Decision Making\nProjects & Achievements\nMarketing Performance Dashboard (Otto Group): Built a Looker dashboard integrating data\nfrom multiple sources, reducing manual reporting time by 40%.\nUser Retention Analysis (AboutYou): Conducted cohort analysis that identified key retention\ndrivers, leading to a 10% improvement in user reactivation campaigns.\nSQL Query Optimization: Improved query performance by restructuring joins and indexing,\nreducing data retrieval time by 30%.\nData Quality Initiative: Implemented validation scripts in Python to detect anomalies and ensure\nconsistency across datasets.\nLanguages\nGerman: C2 (Native-level proficiency)\nEnglish: C1 (Professional working proficiency)\nCertifications\nGoogle Data Analytics Certificate – Coursera (2024)\nLooker Business Intelligence Fundamentals – Google Cloud (2024)\nPython for Data Science – DataCamp (2023)\nProfessional Interests\nData Visualization and Storytelling\nProduct and Marketing Analytics\n\nExperimentation and A/B Testing\nData Quality and Governance\nAgile Analytics and Continuous Improvement",
+    "aiScore": {
+      "bucket": "PASS",
+      "overall_score": 90,
+      "confidence": 0.95,
+      "reasons": [
+        {
+          "claim": "Lisa has hands-on experience in data analysis.",
+          "evidence": [
+            "Lisa has hands-on experience in data analysis through her working student role at Otto Group and her internship at AboutYou, fulfilling the 'must' requirement for practical experience. At Otto Group, she designed and maintained Looker dashboards and wrote SQL queries daily, demonstrating her ability to transform data into actionable insights. Her internship at AboutYou involved analyzing user funnels, further solidifying her analytical skills."
+          ]
+        },
+        {
+          "claim": "Lisa demonstrates confidence with SQL.",
+          "evidence": [
+            "Lisa demonstrates confidence with SQL and a strong interest in working with data daily, as evidenced by her experience at Otto Group where she wrote and optimized SQL queries daily to extract, clean, and transform large datasets. This aligns perfectly with the job's requirement for SQL proficiency and a passion for data-driven tasks. Her cover letter also explicitly states her comfort with SQL."
+          ]
+        },
+        {
+          "claim": "Lisa possesses solid analytical thinking and a basic understanding of statistics.",
+          "evidence": [
+            "Lisa possesses solid analytical thinking and a basic understanding of statistics, as highlighted by her B.Sc. in Business Informatics with a focus on Data Analysis, Statistics, and Business Intelligence. Her resume mentions experience with hypothesis testing, correlation, regression, and A/B testing, indicating a foundational understanding of statistical concepts. Her work at AboutYou analyzing user funnels also demonstrates analytical capabilities."
+          ]
+        },
+        {
+          "claim": "Lisa exhibits a structured approach to solving problems.",
+          "evidence": [
+            "Lisa exhibits a structured approach to solving problems and translating business questions into analysis steps. Her experience at Otto Group involved collaborating with marketing and product teams to define and track key performance indicators (KPIs) for e-commerce campaigns. This demonstrates her ability to translate business needs into measurable data points and analytical frameworks."
+          ]
+        },
+        {
+          "claim": "Lisa shows a careful mindset around data quality, definitions, and reproducibility.",
+          "evidence": [
+            "Lisa shows a careful mindset around data quality, definitions, and reproducibility. Her resume highlights her efforts to improve data reliability by validating data sources, documenting metrics, and automating recurring reports at Otto Group. Additionally, her contributions to the documentation of data processes and definitions at AboutYou further demonstrate her commitment to data quality and transparency."
+          ]
+        },
+        {
+          "claim": "Lisa possesses good communication skills.",
+          "evidence": [
+            "Lisa possesses good communication skills in both German and English. Her resume indicates native-level proficiency in German (C2) and professional working proficiency in English (C1). Her cover letter is well-written and clearly articulates her qualifications and interest in the role, showcasing her effective communication abilities."
+          ]
+        }
+      ],
+      "missing_info": [],
+      "red_flags": [],
+      "improvement_areas": [
+        "While Lisa has experience with Looker and Tableau, further experience with other BI tools could broaden her skillset.",
+        "Although she has basic Python skills, deepening her expertise in Python (especially with libraries beyond Pandas) could enhance her analytical capabilities."
+      ],
+      "model_name": "gemini-2.0-flash",
+      "prompt_version": "score_candidate_v1",
+      "schema_version": "v1",
+      "scored_at": "2026-01-12T11:01:03.303395",
+      "job_profile_hash": "41c5196de976534a"
+    }
+  },
+  {
+    "id": "1e3e860e",
+    "jobId": "e5a6ff8d",
+    "name": "Smit Patel",
+    "email": "moradiyasmit007@gmail.com",
+    "phone": "+491785806810",
+    "status": "new",
+    "appliedDate": "2026-01-12",
+    "resume": "31e02829-7462-475b-a314-0b04b497db61.pdf",
+    "coverLetter": "",
+    "experience": "2 years",
+    "education": "BS Computer Science",
+    "skills": [],
+    "location": "Hamburg",
+    "linkedin": null,
+    "portfolio": null,
+    "currentCompany": "Brainotech IT Solutions Limited",
+    "expectedSalary": "54,000",
+    "noticePeriod": "3 weeks",
+    "languages": [
+      {
+        "language": "de",
+        "proficiency": "C1"
+      }
+    ],
+    "cvEvidenceSnippets": [
+      "PROFESSIONAL EXPERIENCE:",
+      "First and Surname : Smit Patel",
+      "E-Mail : moradiyasmit007@gmail.com",
+      "Mobile no. : + 49 (0)1785806810",
+      "Brainotech IT Solutions Limited April, 2022 to Present",
+      "Field Support Engineer.",
+      "• Performing network migration.",
+      "• Manage and maintain network operations of multiple vendors through effective installation and",
+      "• Implementing, configure, and test network protocols at customer sites.",
+      "• Install and configure network hardware and software systems.",
+      "• Provide technical support to solve network issues, install and configure network operating",
+      "systems, and maintain network server and devices at customer sites.",
+      "• Train customers on operating systems to ensure smooth operation of networking systems.",
+      "• Deploy new Cisco routers and different network security and load balancing devices for clients",
+      "• Rack, mount, cable and deploy initial configuration.",
+      "• Hands on support in WAN circuit turn up or LAN network migration activities.",
+      "• Data circuit turn up and troubleshooting, configure and install routers, cable modems.",
+      "• Respond, troubleshoot and resolve L1 & L2 issues",
+      "• Migration from one operating system to another on large scale. (Win 7 to Win 10) securing the",
+      "clients data and take backup.",
+      "Global Logic March 2019 to Feb. 2022",
+      "Technical Support Engineer",
+      "• Installation of new software’s and application at customer sites.",
+      "• Provide support to secure data and backup.",
+      "• Provided repair services with all kind of laptop and desktops and printers."
+    ],
+    "resumeTextExcerpt": "CURRICULUM VITAE\nPersonal Details\nFirst and Surname : Smit Patel\nE-Mail : moradiyasmit007@gmail.com\nMobile no. : + 49 (0)1785806810\nPROFESSIONAL EXPERIENCE:\nBrainotech IT Solutions Limited April, 2022 to Present\nField Support Engineer.\n• Performing network migration.\n• Manage and maintain network operations of multiple vendors through effective installation and\nconfiguration.\n• Implementing, configure, and test network protocols at customer sites.\n• Install and configure network hardware and software systems.\n• Provide technical support to solve network issues, install and configure network operating\nsystems, and maintain network server and devices at customer sites.\n• Train customers on operating systems to ensure smooth operation of networking systems.\n• Deploy new Cisco routers and different network security and load balancing devices for clients\n• Rack, mount, cable and deploy initial configuration.\n• Hands on support in WAN circuit turn up or LAN network migration activities.\n• Data circuit turn up and troubleshooting, configure and install routers, cable modems.\n• Respond, troubleshoot and resolve L1 & L2 issues\n• Migration from one operating system to another on large scale. (Win 7 to Win 10) securing the\nclients data and take backup.\n•\nGlobal Logic March 2019 to Feb. 2022\nTechnical Support Engineer\n• Install and configure network hardware and software systems.\n• Provide technical support to solve network issues, install and configure network operating\nsystems, and maintain network server and devices at customer sites.\n• Installation of new software’s and application at customer sites.\n• Provide support to secure data and backup.\n• Provided repair services with all kind of laptop and desktops and printers.\n• configuration of Client’s PC’s (hardware and Software)\n• Installing Operating Systems and all appropriate Drivers\n• IT-Asset Management\n• Documented and upgraded activates vie Ticket Management System\n• Installation, upgrading and troubleshooting of Windows\n• Maintenance and installation of printers, audio, video, and presentation technology\n• Data migration through LAN and cloud server\n• Documentation of all activities (Reason behind failure to step by step procedure of\nTroubleshooting\n\nADDITIONAL INFORMATION:\nLanguages:\nEnglish – Fluent written and spoken\nDeutsch – Fluent written and spoken\nAvailability: Always available. (No problem to work in shifts).",
+    "aiScore": {
+      "bucket": "REVIEW",
+      "overall_score": 65,
+      "confidence": 0.75,
+      "reasons": [
+        {
+          "claim": "Smit possesses strong communication skills in both German (C1) and English.",
+          "evidence": [
+            "His CV indicates proficiency in both languages, aligning with the job's requirement for effective collaboration and understanding within the team and with stakeholders."
+          ]
+        },
+        {
+          "claim": "Smit's experience as a Field Support Engineer demonstrates a structured approach to problem-solving.",
+          "evidence": [
+            "His role involves managing and maintaining network operations, implementing and configuring network protocols, and troubleshooting network issues, which are essential for translating business questions into analysis steps."
+          ]
+        },
+        {
+          "claim": "Smit's role at Brainotech IT Solutions Limited suggests a foundational understanding of data infrastructure.",
+          "evidence": [
+            "His responsibilities include data circuit turn up and troubleshooting, configuring and installing routers, and performing network migration, indicating the importance of data integrity for a data analyst role."
+          ]
+        },
+        {
+          "claim": "Smit's educational background in Computer Science provides a solid foundation for analytical thinking and problem-solving.",
+          "evidence": [
+            "The degree implies exposure to mathematical and logical concepts relevant to data analysis."
+          ]
+        },
+        {
+          "claim": "Smit's experience in providing technical support demonstrates a structured approach to problem-solving and attention to detail.",
+          "evidence": [
+            "His responsibilities include installing and configuring software and operating systems, which are transferable to data analysis, where a systematic approach is crucial for ensuring data quality and reproducibility."
+          ]
+        }
+      ],
+      "missing_info": [
+        "It would be helpful to understand Smit's experience with SQL and statistics. An interview could explore this further."
+      ],
+      "red_flags": [],
+      "improvement_areas": [
+        "The CV lacks explicit mention of hands-on experience in data analysis, such as internships, working student roles, bootcamps, or personal projects. This makes it difficult to assess the candidate's direct experience with data analysis techniques and tools.",
+        "The CV does not mention experience with SQL or BI tools, which are important for data analysis. While the candidate may be willing to learn, the lack of prior experience in these areas represents a gap in their skillset."
+      ],
+      "model_name": "gemini-2.0-flash",
+      "prompt_version": "score_candidate_v1",
+      "schema_version": "v1",
+      "scored_at": "2026-01-12T11:23:09.334773",
+      "job_profile_hash": "41c5196de976534a"
     }
   }
 ]

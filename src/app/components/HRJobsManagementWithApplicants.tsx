@@ -489,7 +489,7 @@ const statusColors = {
 };
 
 export function HRJobsManagementWithApplicants() {
-  const { jobs, applicants, addJob, updateJob, deleteJob: deleteJobFromContext, updateApplicantStatus: updateApplicantStatusInContext, updateApplicant } = useJobs();
+  const { jobs, applicants, addJob, updateJob, deleteJob: deleteJobFromContext, updateApplicantStatus: updateApplicantStatusInContext, updateApplicant, deleteApplicant: deleteApplicantFromContext } = useJobs();
   const [searchTerm, setSearchTerm] = useState("");
   const [filterDepartment, setFilterDepartment] = useState("all");
   const [filterStatus, setFilterStatus] = useState("all");
@@ -528,6 +528,7 @@ export function HRJobsManagementWithApplicants() {
   const [isNotesDialogOpen, setIsNotesDialogOpen] = useState(false);
   const [currentNotes, setCurrentNotes] = useState("");
   const [deletingApplicantId, setDeletingApplicantId] = useState<string | null>(null);
+  const [isDeleteApplicantDialogOpen, setIsDeleteApplicantDialogOpen] = useState(false);
   const [isRescoring, setIsRescoring] = useState(false);
 
   // Get unique departments for filter
@@ -750,12 +751,31 @@ export function HRJobsManagementWithApplicants() {
   };
 
   // Delete applicant handler
-  const handleDeleteApplicant = (applicantId: string) => {
-    if (selectedJob) {
-      // In a real app, this would delete from backend
-      toast.success("Applicant deleted successfully");
-      setDeletingApplicantId(null);
+  const handleDeleteApplicant = async () => {
+    if (selectedJob && deletingApplicantId) {
+      try {
+        const { api } = await import("../services/api");
+        await api.deleteApplicant(selectedJob.id, deletingApplicantId);
+        
+        // Update context to remove applicant and decrement count
+        deleteApplicantFromContext(selectedJob.id, deletingApplicantId);
+        
+        toast.success("Applicant deleted successfully");
+        setIsDeleteApplicantDialogOpen(false);
+        setDeletingApplicantId(null);
+      } catch (error) {
+        console.error("Failed to delete applicant:", error);
+        toast.error("Failed to delete applicant");
+        setIsDeleteApplicantDialogOpen(false);
+        setDeletingApplicantId(null);
+      }
     }
+  };
+  
+  // Open delete applicant dialog
+  const openDeleteApplicantDialog = (applicantId: string) => {
+    setDeletingApplicantId(applicantId);
+    setIsDeleteApplicantDialogOpen(true);
   };
 
   // Email templates
@@ -1873,13 +1893,12 @@ HR Team`;
                         )}
                       </TableCell>
                       <TableCell>
-                        <div className="flex items-center justify-end">
+                        <div className="flex items-center justify-end" onClick={(e) => e.stopPropagation()}>
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                onClick={(e) => e.stopPropagation()}
                               >
                                 <MoreVertical size={16} />
                               </Button>
@@ -1888,8 +1907,7 @@ HR Team`;
                               <DropdownMenuLabel>Actions</DropdownMenuLabel>
                               <DropdownMenuSeparator />
                               <DropdownMenuItem
-                                onClick={(e) => {
-                                  e.stopPropagation();
+                                onSelect={() => {
                                   setSelectedApplicant(applicant);
                                 }}
                               >
@@ -1897,8 +1915,7 @@ HR Team`;
                                 View Details
                               </DropdownMenuItem>
                               <DropdownMenuItem
-                                onClick={(e) => {
-                                  e.stopPropagation();
+                                onSelect={() => {
                                   handleViewCV(applicant);
                                 }}
                               >
@@ -1906,8 +1923,7 @@ HR Team`;
                                 View CV
                               </DropdownMenuItem>
                               <DropdownMenuItem
-                                onClick={(e) => {
-                                  e.stopPropagation();
+                                onSelect={() => {
                                   handleOpenNotes(applicant);
                                 }}
                               >
@@ -1917,32 +1933,28 @@ HR Team`;
                               <DropdownMenuSeparator />
                               <DropdownMenuLabel className="text-xs text-gray-500">Change Status</DropdownMenuLabel>
                               <DropdownMenuItem
-                                onClick={(e) => {
-                                  e.stopPropagation();
+                                onSelect={() => {
                                   updateApplicantStatus(applicant.id, "reviewing");
                                 }}
                               >
                                 Set to Reviewing
                               </DropdownMenuItem>
                               <DropdownMenuItem
-                                onClick={(e) => {
-                                  e.stopPropagation();
+                                onSelect={() => {
                                   updateApplicantStatus(applicant.id, "interview");
                                 }}
                               >
                                 Set to Interview
                               </DropdownMenuItem>
                               <DropdownMenuItem
-                                onClick={(e) => {
-                                  e.stopPropagation();
+                                onSelect={() => {
                                   updateApplicantStatus(applicant.id, "offer");
                                 }}
                               >
                                 Set to Offer
                               </DropdownMenuItem>
                               <DropdownMenuItem
-                                onClick={(e) => {
-                                  e.stopPropagation();
+                                onSelect={() => {
                                   updateApplicantStatus(applicant.id, "rejected");
                                 }}
                               >
@@ -1951,9 +1963,8 @@ HR Team`;
                               <DropdownMenuSeparator />
                               <DropdownMenuItem
                                 className="text-red-600"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setDeletingApplicantId(applicant.id);
+                                onSelect={() => {
+                                  openDeleteApplicantDialog(applicant.id);
                                 }}
                               >
                                 <Trash2 size={16} className="mr-2" />
@@ -1972,6 +1983,27 @@ HR Team`;
             </div>
           </div>
         </div>
+
+        {/* Delete Applicant Confirmation Dialog */}
+        <AlertDialog open={isDeleteApplicantDialogOpen} onOpenChange={setIsDeleteApplicantDialogOpen}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete Application?</AlertDialogTitle>
+              <AlertDialogDescription>
+                This action cannot be undone. This will permanently delete this application.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction 
+                onClick={handleDeleteApplicant} 
+                className="bg-red-500 hover:bg-red-600"
+              >
+                Delete
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     );
   }
@@ -2556,27 +2588,6 @@ HR Team`;
             </DialogFooter>
           </DialogContent>
         </Dialog>
-
-        {/* Delete Applicant Confirmation Dialog */}
-        <AlertDialog open={deletingApplicantId !== null} onOpenChange={(open) => !open && setDeletingApplicantId(null)}>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Delete Application?</AlertDialogTitle>
-              <AlertDialogDescription>
-                This action cannot be undone. This will permanently delete this application.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction 
-                onClick={() => deletingApplicantId && handleDeleteApplicant(deletingApplicantId)} 
-                className="bg-red-500 hover:bg-red-600"
-              >
-                Delete
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
       </div>
     </div>
   );
